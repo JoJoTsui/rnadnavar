@@ -6,6 +6,8 @@ The nf-core/rnadnavar documentation is split into the following pages:
   - An overview of how the pipeline works, how to run it and a description of all of the different command-line flags.
 - [Output](output.md)
   - An overview of the different results produced by the pipeline and how to interpret them.
+- [Dataset Inventory](DATASET_INVENTORY.md)
+  - What data is available (cohorts, modalities, FASTQ/BAM/VCF, truth sets, sizes, readiness), including benchmark datasets and the in-progress EGAD00001011302 download.
 - [Consensus Logic Explained](consensus_logic_explained.md)
   - Detailed explanation of the within-modality consensus calling algorithm.
 - [Rescue Workflow](rescue_workflow.md)
