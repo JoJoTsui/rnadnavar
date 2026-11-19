@@ -101,6 +101,10 @@ time (189/189 BAMs, 378/378 caller VCFs, 63/63 consensus + rescue).
 | Approval | `RELEASE_APPROVAL.json`, 2026-09-21, `training_approved: true`, scoped to the 58+5 split |
 | Quarantine | 3,464 approved-as-Somatic records held out (3,462 common-population AF, 2 native-class conflict) — conservative selection, not proven false positives |
 
+For the exact ensemble rules, thresholds, validation evidence, and limitations
+behind these labels, see
+[`METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md`](METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md).
+
 ### Final label VCF cohort (63 samples)
 
 Each approved sample has exactly two 8-column label VCFs plus a `.tbi` in the

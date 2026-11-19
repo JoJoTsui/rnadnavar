@@ -8,7 +8,9 @@ This guide targets the **approved 63-sample release of 2026-09-21**. If you are
 looking for "the manifest and the parquet to train on," start at
 [§1 Artifacts](#1-artifacts--authoritative-paths). If you are about to write a
 loader, read [§3 Critical gotchas](#3-critical-gotchas-read-before-writing-a-loader)
-first — the obvious columns are booby-trapped.
+first — the obvious columns are booby-trapped. For the computational method
+that produced the labels, see
+[`METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md`](../../../docs/METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md).
 
 Supersedes the pre-release framing in [`data_split_strategy.md`](data_split_strategy.md)
 for training-data purposes (that doc remains the design rationale and the older

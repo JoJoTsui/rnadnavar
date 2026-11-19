@@ -264,6 +264,7 @@ The `docs/` directory contains detailed guides on specific pipeline features:
 - `rescue_workflow.md` / `rescue_vcf_rules.md` — Cross-modality rescue logic (rescue contract: promotion, DNA-Artifact veto, passed-not-present flags)
 - `RECONSENSUS_RERUN.md` — Consensus+rescue-only rerun path, driver/launcher usage, cohort runbook, smoke results
 - `ENSEMBLEVAR_OPTIMIZATION_GUIDELINES.md` — Optimization guidelines: deferred fix specs, pipeline→model contract rules, FILTER→PASS migration plan, label-QC operating procedure, known unknowns
+- `METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md` — Methods reference for the approved cohort63 `separated_three_class_v2` release (consensus + realignment rescue + separated three-class labels), with exact rules, thresholds, validation, release paths, and limitations
 - `VCF_REALIGNMENT.md` — Realignment workflow details
 - `MAF_FILTERING_COMPREHENSIVE_GUIDE.md` — MAF filtering documentation
 - `RNA_EDITING_ANNOTATION_GUIDE.md` — RNA editing annotation

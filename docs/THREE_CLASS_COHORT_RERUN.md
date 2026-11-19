@@ -9,6 +9,15 @@ verification status and output paths, and the
 The new policy is `separated_three_class_v2`; the old cohort configuration and
 production workflow defaults remain unchanged.
 
+> **Status note (2026-09-21):** the candidate cohort ran to completion, and the
+> reviewed 63-sample subset was approved as a weak-label release for the
+> 58-sample training pool (5 samples reserved). This runbook remains the
+> reproduction and candidate-generation record; the candidate VCFs themselves
+> are not the approved release. See
+> [`RELEASE_APPROVAL.json`](validation/three_class_cohort_20260921/RELEASE_APPROVAL.json)
+> and the end-to-end
+> [methods reference](METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md).
+
 ## What runs
 
 ```text

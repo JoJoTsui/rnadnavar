@@ -3,6 +3,16 @@
 Frozen before revalidation on 2026-09-18. Opt-in; not a training-approved policy.
 Implementation: `bin/apply_three_class_labels.py` and negative-evidence gate v2.
 
+> **Status note (2026-09-21):** the exact hash-bound 63-sample selection was
+> approved as a weak-label release for the 58-sample training pool, with 5
+> samples reserved for held-out evaluation. The policy implementation and the
+> `TRAINING_ELIGIBLE=NO` flags in the VCFs are unchanged; approval is recorded
+> separately in
+> [`RELEASE_APPROVAL.json`](validation/three_class_cohort_20260921/RELEASE_APPROVAL.json).
+> For the end-to-end methods reference, see
+> [`METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md`](METHODS_COHORT63_SEPARATED_THREE_CLASS_V2.md).
+> This page remains the candidate-policy rationale and validation record.
+
 Completed execution validation (2026-09-19): all three datasets, consensus and
 both rescue rounds passed exact Somatic membership, UKB/MedExome SNP/indel/record
 metric parity, structural and recorded integrity checks. See the
