@@ -111,3 +111,36 @@ No affirmative independent review was supplied for the released five-sample
 inventory. A no-review diagnostic published 113,417 audit rows and empty
 admission views. Source selection, independent adjudication, and any
 additional-sample coverage measurement remain pending.
+
+## Prepare a paired observation packet
+
+Run the exploratory packet exporter against a SHA-bound WES ALT2 inventory
+receipt and an indexed reference FASTA. Pair declarations use schema
+`wes_alt2_review_pairs.v1`, with a `pairs` array. Each item declares
+`sample_id`, `alternate_sample_id`, `source_tumor`, `alternate_tumor`,
+and `alternate_normal`. Supply a distinct indexed BAM file for each role.
+Relative BAM paths resolve from the pair manifest's directory.
+
+```bash
+python examples/seq2neo/scripts/prepare_wes_alt2_review_packet.py \
+  --inventory-dir "$INVENTORY" --pairs "$PAIRS" \
+  --reference "$GRCH38_FASTA" --outdir "$PACKET"
+```
+
+The exporter samples up to 24 primary, exact candidate/precap ALT2 alleles
+per source sample and depth band by default. Set `--per-depth` and `--seed`
+to reproduce a declared sampling policy. It counts canonical A/C/G/T
+observations using minimum mapping and base quality 20, BAQ, mate-overlap
+correction, and the standard index-backed interval scan. It retains
+measured zero ALT, missing pileup, and pileup with no usable bases as
+separate observations. The reported 95% depth is the depth needed for
+95% probability of seeing at least one ALT at the declared precap VAF
+under a binomial model.
+
+The receipt gives the selected and available counts, distinct observation
+counts, SHA-256 bindings for the reference, indexes, sampled BAM slices and
+generated table, and the samtools version. The original alignment identity
+is recorded using filesystem metadata. Each observation retains the exact
+allele and the requirement to establish specimen linkage and obtain
+independent review before admission. Use the primary audit policy to
+adjudicate labels.
