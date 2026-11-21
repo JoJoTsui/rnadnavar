@@ -128,7 +128,7 @@ def snv_identity(identity, loci):
     return key
 
 
-def ordered_dispositions(candidates, records, loci, width, discovered, candidate_count):
+def ordered_dispositions(candidates, records, loci, width, discovered, candidate_count, *, allele_key=snv_identity):
     seen, scored = set(), []
     count = 0
     for candidate, prepared in zip_longest(candidates, records):
@@ -142,7 +142,7 @@ def ordered_dispositions(candidates, records, loci, width, discovered, candidate
             raise ValueError("candidate and prepared ordered occurrence identities differ")
         count += 1
         seen.add(oid)
-        key = snv_identity(identity, loci)
+        key = allele_key(identity, loci)
         if key is not None:
             discovered.add(key)
         status = prepared["status"]
@@ -161,7 +161,7 @@ def ordered_dispositions(candidates, records, loci, width, discovered, candidate
     yield from scored
 
 
-def called_snvs(path, loci, somatic):
+def called_snvs(path, loci, somatic, *, allele_key=snv_identity):
     result = set()
     with gzip.open(path, "rt") as stream:
         for line in stream:
@@ -170,7 +170,7 @@ def called_snvs(path, loci, somatic):
             chrom, pos, _, ref, alt, _, status, *_ = line.rstrip("\n").split("\t")
             if status != "PASS":
                 continue
-            allele = snv_identity(
+            allele = allele_key(
                 {"contig": chrom, "position": int(pos), "ref": ref, "alt": alt}, loci,
             )
             if allele is not None:
@@ -180,7 +180,7 @@ def called_snvs(path, loci, somatic):
     return result
 
 
-def native_outputs(args, loci, source_hashes, frozen_contract):
+def native_outputs(args, loci, source_hashes, frozen_contract, *, allele_key=snv_identity, max_occurrences=12000):
     cmanifest, cbind = manifest(args.candidates, "candidates", "occurrences.jsonl")
     prepared, fbind = manifest(args.prepared, "prepared", "records.jsonl")
     predictions, pbind = manifest(args.predictions, "predictions", "predictions.jsonl", "contract.json")
@@ -196,7 +196,7 @@ def native_outputs(args, loci, source_hashes, frozen_contract):
             or any(doc["bundle_identity_sha256"] != source_hashes["bundle"] for doc in (prepared, predictions))
             or predictions["prepared_identity_sha256"] != prepared["identity_sha256"]
             or calls["prediction_sha256"] != predictions["files"]["predictions.jsonl"]
-            or type(count) is not int or not 0 <= count <= 12000 or type(width) is not int or not 1 <= width <= 12000
+            or type(count) is not int or not 0 <= count <= max_occurrences or type(width) is not int or not 1 <= width <= 12000
             or any(type(doc["count"]) is not int or doc["count"] != count for doc in (predictions, prepared))):
         raise ValueError("native stage identities do not bind the same panel, checkpoint and prediction stream")
     prediction_contract = json.loads((args.predictions / "contract.json").read_bytes())
@@ -213,7 +213,7 @@ def native_outputs(args, loci, source_hashes, frozen_contract):
     discovered, somatic = set(), set()
     ordered = ordered_dispositions(
         jsonl(args.candidates / "occurrences.jsonl"), jsonl(args.prepared / "records.jsonl"),
-        loci, width, discovered, count,
+        loci, width, discovered, count, allele_key=allele_key,
     )
     scored = unsupported = 0
     for expected, row in zip_longest(ordered, jsonl(args.predictions / "predictions.jsonl")):
@@ -235,7 +235,7 @@ def native_outputs(args, loci, source_hashes, frozen_contract):
                 raise ValueError("unsupported occurrence has a class")
     if any((doc["scored"], doc["unsupported"]) != (scored, unsupported) for doc in (prepared, predictions)):
         raise ValueError("native stage disposition totals disagree with observed stream")
-    baseline = called_snvs(args.calls / "somatic.vcf.gz", loci, somatic)
+    baseline = called_snvs(args.calls / "somatic.vcf.gz", loci, somatic, allele_key=allele_key)
     return baseline, discovered, {"candidates": cbind, "prepared": fbind, "predictions": pbind, "calls": vbind}, {
         "occurrences": count, "scored": scored, "unsupported": unsupported,
         "discovered_exact_snv": len(discovered), "predicted_somatic_exact_snv": len(somatic),
