@@ -1,0 +1,12 @@
+# WES ALT2 follow-up
+
+The [design review](design.md) and [spec](spec.md) cover the fixed-candidate fragment comparison and the unresolved inputs to the matched training pilot. The [evidence and results](/t9k/mnt/.codex/artifacts/wes-alt2/followup-20261121.kBuqHI/followup-results.md) are recorded separately from source code and released labels.
+
+| Ticket | Current state |
+| --- | --- |
+| [01 Fixed-call overlap replay](issues/01-fixed-candidate-ablations.md) | Implemented and replayed on archived Round 4. The tested cutoff fails aggregate SNV recall in both modalities. |
+| [02 Label review packet](issues/02-label-evidence-readiness.md) | Implemented and replayed for the two available source pairs. Awaiting specimen linkage and independent exact-allele adjudication. |
+| [03 Independent calibration](issues/03-independent-calibration-readiness.md) | [Source dossier](calibration-sources.md) complete. The candidate with the strongest data design requires institutional access and verification of callable DNA truth. |
+| [04 Matched pilot](issues/04-run-the-matched-pilot.md) | Formal preflight remains held. Training checks use the EvoSomatic optimization checkout. |
+
+The study can reopen when the evidence audit admits enough labels and the independent calibration inputs, workload qualification, and exact G3 release are ready. The published HCC1395 development calls and newly verified public UHRR references are available for diagnostic work under their respective scopes.
