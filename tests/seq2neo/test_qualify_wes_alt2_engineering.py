@@ -47,7 +47,15 @@ def test_rejects_bad_plan_without_publishing(tmp_path, change, expected):
 
 
 
-def test_rejects_changed_shard_before_model_or_gpu_access(tmp_path):
+@pytest.mark.parametrize(
+    ("defect", "expected"),
+    [
+        ("changed_shard", "checksum mismatch for shard-0.blob"),
+        ("reserved_alias", "reserved patient"),
+        ("different_vcf", "differs from the released training pool"),
+    ],
+)
+def test_rejects_invalid_inputs_before_model_or_gpu_access(tmp_path, defect, expected):
     root = tmp_path / "code"
     root.mkdir()
     original = tmp_path / "source"
@@ -61,7 +69,32 @@ def test_rejects_changed_shard_before_model_or_gpu_access(tmp_path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
     manifest = original / "source-manifest.json"
-    manifest.write_text("{}")
+    label_vcf = original / "train.vcf"
+    label_vcf.write_text("original label")
+    other_vcf = original / "other.vcf"
+    other_vcf.write_text("different label")
+    manifest.write_text(json.dumps({
+        "sample_id": "train", "status": "COMPLETE", "recipe": {"inputs": {"vcf": {
+            "size": label_vcf.stat().st_size, "sha256": digest(label_vcf),
+        }}},
+    }))
+
+    def binding(path):
+        return {"path": str(path), "sha256": digest(path)}
+
+    train_pool = original / "train.json"
+    train_pool.write_text(json.dumps({"schema_version": 1, "samples": [
+        {"sample_id": "train", "sample_pool": "train_pool", "vcf": str(label_vcf)},
+    ]}))
+    reserved_pool = original / "reserved.json"
+    reserved_pool.write_text(json.dumps({"schema_version": 1, "samples": [
+        {"sample_id": "held", "sample_pool": "reserved"},
+    ]}))
+    patients = original / "patients.tsv"
+    train_patient = "donor-held" if defect == "reserved_alias" else "donor-train"
+    patients.write_text(f"sample_id\tpatient_id\ntrain\t{train_patient}\nheld\tdonor-held\n")
+    review = original / "review.tsv"
+    review.write_text("sample_id\tCHROM\tPOS\tREF\tALT\ntrain\tchr2\t2\tA\tC\n")
     shards, bindings = [], {}
     for index in range(13):
         key = f"shard-{index}"
@@ -82,11 +115,16 @@ def test_rejects_changed_shard_before_model_or_gpu_access(tmp_path):
         "schema": "wes_alt2_engineering_plan.v1", "reference": "GRCh38", "tree": str(tree),
         "checkpoint_sha256": digest(checkpoint), "tree_catalog_sha256": digest(catalog),
         "batches": [list(range(i * 247, (i + 1) * 247)) for i in range(5)],
-        "seed": 42, "split_readiness": {"allowed_sample_ids": ["released-training-sample"],
-            "existing_label_vcfs": {"released-training-sample": {"path": str(manifest), "sha256": digest(manifest)}}},
+        "seed": 42, "split_readiness": {
+            "allowed_sample_ids": ["train"], "excluded_review_keys": 1,
+            "train_pool": binding(train_pool), "reserved_pool": binding(reserved_pool),
+            "patient_manifest": binding(patients), "review_observations": binding(review),
+            "existing_label_vcfs": {"train": binding(other_vcf if defect == "different_vcf" else label_vcf)},
+        },
         "shard_bindings": bindings,
     }))
-    (original / "shard-0.blob").write_text("changed")
+    if defect == "changed_shard":
+        (original / "shard-0.blob").write_text("changed")
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "--code-root", str(root),
          "--plan", str(plan), "--checkpoint", str(checkpoint),
@@ -94,5 +132,5 @@ def test_rejects_changed_shard_before_model_or_gpu_access(tmp_path):
         capture_output=True, text=True, check=False,
     )
     assert result.returncode == 2
-    assert "checksum mismatch for shard-0.blob" in result.stderr
+    assert expected in result.stderr
     assert not (tmp_path / "receipt").exists()

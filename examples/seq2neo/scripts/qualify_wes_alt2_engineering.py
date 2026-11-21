@@ -2,6 +2,7 @@
 """Rehearse a published model checkpoint on one bounded engineering workload."""
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -19,18 +20,18 @@ BATCH_SIZE = 247
 TRAIN_STEPS = 4
 RESTART_AFTER = 2
 TRAIN_CONTIGS = {f"chr{index}" for index in range(2, 21)}
-SOURCE_FILES = (
-    "scripts/example_tree_dataset.py",
-    "train_pipeline_v3.py",
-    "evosomatic/packed_dataset_v2.py",
-    "evosomatic/phase2_v2.py",
-    "evosomatic/feature_ablation_v2.py",
+SOURCE_SENTINELS = (
+    "scripts/example_tree_dataset.py", "train_pipeline_v3.py",
+    "evosomatic/packed_dataset_v2.py", "evosomatic/phase2_v2.py",
 )
 
 
 def file_digest(path):
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def bind(path, expected=None):
@@ -75,7 +76,85 @@ def bind_planned_file(record):
     return bind(path, expected)
 
 
-def bind_tree(tree, plan):
+def mutable_sources(root):
+    for name in SOURCE_SENTINELS:
+        if not (root / name).is_file():
+            raise ValueError(f"missing optimization source {name}")
+    paths = set(root.glob("*.py"))
+    for folder in ("evosomatic", "scripts"):
+        paths.update(path for path in (root / folder).rglob("*.py") if "__pycache__" not in path.parts)
+    return {str(path.relative_to(root)): bind(path) for path in sorted(paths)}
+
+
+def released_pool(path, role):
+    document = json.loads(path.read_bytes())
+    rows = document["samples"]
+    samples = {row["sample_id"]: row for row in rows if row["sample_pool"] == role}
+    if document.get("schema_version") != 1 or len(samples) != len(rows) or not samples:
+        raise ValueError(f"invalid or duplicate entries in released {role} manifest")
+    return samples
+
+
+def bind_split(split):
+    bindings = {
+        field: bind_planned_file(split[field])
+        for field in ("train_pool", "reserved_pool", "patient_manifest", "review_observations")
+    }
+    for field, record in bindings.items():
+        expected = split.get(f"{field}_sha256")
+        if expected is not None and expected != record["sha256"]:
+            raise ValueError(f"inconsistent {field} digest in the plan")
+    paths = {field: Path(record["path"]) for field, record in bindings.items()}
+    train = released_pool(paths["train_pool"], "train_pool")
+    reserved = released_pool(paths["reserved_pool"], "reserved")
+    allowed = set(split["allowed_sample_ids"])
+    if not allowed <= train.keys() or allowed & reserved.keys():
+        raise ValueError("allowlist must use released training aliases outside the reserved pool")
+    with paths["patient_manifest"].open(encoding="utf-8", newline="") as stream:
+        patients = {}
+        for row in csv.DictReader(stream, delimiter="\t"):
+            sample, patient = row["sample_id"], row["patient_id"]
+            if not sample or not patient or (sample in patients and patients[sample] != patient):
+                raise ValueError("patient identity manifest contains missing or conflicting IDs")
+            patients[sample] = patient
+    if not (allowed | reserved.keys()) <= patients.keys():
+        raise ValueError("patient manifest does not resolve all allowed and reserved aliases")
+    assigned_patients = {patients[sample] for sample in allowed}
+    held_out = {patients[sample] for sample in reserved}
+    if assigned_patients & held_out:
+        raise ValueError("training allowlist includes a reserved patient through an alias")
+    if len(assigned_patients) != len(allowed):
+        raise ValueError("engineering allowlist repeats an underlying patient")
+
+    originals = split["existing_label_vcfs"]
+    if set(originals) != allowed:
+        raise ValueError("the existing label VCF declarations must match the sample allowlist")
+    labels = {}
+    for sample, original in sorted(originals.items()):
+        declared = bind_planned_file(original)
+        source = (paths["train_pool"].parent / train[sample]["vcf"]).resolve(strict=True)
+        if not Path(declared["path"]).samefile(source):
+            raise ValueError(f"{sample} label VCF differs from the released training pool")
+        labels[sample] = declared
+
+    observed = set()
+    held_alleles = set()
+    with paths["review_observations"].open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            sample, chrom, ref, alt = (row[key] for key in ("sample_id", "CHROM", "REF", "ALT"))
+            # Review packets use VCF positions while cached example positions start at zero.
+            position = int(row["POS"]) - 1
+            key = (sample, chrom, position, ref, alt)
+            if sample not in patients or position < 0 or key in observed:
+                raise ValueError("invalid or duplicate queued review allele")
+            observed.add(key)
+            held_alleles.add((patients[sample], chrom, position, ref, alt))
+    if not observed or len(observed) != split["excluded_review_keys"]:
+        raise ValueError("queued review allele count differs from the plan")
+    return bindings, labels, patients, held_alleles
+
+
+def bind_tree(tree, plan, labels):
     catalog_path = tree / "CATALOG.json"
     catalog = bind(catalog_path, plan["tree_catalog_sha256"])
     catalog_data = json.loads(catalog_path.read_bytes())
@@ -96,10 +175,17 @@ def bind_tree(tree, plan):
         ]
         if not isinstance(files, dict) or set(files) != set(map(str, expected_paths)):
             raise ValueError(f"staged tree links differ from the frozen binding for {key}")
+        source_manifest = bind_planned_file(declaration["packed_sample_manifest"])
+        source = json.loads(Path(source_manifest["path"]).read_bytes())
+        sample = source["sample_id"]
+        label = source["recipe"]["inputs"]["vcf"]
+        if (source.get("status") != "COMPLETE" or sample not in labels
+                or any(label[field] != labels[sample][field] for field in ("sha256", "size"))):
+            raise ValueError(f"packed label publication differs from the released label VCF for {key}")
         evidence[key] = {
-            "tree_files": [bind_planned_file({"path": str(path), "sha256": files[str(path)]})
+            "sample_id": sample, "tree_files": [bind_planned_file({"path": str(path), "sha256": files[str(path)]})
                            for path in expected_paths],
-            "packed_sample_manifest": bind_planned_file(declaration["packed_sample_manifest"]),
+            "packed_sample_manifest": source_manifest,
         }
     return {"catalog": catalog, "shards": evidence}
 
@@ -149,7 +235,7 @@ def checkpoint_fields(document):
     return config, model
 
 
-def collect_batches(plan, tree, dataset_class, collate, torch):
+def collect_batches(plan, tree, dataset_class, collate, torch, patients, held_alleles, shard_owners):
     loaded = time.perf_counter()
     reader = dataset_class(tree)
     try:
@@ -168,7 +254,13 @@ def collect_batches(plan, tree, dataset_class, collate, torch):
             if len(set(keys)) != len(keys) or seen_keys.intersection(keys):
                 raise ValueError("found repeated sample allele in frozen workload")
             seen_keys.update(keys)
-            shards = Counter(int(reader._index[index, 0]) for index in indices)
+            if any((patients[sample], *allele) in held_alleles for sample, *allele in keys):
+                raise ValueError("engineering workload contains an allele held for review in that patient")
+            shard_ids = [int(reader._index[index, 0]) for index in indices]
+            if any(key[0] != shard_owners[reader.keys[shard_id]]
+                   for shard_id, key in zip(shard_ids, keys, strict=True)):
+                raise ValueError("cached site sample differs from its released shard publication")
+            shards = Counter(shard_ids)
             if len(shards) != 13 or any(count != 19 for count in shards.values()):
                 raise ValueError("expected 19 records from each of 13 shards per batch")
             batch = collate(items)
@@ -185,7 +277,8 @@ def collect_batches(plan, tree, dataset_class, collate, torch):
     return batches, receipts, time.perf_counter() - loaded
 
 
-def execute(plan, tree, checkpoint, root, scratch):
+def execute(plan, tree, checkpoint, root, scratch, patients, held_alleles, shard_owners):
+    sys.dont_write_bytecode = True
     sys.path[:0] = [str(root), str(root / "scripts")]
     import numpy as np
     import torch
@@ -195,6 +288,15 @@ def execute(plan, tree, checkpoint, root, scratch):
     from numpy.core.multiarray import _reconstruct
     from train_pipeline_v3 import make_model
 
+    for module, path in (
+        ("train_pipeline_v3", "train_pipeline_v3.py"),
+        ("example_tree_dataset", "scripts/example_tree_dataset.py"),
+        ("evosomatic.packed_dataset_v2", "evosomatic/packed_dataset_v2.py"),
+        ("evosomatic.phase2_v2", "evosomatic/phase2_v2.py"),
+    ):
+        actual = Path(sys.modules[module].__file__).resolve()
+        if actual != (root / path).resolve():
+            raise ValueError(f"loaded {module} outside the requested optimization checkout")
     torch.set_num_threads(2)
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise ValueError("engineering run requires a BF16-capable CUDA GPU")
@@ -211,7 +313,9 @@ def execute(plan, tree, checkpoint, root, scratch):
     checkpoint_seconds = time.perf_counter() - checkpoint_start
     del artifact, model_weights
     initial_parameters = tensor_digest(dict(model.named_parameters()), torch)
-    batches, batch_receipts, read_seconds = collect_batches(plan, tree, ExampleTreeDataset, collate_packed_v2, torch)
+    batches, batch_receipts, read_seconds = collect_batches(
+        plan, tree, ExampleTreeDataset, collate_packed_v2, torch, patients, held_alleles, shard_owners,
+    )
     optimizer_options = {"lr": float(config.get("lr", 1e-4)), "weight_decay": float(config.get("weight_decay", 0.01))}
     if not all(math.isfinite(setting) for setting in optimizer_options.values()) or optimizer_options["lr"] <= 0:
         raise ValueError("engineering optimizer configuration is invalid")
@@ -327,21 +431,20 @@ def main():
         if plan.get("reference") != "GRCh38":
             raise ValueError("engineering workload reference must be GRCh38")
         checkpoint_binding = bind(checkpoint, plan["checkpoint_sha256"])
-        tree_binding = bind_tree(tree, plan)
-        split = plan["split_readiness"]
-        vcfs = split["existing_label_vcfs"]
-        if set(vcfs) != set(split["allowed_sample_ids"]):
-            raise ValueError("the existing label VCF declarations must match the sample allowlist")
-        label_bindings = [bind_planned_file(vcfs[sample]) for sample in sorted(vcfs)]
+        split_bindings, labels, patients, held_alleles = bind_split(plan["split_readiness"])
+        tree_binding = bind_tree(tree, plan, labels)
+        shard_owners = {key: record["sample_id"] for key, record in tree_binding["shards"].items()}
         harness = bind(Path(__file__).resolve())
-        sources = {name: bind(root / name) for name in SOURCE_FILES}
+        sources = mutable_sources(root)
         head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
         with tempfile.TemporaryDirectory(prefix=".engineering-", dir=out.parent) as directory:
             stage = Path(directory)
-            receipt = execute(plan, tree, checkpoint, root, stage)
-            if bind_tree(tree, plan) != tree_binding:
+            receipt = execute(plan, tree, checkpoint, root, stage, patients, held_alleles, shard_owners)
+            if bind_tree(tree, plan, labels) != tree_binding:
                 raise ValueError("staged tree changed during qualification")
-            for bound in (plan_binding, checkpoint_binding, harness, *label_bindings, *sources.values()):
+            if mutable_sources(root) != sources:
+                raise ValueError("optimization source closure changed during qualification")
+            for bound in (plan_binding, checkpoint_binding, harness, *split_bindings.values(), *labels.values()):
                 bind(Path(bound["path"]), bound["sha256"])
             qualified = all(receipt["gates"].values())
             receipt.update(
@@ -352,12 +455,17 @@ def main():
                 eligible_for_g3=False,
                 code={"root": str(root), "head": head, "inputs": sources, "harness_sha256": harness["sha256"]},
                 inputs={"plan": plan_binding, "tree": tree_binding, "checkpoint": checkpoint_binding,
-                        "existing_label_vcfs": label_bindings},
+                        "split_evidence": split_bindings, "existing_label_vcfs": labels},
+                artifacts={"restart_checkpoint": {
+                    "path": "restart.pt", "sha256": receipt["restart_checkpoint_sha256"],
+                    "size": (stage / "restart.pt").stat().st_size,
+                }},
             )
             receipt["timing_seconds"]["harness_wall"] = time.perf_counter() - started
             staged_receipt = stage / "receipt.json"
             staged_receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True, allow_nan=False) + "\n")
-            out.mkdir()
+            out.mkdir(mode=0o700)
+            os.link(stage / "restart.pt", out / "restart.pt")
             os.link(staged_receipt, out / "receipt.json")
             print(json.dumps({"status": receipt["status"], "receipt": str(out / "receipt.json")}))
             return 0 if qualified else 2
