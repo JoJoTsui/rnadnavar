@@ -18,3 +18,9 @@ No source below has been released to the pilot. Calibration needs tumor and matc
 [BostonGene WES and truth study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12170858/), [independent HCC1143 bulk RNA](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM1897294).
 
 Before fitting, bind the specimen-level identity and exact alignments, normalized truth, low-VAF ascertainment and callable territory. Count independently supported ALT2 truth SNVs across donors before fixing a recall margin. Check candidate and benchmark sample aliases against every already used split. Only the lock built from those verified inputs can enter the primary pilot.
+
+## Data access handoff
+
+The St. Jude DAC calls for a separate Data Access Agreement for each EGAD dataset, a principal investigator or department head as the lead applicant, and institutional signature by an authorized representative. Check whether the institution already has approved access to the three datasets and whether prior PCGP WGS and targeted-validation callability files are included. The useful first delivery is a de-identified, approved specimen-join manifest plus validation inputs for the same-specimen subset. Prefer this smaller subset over requesting raw data by default. [St. Jude DAC instructions](https://ega-archive.org/datasets/EGAD00001004280).
+
+The public UHRR runs verified through ENA require approximately 187 GB of compressed FASTQ for one WES pool/control and one RNA library. The source registry and release-four truth metadata were verified without staging raw reads. [Truth release 4](https://doi.org/10.6084/m9.figshare.13511829.v4).
