@@ -5,7 +5,6 @@ import argparse
 import csv
 import gzip
 import json
-import math
 import os
 import platform
 import random
@@ -15,8 +14,21 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from audit_wes_alt2_evidence import depth_band, read_json, required_zero_alt_depth, write_json
-from replay_wes_alt2_inventory import KEY, TRAIN, VIEWS, allele_key, bind, sha256, tsv_reader
+from audit_wes_alt2_evidence import (
+    depth_band,
+    read_json,
+    required_zero_alt_depth,
+    write_json,
+)
+from replay_wes_alt2_inventory import (
+    KEY,
+    TRAIN,
+    VIEWS,
+    allele_key,
+    bind,
+    sha256,
+    tsv_reader,
+)
 
 ROLES = ("source_tumor", "alternate_tumor", "alternate_normal")
 INVENTORY_FIELDS = (
@@ -34,7 +46,24 @@ CONFIDENCE = 0.95
 OUTPUT_TABLE = "observations.tsv"
 
 
-def pair_inputs(path, receipt):
+def released_pools(receipt):
+    pools = {}
+    bindings = {}
+    for name in ("train_pool", "reserved"):
+        declaration = receipt["inputs"]["sample_pools"][name]
+        path = Path(declaration["path"])
+        bindings[name] = bind(path, declaration["sha256"])
+        pool = json.loads(path.read_text(encoding="utf-8"))
+        records = {
+            row["sample_id"]: row for row in pool["samples"] if row["sample_pool"] == name
+        }
+        if pool["schema_version"] != 1 or len(records) != len(pool["samples"]):
+            raise ValueError(f"{path}: inconsistent or duplicate sample pool declarations")
+        pools[name] = records
+    return pools, bindings
+
+
+def pair_inputs(path, receipt, pools, train_manifest):
     pairs = read_json(path, "wes_alt2_review_pairs.v1")["pairs"]
     if not isinstance(pairs, list) or not pairs:
         raise ValueError("provide at least one source and alternate pair")
@@ -46,9 +75,23 @@ def pair_inputs(path, receipt):
                 or not isinstance(alternate, str) or not re.fullmatch(r"PRJNA[0-9]+_[0-9]+", alternate)
                 or alternate == source):
             raise ValueError("provide one distinct alternate per released source sample")
+        for sample in (source, alternate):
+            if sample in pools["reserved"]:
+                raise ValueError(f"{sample}: reserved sample cannot appear in a training review pair")
+            if sample not in pools["train_pool"]:
+                raise ValueError(f"{sample}: outside the released training pool")
+        paths = {role: (path.parent / pair[role]).resolve() for role in ROLES}
+        for role, sample, field in (
+            ("source_tumor", source, "tumor_dna"),
+            ("alternate_tumor", alternate, "tumor_dna"),
+            ("alternate_normal", alternate, "normal_dna"),
+        ):
+            released = train_manifest.parent / pools["train_pool"][sample][field]
+            if not paths[role].samefile(released):
+                raise ValueError(f"{sample}: {role} does not match the released training manifest")
         by_sample[source] = {
             "alternate_sample_id": alternate,
-            **{role: (path.parent / pair[role]).resolve() for role in ROLES},
+            **paths,
         }
         alignments = [by_sample[source][role].stat() for role in ROLES]
         if len({(stat.st_dev, stat.st_ino) for stat in alignments}) != len(ROLES):
@@ -146,8 +189,9 @@ def pileup(samtools, alignment, bed, reference, slice_path, loci):
     if index is None:
         raise ValueError(f"{alignment}: no BAI or CSI index")
     index_sha = sha256(index)
+    index_stat = file_stat(index)
     alignment_stat = file_stat(alignment)
-    command([samtools, "view", "-u", "-M", "-L", bed, "-o", slice_path, "-X", alignment, index])
+    view = command([samtools, "view", "--no-PG", "-u", "-M", "-L", bed, "-o", slice_path, "-X", alignment, index])
     result = command([samtools, "mpileup", "--ff", EXCLUDED_FLAGS, "-q", MAPQ, "-Q", BASEQ, "-d", "0",
                       "-f", reference, "-l", bed, slice_path])
     found = {}
@@ -160,11 +204,15 @@ def pileup(samtools, alignment, bed, reference, slice_path, loci):
         if len(qualities) != int(depth) and int(depth) != 0:
             raise ValueError(f"{alignment}: inconsistent base quality count at {chrom}:{pos}")
         found[key] = counts
-    if file_stat(alignment) != alignment_stat or sha256(index) != index_sha:
+    if file_stat(alignment) != alignment_stat or file_stat(index) != index_stat or sha256(index) != index_sha:
         raise ValueError(f"{alignment}: alignment or index changed during review")
     return found, {"alignment": {"path": str(alignment), **alignment_stat},
-                   "index": {"path": str(index), "sha256": index_sha},
-                   "sampled_bam_sha256": sha256(slice_path)}
+                   "index": {"path": str(index), "sha256": index_sha, **index_stat},
+                   "sampled_bam_sha256": sha256(slice_path),
+                   "samtools_stderr": {
+                       name: output.stderr.strip() for name, output in (("view", view), ("mpileup", result))
+                       if output.stderr.strip()
+                   }}
 
 
 def observation(counts, alt, zero_depth=None):
@@ -222,7 +270,8 @@ def run(args):
     if receipt["reference"]["build"] != "GRCh38" or receipt["train_contigs"] != list(TRAIN):
         raise ValueError("inventory reference or split differs from the pilot contract")
     pairs_sha = sha256(args.pairs)
-    pairs = pair_inputs(args.pairs, receipt)
+    pools, pool_bindings = released_pools(receipt)
+    pairs = pair_inputs(args.pairs, receipt, pools, Path(pool_bindings["train_pool"]["path"]))
     name = VIEWS["primary"]
     selection, population = select_rows(args.inventory_dir / name, receipt["outputs"][name], pairs,
                                         args.per_depth, args.seed)
@@ -230,7 +279,10 @@ def run(args):
     fai = args.reference.with_name(args.reference.name + ".fai")
     fai_sha = sha256(fai)
     reference_stat = file_stat(args.reference)
-    samtools_version = command([args.samtools, "--version"]).stdout.splitlines()[:2]
+    version = command([args.samtools, "--version"])
+    environment = {"python": platform.python_version(), "samtools": version.stdout.splitlines()[:2]}
+    if version.stderr.strip():
+        environment["samtools_version_stderr"] = version.stderr.strip()
     bindings = {}
     counts = {}
     with tempfile.TemporaryDirectory(dir=args.outdir.parent, prefix=f".{args.outdir.name}.") as staging:
@@ -246,6 +298,8 @@ def run(args):
             raise ValueError("reference or FASTA index changed during review")
         if sha256(receipt_path) != inventory_receipt_sha or sha256(args.pairs) != pairs_sha:
             raise ValueError("inventory receipt or pair manifest changed during review")
+        for declared in pool_bindings.values():
+            bind(Path(declared["path"]), declared["sha256"])
         rows = sum(len(chosen) for chosen in selection.values())
         write_json(stage / "receipt.json", {
             "schema": "wes_alt2_exploratory_review_packet.v1",
@@ -253,8 +307,9 @@ def run(args):
             "reference": {**receipt["reference"], **reference, "fai_sha256": fai_sha},
             "inputs": {"inventory_receipt": {"path": str(receipt_path), "sha256": inventory_receipt_sha},
                        "primary_inventory": receipt["outputs"][name],
+                       "sample_pools": pool_bindings,
                        "pair_manifest": {"path": str(args.pairs), "sha256": pairs_sha}, "pairs": bindings},
-            "environment": {"python": platform.python_version(), "samtools": samtools_version},
+            "environment": environment,
             "implementation_sha256": sha256(Path(__file__)),
             "policy": {"selection": "primary exact candidate/precap ALT2, random within sample and depth band",
                        "seed": args.seed, "per_depth": args.per_depth, "min_mapq": int(MAPQ),

@@ -118,7 +118,10 @@ Run the exploratory packet exporter against a SHA-bound WES ALT2 inventory
 receipt and an indexed reference FASTA. Pair declarations use schema
 `wes_alt2_review_pairs.v1`, with a `pairs` array. Each item declares
 `sample_id`, `alternate_sample_id`, `source_tumor`, `alternate_tumor`,
-and `alternate_normal`. Supply a distinct indexed BAM file for each role.
+and `alternate_normal`. Supply a distinct indexed BAM file for each role
+that matches the corresponding DNA alignment in the SHA-bound training
+pool. Source and alternate must both belong to the released training pool
+and be absent from the reserved pool.
 Relative BAM paths resolve from the pair manifest's directory.
 
 ```bash
@@ -139,8 +142,9 @@ under a binomial model.
 
 The receipt gives the selected and available counts, distinct observation
 counts, SHA-256 bindings for the reference, indexes, sampled BAM slices and
-generated table, and the samtools version. The original alignment identity
-is recorded using filesystem metadata. Each observation retains the exact
+generated table, the samtools version, and any samtools stderr for each
+command. The original alignment identity and index modification time are
+recorded using filesystem metadata. Each observation retains the exact
 allele and the requirement to establish specimen linkage and obtain
 independent review before admission. Use the primary audit policy to
 adjudicate labels.
