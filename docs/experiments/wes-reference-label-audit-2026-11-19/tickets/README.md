@@ -29,3 +29,21 @@ candidate_vcf evaluator owns final-VCF scoring.
 The pilot follows the v3.4/v3.5 release boundaries. A successful five-sample
 handoff can support a separately released bounded pilot. Full-cohort
 execution and independent confirmation scoring are outside these tickets.
+
+## Local integration branches
+
+Implementation is on `integrate/wes-alt2-pilot` in each owning repository:
+
+| Checkout | Integration checkpoints |
+|---|---|
+| [rnadnavar](/t9k/mnt/.codex/worktrees/wes-alt2-rnadnavar) | Inventory `7720ab4`, evidence audit `e8f53bc`, reserved-identity and near-miss review `4f41c8f` |
+| [candidate_vcf](/t9k/mnt/.codex/worktrees/wes-alt2-candidate-vcf) | Frozen scorer `f577e597`, biological split and comparator provenance `908dcf7` |
+| [EvoSomatic_Continuous](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic) | Runtime `77d5f8a`, consumer and sampler handoff `f95ceea`, staged content binding `5274b87` |
+
+The five-sample diagnostic admits zero labels while review is pending. The
+[consumer handoff receipt](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic/records/wes-alt2-handoff-20261121/receipt.json)
+records the hold. The
+[runtime receipt](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic/records/wes-alt2-phase3-runtime-20261121.json)
+keeps the packed fallback pending target workload qualification. Round 4
+replay reconciles the archived SNV scorer output. The real ALT2 evidence
+universe and disjoint comparator data are inputs to a future released run.
