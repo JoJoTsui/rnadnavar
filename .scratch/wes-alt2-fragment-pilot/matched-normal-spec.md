@@ -16,7 +16,7 @@ Produce a reproducible correct-ALT2 counterfactual report at the existing final-
 ## Implementation and testing decisions
 
 - Authenticate raw inputs and count the protocol normal with the same independent observation filters as the tumor. Preserve missing normal observations in the evidence table and count them separately.
-- Read verified frozen tumor counts and exact WES evaluation attempts. Require a normal evidence entry for every corrected ALT2 allele in either callset and the truth. Apply only the predeclared rule in development and show exact lost truth alleles. Keep legacy gate and locks byte-identical.
+- Read verified frozen tumor counts and exact WES evaluation attempts. Require a normal evidence entry for every corrected ALT2 allele in either callset and the truth. Apply only the predeclared rule in development and show exact lost truth alleles. Require the exact supported archived tumor and normal counting methods so that the overlap-disabled control cannot define corrected ALT2. Keep legacy gate and locks byte-identical.
 - Test through the diagnostic CLI with matched-normal ALT evidence, missing normal observations, and a missed ALT2 truth. Verify the report on archived BAM and call artifacts.
 
 ## Out of scope

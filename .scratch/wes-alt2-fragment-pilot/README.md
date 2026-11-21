@@ -8,5 +8,6 @@ The [design review](design.md) and [spec](spec.md) cover the fixed-candidate fra
 | [02 Label review packet](issues/02-label-evidence-readiness.md) | Implemented and replayed for the two available source pairs. Awaiting specimen linkage and independent exact-allele adjudication. |
 | [03 Independent calibration](issues/03-independent-calibration-readiness.md) | [Source dossier](calibration-sources.md) complete. The candidate with the strongest data design requires institutional access and verification of callable DNA truth. |
 | [04 Matched pilot](issues/04-run-the-matched-pilot.md) | Formal preflight remains held. Training checks use the EvoSomatic optimization checkout. |
+| [05 Matched-normal ALT diagnostic](issues/05-measure-matched-normal-alt.md) | Implemented and replayed. The supplied GIAB bundle supports same-reference technical replication and HG008 WGS/RNA exploration. The independent primary WES calibration input is still unavailable. |
 
 The study can reopen when the evidence audit admits enough labels and the independent calibration inputs, workload qualification, and exact G3 release are ready. The published HCC1395 development calls and newly verified public UHRR references are available for diagnostic work under their respective scopes.
