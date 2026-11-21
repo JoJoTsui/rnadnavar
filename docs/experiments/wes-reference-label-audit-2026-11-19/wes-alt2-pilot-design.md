@@ -15,7 +15,7 @@ are in [v3.5](dataset-preparation-v3.5.md) and its
   baseline hits but removed only 2.0% and 2.6% of false positives, respectively.
   The Round 4 read-support summary pooled variant types. The SNV-only counts
   come from joining evaluator rows to final VCFs by exact allele.
-  [Round 4 benchmark record](../../../../../candidate_vcf/docs/experiments/wes-cont58-s152131-2026-11-18/README.md)
+  [Round 4 benchmark record](/t9k/mnt/hdd/work/Vax/candidate_vcf/docs/experiments/wes-cont58-s152131-2026-11-18/README.md)
 - The training Reference pool is sparse in part of the two-ALT regime. That
   makes a coverage gap a plausible cause and motivates a controlled training
   comparison. The primary DP 20–39 band contains 38% and 31% of Round 4 SNV FPs
