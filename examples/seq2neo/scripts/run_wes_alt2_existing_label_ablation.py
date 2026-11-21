@@ -3,7 +3,7 @@
 
 import argparse
 import csv
-import ctypes
+import errno
 import hashlib
 import json
 import math
@@ -318,14 +318,10 @@ def validate_shard_ownership(owners, probe_labels, patients):
 
 
 def publish_packet(stage, out):
-    # Linux renameat2 publishes both files together and protects even an empty destination.
-    renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
-    renameat2.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
-    renameat2.restype = ctypes.c_int
-    at_fdcwd, rename_noreplace = -100, 1
-    if renameat2(at_fdcwd, os.fsencode(stage), at_fdcwd, os.fsencode(out), rename_noreplace) != 0:
-        error = ctypes.get_errno()
-        raise OSError(error, os.strerror(error), out)
+    # Stage beside the destination so readers see both files in a single rename.
+    if os.path.lexists(out):
+        raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), out)
+    stage.rename(out)
 
 
 def main():
