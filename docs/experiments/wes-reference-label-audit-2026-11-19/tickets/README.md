@@ -1,8 +1,8 @@
 # WES ALT2 pilot implementation tickets
 
 Use these local tickets with the [pilot spec](../wes-alt2-pilot-spec.md) and
-[design record](../wes-alt2-pilot-design.md). The initial frontier is 01, 04,
-and 05. Ticket dependencies describe implementation readiness. The dataset,
+[design record](../wes-alt2-pilot-design.md). The initial frontier was 01, 04, and 05. All seven tickets are integrated.
+Ticket dependencies describe implementation readiness. The dataset,
 runtime and benchmark releases determine when an implemented command may
 execute on the study inputs.
 
@@ -36,9 +36,9 @@ Implementation is on `integrate/wes-alt2-pilot` in each owning repository:
 
 | Checkout | Integration checkpoints |
 |---|---|
-| [rnadnavar](/t9k/mnt/.codex/worktrees/wes-alt2-rnadnavar) | Inventory `7720ab4`, evidence audit `e8f53bc`, reserved-identity and near-miss review `4f41c8f` |
+| [rnadnavar](/t9k/mnt/.codex/worktrees/wes-alt2-rnadnavar) | Inventory `7720ab4`, evidence audit `e8f53bc`, reserved-identity and near-miss review `4f41c8f`, confirmation protocol `dc01f15` |
 | [candidate_vcf](/t9k/mnt/.codex/worktrees/wes-alt2-candidate-vcf) | Frozen scorer `f577e597`, biological split and comparator provenance `908dcf7` |
-| [EvoSomatic_Continuous](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic) | Runtime `77d5f8a`, consumer and sampler handoff `f95ceea`, staged content binding `5274b87` |
+| [EvoSomatic_Continuous](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic) | Runtime `77d5f8a`, consumer and sampler handoff `f95ceea`, staged content binding `5274b87`, matched study `ec91735` (integration `1a4562f`) |
 
 The five-sample diagnostic admits zero labels while review is pending. The
 [consumer handoff receipt](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic/records/wes-alt2-handoff-20261121/receipt.json)
@@ -47,3 +47,9 @@ records the hold. The
 keeps the packed fallback pending target workload qualification. Round 4
 replay reconciles the archived SNV scorer output. The real ALT2 evidence
 universe and disjoint comparator data are inputs to a future released run.
+
+The [study runner](/t9k/mnt/.codex/worktrees/wes-alt2-evosomatic/docs/optimization/wes-alt2-study.md)
+can freeze a packet and authenticate released training and scoring results.
+The [confirmation recorder](../wes-alt2-confirmation-cli.md) consumes its
+decision without launching scoring. The current
+[confirmation record](../confirmation-2026-11-21/confirmation.md) is held.

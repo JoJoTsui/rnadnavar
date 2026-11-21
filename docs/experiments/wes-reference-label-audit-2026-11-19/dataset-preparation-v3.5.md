@@ -1,6 +1,6 @@
 # Dataset preparation v3.5
 
-**Status: WORKING DESIGN, revision 2 (2026-11-21). Implementation held.**
+**Status: Design revision 2 (2026-11-21). Pilot tooling integrated. Study execution held.**
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
