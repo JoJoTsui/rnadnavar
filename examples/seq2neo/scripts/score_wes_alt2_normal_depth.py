@@ -18,6 +18,10 @@ CLASSES = ("Reference", "Germline", "Somatic")
 CHECKPOINT = "b20acafdcc50ff7fb9d376baf2cc91cc6c4eadb4423059fb06a975eed5a921dd"
 PANEL = "fc186df10abe759aaacd2cb5683e200386bbb18f8e288d601205ebc41efac5c9"
 LOGIT_TOLERANCE = 0.0001
+NATIVE_MANIFESTS = (
+    "fd9557abb1ba52c6936ac238ea1432ad8d695df07bcc4df0cb9ff1be0560845c",
+    "6c33c2556380dd68ca15ff2714b3121e9a3c550fb9c7cd96993178f2284ae665",
+)
 
 
 def load(path, sha=None):
@@ -92,7 +96,9 @@ def main():
     plan = load(args.panel, PANEL)
     panel = {tuple(row["allele"]): row for row in plan["rows"]}
     fdir, pdir = (args.native / name for name in ("features", "predictions"))
-    fmanifest, pmanifest = (load(p / "manifest.json") for p in (fdir, pdir))
+    fmanifest, pmanifest = (
+        load(p / "manifest.json", digest) for p, digest in zip((fdir, pdir), NATIVE_MANIFESTS, strict=True)
+    )
     config = load(fdir / "bundle.json", fmanifest["files"]["bundle.json"])
     if config["model"]["sha256"] != CHECKPOINT or pmanifest["prepared_identity_sha256"] != fmanifest["identity_sha256"]:
         raise ValueError("model or preparation differs from released native baseline")
@@ -195,6 +201,7 @@ def main():
             ["git", "-C", str(args.code_root), "rev-parse", "HEAD"], text=True).strip(),
         "code_sources": sources, "plan_sha256": PANEL, "prepared_manifest": bind(manifest_path, prepared_binding["sha256"]),
         "environment": {"python": sys.version.split()[0], "torch": str(torch.__version__), "device": args.device},
+        "native_manifest_sha256": dict(zip(("features", "predictions"), NATIVE_MANIFESTS, strict=True)),
         "logit_tolerance": LOGIT_TOLERANCE, "groups": every, "arms": output,
     }
     with tempfile.TemporaryDirectory(prefix=".normal-depth-", dir=args.output.parent) as d:
