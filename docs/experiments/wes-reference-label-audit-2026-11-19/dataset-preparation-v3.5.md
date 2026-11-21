@@ -2,7 +2,7 @@
 
 **Status: Design revision 2 (2026-11-21). Pilot tooling integrated. Study execution held.**
 
-**Current checkpoint.** The split-aware P0.2 balance check excludes both training aliases of reserved patient 3812. The remaining four observed aliases screen 88,867 primary rows. Under the proposed 20k / 10k ceilings, the two highest-yield aliases account for 93.7% of the measured rows. Caps are still proposed. Actual exposure and admitted-label handoff remain open, with G1 and training held. SEQC2 model and read-evidence diagnostics do not supply cohort training labels. [Status and results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md) · [Projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).
+**Current checkpoint.** The split-aware screen excludes both training aliases of reserved patient 3812. Adding `PRJNA298330_3978` brings the measured yield to 89,091 primary rows across five eligible aliases. Under the proposed 20k / 10k ceilings, the two highest-yield aliases supply 93.3% of measured capped rows. Two cross-accession ALT2 leads fell below the primary VAF band. The sixth screen admitted zero labels. G1 and training remain held pending admission and runtime evidence. SEQC2 model and read-evidence diagnostics inform the benchmark hypotheses. [Sixth-sample results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-sixth-screen-VBhfa6GA/sixth-screen-results.md) · [Earlier split-aware projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
