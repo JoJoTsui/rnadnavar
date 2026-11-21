@@ -20,6 +20,7 @@ execute on the study inputs.
 | [10 Audit v3.5 template support](10-audit-v35-template-support.md) | 09 | rnadnavar. [Complete template and matched-positive audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-mechanism-IHMzxYV6/mechanism-results.md). |
 | [11 Replay fixed WES evidence](11-replay-v35-fixed-evidence.md) | 10 | candidate_vcf and rnadnavar. [Completed native-normal and overlap comparison](/t9k/mnt/.codex/artifacts/wes-alt2/v35-fixed-evidence-oEAvaq9o/fixed-evidence-results.md). |
 | [12 Train exploratory evidence heads](12-train-exploratory-evidence-heads.md) | 11 | rnadnavar. [Completed fixed-cohort training and retrospective replay](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md). |
+| [13 Replay the frozen head on SEQC2 FD](13-replay-frozen-head-on-seqc2-fd.md) | 12 | rnadnavar. [Completed two-mode native FD technical transfer](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md). |
 
 ## Implementation handoff
 

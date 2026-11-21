@@ -10,6 +10,8 @@
 
 **Exploratory training check.** Four native evidence heads were trained on existing workflow labels. None passed the frozen gate. A constrained corrected-ALT2 follow-up reduced retrospective LL errors at retained recall and awaits an untouched evaluation. [Training results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md).
 
+**Native FD transfer.** The frozen head removed 13 DNA and 15 DNA+RNA corrected-ALT2 FP proxies and retained all baseline HighConf calls on the same-donor FD panel. The next benchmark scope decision is the complete FD calling and scoring territory. [Technical transfer results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
