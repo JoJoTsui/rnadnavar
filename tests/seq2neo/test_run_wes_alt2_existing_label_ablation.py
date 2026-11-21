@@ -59,3 +59,33 @@ def test_probe_plan_refuses_indices_repeated_between_batches(ablation, tmp_path)
     }))
     with pytest.raises(ValueError, match="unique"):
         ablation.read_probe_plan(plan)
+
+
+def test_historical_training_can_partition_a_patient_between_shards(ablation):
+    train = {"a": "adaptation", "b": "adaptation"}
+    probe = {"c": "held_out"}
+    patients = {"adaptation": "x", "held_out": "y", "other_alias": "x"}
+    ablation.validate_shard_ownership([train, probe], {"held_out": True}, patients)
+    with pytest.raises(ValueError, match="one shard"):
+        ablation.validate_shard_ownership([train, {**probe, "d": "held_out"}], {"held_out": True}, patients)
+    with pytest.raises(ValueError, match="underlying patients overlap"):
+        ablation.validate_shard_ownership([train, {"d": "other_alias"}], {"other_alias": True}, patients)
+
+
+def test_packet_publication_is_complete_and_does_not_replace_empty_directory(ablation, tmp_path):
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    (stage / "predictions.tsv").write_text("predictions")
+    (stage / "receipt.json").write_text("receipt")
+    target = tmp_path / "target"
+    target.mkdir()
+
+    with pytest.raises(FileExistsError):
+        ablation.publish_packet(stage, target)
+    assert list(target.iterdir()) == []
+    assert {file.name for file in stage.iterdir()} == {"predictions.tsv", "receipt.json"}
+
+    published = tmp_path / "published"
+    ablation.publish_packet(stage, published)
+    assert {file.name for file in published.iterdir()} == {"predictions.tsv", "receipt.json"}
+    assert not stage.exists()

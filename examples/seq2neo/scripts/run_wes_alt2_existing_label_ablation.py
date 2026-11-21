@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import ctypes
 import hashlib
 import json
 import math
@@ -308,6 +309,25 @@ def write_predictions(path, rows, scores):
                     writer.writerow((key, int(alt2), label, mode, arm, decision, format(score, ".9g")))
 
 
+def validate_shard_ownership(owners, probe_labels, patients):
+    train_owners, probe_owners = owners
+    if Counter(probe_owners.values()) != Counter(probe_labels.keys()):
+        raise ValueError("probe must include one shard per declared sample")
+    if {patients[sample] for sample in train_owners.values()} & {patients[sample] for sample in probe_owners.values()}:
+        raise ValueError("underlying patients overlap between training and the chr1 probe")
+
+
+def publish_packet(stage, out):
+    # Linux renameat2 publishes both files together and protects even an empty destination.
+    renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
+    renameat2.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    renameat2.restype = ctypes.c_int
+    at_fdcwd, rename_noreplace = -100, 1
+    if renameat2(at_fdcwd, os.fsencode(stage), at_fdcwd, os.fsencode(out), rename_noreplace) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), out)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("code-root", "train-plan", "probe-plan", "checkpoint", "outdir"):
@@ -329,14 +349,11 @@ def main():
         split_probe, labels_probe, patients_probe, held_probe = engineering.bind_split(probe["split_readiness"])
         if split_train != split_probe:
             raise ValueError("training and probe must share the same patient and release evidence")
-        if {patients_train[sample] for sample in labels_train} & {patients_probe[sample] for sample in labels_probe}:
-            raise ValueError("underlying patients overlap between training and the chr1 probe")
         bindings = [engineering.bind_tree(tree, plan, labels) for tree, plan, labels in
                     zip(trees, (train, probe), (labels_train, labels_probe), strict=True)]
         owners = [{key: record["sample_id"] for key, record in binding["shards"].items()} for binding in bindings]
-        for labels, shard_owners in zip((labels_train, labels_probe), owners, strict=True):
-            if Counter(shard_owners.values()) != Counter(labels.keys()):
-                raise ValueError("workload must include one shard per declared sample")
+        # The engineering tree partitions each adaptation patient across multiple shards.
+        validate_shard_ownership(owners, labels_probe, patients_train)
         harness = [engineering.bind(Path(module.__file__).resolve()) for module in (sys.modules[__name__], engineering)]
         sources = engineering.mutable_sources(root)
         head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
@@ -367,7 +384,8 @@ def main():
                     "train_label_vcfs": labels_train, "probe_label_vcfs": labels_probe},
         )
         with tempfile.TemporaryDirectory(prefix=".existing-label-", dir=out.parent) as directory:
-            stage = Path(directory)
+            stage = Path(directory) / "packet"
+            stage.mkdir(mode=0o700)
             predictions = stage / "predictions.tsv"
             write_predictions(predictions, rows, scores)
             receipt["artifacts"] = {"predictions": {
@@ -377,9 +395,7 @@ def main():
             receipt["wall_seconds"] = time.perf_counter() - started
             summary = stage / "receipt.json"
             summary.write_text(json.dumps(receipt, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
-            out.mkdir(mode=0o700)
-            for path in (predictions, summary):
-                os.link(path, out / path.name)
+            publish_packet(stage, out)
         print(json.dumps({"status": receipt["status"], "receipt": str(out / "receipt.json")}))
         return 0
     except (OSError, RuntimeError, ValueError, KeyError, TypeError, pickle.UnpicklingError,
