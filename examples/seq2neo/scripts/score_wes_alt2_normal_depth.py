@@ -125,7 +125,10 @@ def main():
     manifest_path = args.prepared / "manifest.json"
     prepared_binding = bind(manifest_path)
     m = load(manifest_path, prepared_binding["sha256"])
-    if m["plan_sha256"] != PANEL:
+    if (m["schema"] != "wes_alt2_normal_depth_features.v1" or m["status"] != "COMPLETE"
+            or m["inputs"]["plan"]["sha256"] != PANEL
+            or m["inputs"]["bundle"]["checkpoint"]["sha256"] != CHECKPOINT
+            or m["inputs"]["native_feature_identity_sha256"] != fmanifest["identity_sha256"]):
         raise ValueError("prepared analogues use a different panel")
     prepared_rows = m["records"]
     if isinstance(prepared_rows, str):
