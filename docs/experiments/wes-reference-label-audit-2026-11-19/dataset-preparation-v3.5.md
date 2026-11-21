@@ -6,6 +6,8 @@
 
 **Template-evidence follow-up.** The Herdr encoder reproduced the archived counts at 32 primary exact candidate keys. Nine of 16 reviewed 3942 alleles had two ALT reads from one template, while all 16 reviewed 4007 alleles had two templates. The follow-up admitted zero labels. [Template and matched-positive audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-mechanism-IHMzxYV6/mechanism-results.md).
 
+**Fixed-call development check.** Positive native-normal evidence removed 104 DNA and 90 DNA+RNA Round 4 SNV FPs with zero observed truth loss. The overlap cutoff lost 19 and 20 truth calls. The cohort review packet remains unresolved for label admission. [Paired replay and next decision](/t9k/mnt/.codex/artifacts/wes-alt2/v35-fixed-evidence-oEAvaq9o/fixed-evidence-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
