@@ -76,13 +76,13 @@ def make_bam(root, role, records):
     }
 
 
-def case(root):
+def case(root, *, paired_name="paired-read"):
     reference = root / "ref.fa"
     reference.write_text(">chr2\n" + "A" * 200 + "\n")
     pysam.faidx(str(reference))
     records = [
-        ("paired-read", 99, 7, "C", 60, 40, "fixture-a", "40M"),
-        ("paired-read", 147, 8, "C", 60, 40, "fixture-a", "40M"),
+        (paired_name, 99, 7, "C", 60, 40, "fixture-a", "40M"),
+        (paired_name, 147, 8, "C", 60, 40, "fixture-a", "40M"),
         ("paired-read", 99, 9, "C", 60, 40, "fixture-b", "40M"),
         ("conflict", 99, 10, "C", 60, 40, "fixture-a", "40M"),
         ("conflict", 147, 11, "A", 60, 40, "fixture-a", "40M"),
@@ -90,7 +90,7 @@ def case(root):
         ("exclude-duplicate", 99 | 1024, 13, "C", 60, 40, "fixture-a", "40M"),
         ("exclude-improper", 97, 14, "C", 60, 40, "fixture-a", "40M"),
         ("exclude-mapq", 99, 15, "C", 19, 40, "fixture-a", "40M"),
-        ("exclude-baseq", 99, 16, "C", 60, 19, "fixture-a", "40M"),
+        ("*", 99, 16, "C", 60, 19, "fixture-a", "40M"),
         ("soft-terminal", 99, 29, "C", 60, 40, "fixture-a", "35M5S"),
     ]
     bams = {
@@ -275,4 +275,11 @@ def test_refuses_changed_queue_observation_before_writing(tmp_path):
     result = invoke(tmp_path, packet, queue)
     assert result.returncode == 1
     assert "differs from the prior observation" in result.stderr
+    assert not (tmp_path / "results").exists()
+
+
+def test_refuses_missing_template_name_for_accepted_pair(tmp_path):
+    result = invoke(tmp_path, *case(tmp_path, paired_name="*"))
+    assert result.returncode == 1
+    assert "missing query name at chr2:30" in result.stderr
     assert not (tmp_path / "results").exists()

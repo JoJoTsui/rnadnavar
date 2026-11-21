@@ -207,8 +207,13 @@ def collect(bam, chrom, locus, alt):
             or sequence[query] not in BASES
         ):
             continue
+        name = read.query_name
+        if not name or name == "*":
+            raise ValueError(
+                f"accepted alignment has a missing query name at {chrom}:{locus + 1}"
+            )
         group = read.get_tag("RG") if read.has_tag("RG") else None
-        templates[group, read.query_name].append(
+        templates[group, name].append(
             (
                 sequence[query],
                 read.flag & 0xC0,
