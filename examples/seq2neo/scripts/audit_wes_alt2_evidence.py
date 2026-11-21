@@ -37,7 +37,7 @@ FIELDS = (
     *KEY, "project_id", "assay", "depth_band", "tumor_depth", "tumor_alt", "suspected_vaf",
     "screen_eligibility", "candidate_membership", "alt_agreement", "population",
     "sampled", "inclusion_probability", "disposition", "reason", "label", "provenance",
-    "source_id", "reviewer", "observations",
+    "source_id", "reviewer", "review_outcome", "observations",
 )
 
 
@@ -163,6 +163,24 @@ def identity_index(document):
     leaking = {sample for sample, row in ids.items()
                if row["patient_id"] in held_patients or row["replicate_group"] in held_replicates}
     return ids, leaking
+
+
+def reserved_identity_coverage(receipt, identities):
+    declaration = receipt["inputs"]["sample_pools"]["reserved"]
+    path = Path(declaration["path"])
+    bound = bind(path, declaration["sha256"])
+    pool = json.loads(path.read_text(encoding="utf-8"))
+    reserved = {row["sample_id"] for row in pool["samples"] if row["sample_pool"] == "reserved"}
+    if pool["schema_version"] != 1 or len(reserved) != len(pool["samples"]):
+        raise ValueError("invalid reserved sample pool bound to inventory")
+    missing = sorted(reserved - identities.keys())
+    misclassified = sorted(sample for sample in reserved & identities.keys()
+                           if identities[sample]["sample_scope"] != "held_out"
+                           or identities[sample]["split"] == "train")
+    return {
+        "input": bound, "expected_count": len(reserved), "complete": not (missing or misclassified),
+        "missing": missing, "misclassified": misclassified,
+    }
 
 
 def base_reason(key, row, identities, leaking, receipt_samples, anchors, known_positives, kind):
@@ -380,17 +398,17 @@ def resolve(rows, reviews, sources, rules, bindings_complete):
         entry = reviews.get(key)
         row.update(observations=evidence, reviewer=entry["reviewer"] if entry else "",
                    source_id=";".join(sorted(evidence)))
-        reason = row["reason"]
-        if not reason:
-            if not row["sampled"]:
-                reason = "not_sampled"
-            elif not entry:
-                reason = "awaiting_review"
-            elif not bindings_complete:
-                reason = "admission_bindings_unavailable"
-            else:
-                reason = adjudicate(row, evidence, rules)
-        row["reason"] = reason
+        if not row["sampled"]:
+            evidence_reason = "not_sampled"
+        elif not entry:
+            evidence_reason = "awaiting_review"
+        else:
+            evidence_reason = adjudicate(row, evidence, rules)
+        row["review_outcome"] = evidence_reason or f"affirmative_{row['kind']}_support"
+        if not row["reason"]:
+            row["reason"] = (
+                "admission_bindings_unavailable" if entry and not bindings_complete else evidence_reason
+            )
     negative_bands = {(row["assay"], row["depth_band"]) for row in rows.values()
                       if not row["reason"] and row["kind"] == "negative"}
     for row in rows.values():
@@ -429,10 +447,10 @@ def publish_tables(stage, rows):
                 writers[name].writerow(output)
                 counts[name] += 1
             group = (row["project_id"], key[0], row["depth_band"], row["population"],
-                     row["disposition"], row["reason"])
+                     row["disposition"], row["reason"], row["review_outcome"])
             by_group[group].update(rows=1, sampled=int(row["sampled"]))
 
-    fields = ("project_id", "sample_id", "depth_band", "population", "disposition", "reason")
+    fields = ("project_id", "sample_id", "depth_band", "population", "disposition", "reason", "review_outcome")
     return counts, [{**dict(zip(fields, group)), **values} for group, values in sorted(by_group.items())]
 
 
@@ -449,6 +467,7 @@ def run(args):
     bindings, sources, input_bindings = load_review_inputs(args.policy, policy, receipt["reference"]["fasta_sha256"])
     release_samples = receipt["inputs"]["samples"]
     identities, leaking = identity_index(bindings.get("identities", {}))
+    reserved_coverage = reserved_identity_coverage(receipt, identities)
     anchors = {evidence_key(key) for key in bindings.get("anchors", {}).get("keys", [])}
     known = {evidence_key(key) for key in bindings.get("known_positives", {}).get("keys", [])}
     rows = load_inventory(args.inventory_dir, receipt)
@@ -471,12 +490,13 @@ def run(args):
         plan = stage / "review_plan.json"
         write_json(plan, make_plan(rows, policy["sampling"], policy_sha, receipt_record["sha256"]))
         reviews = load_reviews(args.plan, args.review, plan, rows, sources) if args.review else {}
-        resolve(rows, reviews, sources, policy["rules"], set(bindings) == set(BINDINGS))
+        resolve(rows, reviews, sources, policy["rules"], set(bindings) == set(BINDINGS) and reserved_coverage["complete"])
         counts, groups = publish_tables(stage, rows)
         positives = counts["independent_positives.tsv.gz"]
         shortfall = max(policy["rules"]["min_positive_rows"] - positives, 0)
         summary = {
             "schema": "wes_alt2_evidence_summary.v1", "groups": groups,
+            "reserved_identity_coverage": reserved_coverage,
             "positive_coverage": {"qualified": positives, "target": policy["rules"]["min_positive_rows"],
                                   "shortfall": shortfall, "additional_samples_measured": 0,
                                   "next_step": ("assess_one_additional_eligible_WES_sample_if_released"
@@ -494,6 +514,7 @@ def run(args):
             "environment": {"python": platform.python_version()},
             "policy": {"path": str(args.policy), "sha256": policy_sha},
             "inventory_receipt": receipt_record, **input_bindings,
+            "reserved_identity_coverage": reserved_coverage,
             "review_sha256": sha256(args.review) if args.review else None,
             "implementation_sha256": sha256(Path(__file__)),
             "inventory_reader_sha256": sha256(Path(__file__).with_name("replay_wes_alt2_inventory.py")),

@@ -50,7 +50,9 @@ review plan. The policy contains the Ticket 01 `inventory_receipt_sha256`,
   `sha256`. Paths resolve relative to the policy. A `null` binding records
   an unavailable input and prevents admissions. The split binding must cover
   the declared development and confirmation identities, including replicate
-  groups. The CLI reports additional samples as requiring incremental release
+  groups. Every sample in the inventory-bound reserved pool must have a
+  `held_out` identity with a development or confirmation split. Missing or
+  misclassified reserved identities prevent admissions. The CLI reports additional samples as requiring incremental release
   and keeps external samples exploratory.
 - `sources` maps each source ID to `path`, `sha256` and `kind`. The
   `wes_alt2_evidence_source.v1` document carries `source_id`, `kind`,
@@ -97,6 +99,8 @@ observation for each reviewed allele. The plan validates sample selection
 and freezes inclusion probabilities before adjudicating any label.
 
 `evidence_audit.tsv.gz` retains selected, near-miss and unresolved rows.
+`review_outcome` records the evidence assessment for sampled and reviewed
+rows even when an independent admission exclusion applies.
 `weak_negatives.tsv.gz` and `independent_positives.tsv.gz` contain only
 admitted rows. `summary.json` records depth, project, sample and disposition
 counts. `receipt.json` binds the policy, inventory, review, row counts and

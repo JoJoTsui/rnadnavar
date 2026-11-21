@@ -6,6 +6,8 @@ import hashlib
 import json
 import subprocess
 import sys
+
+import pytest
 from pathlib import Path
 
 CLI = Path(__file__).resolve().parents[2] / "examples/seq2neo/scripts/audit_wes_alt2_evidence.py"
@@ -71,11 +73,14 @@ def fixture(tmp_path, *, leaks=False):
     candidates = write_tsv(tmp_path / "candidate_keys.tsv.gz", (
         *KEY, "variant_type", "td_alt",
     ), [[*allele(pos), "SNV", 2] for pos in (110, 120, 130)])
+    reserved = write_json(tmp_path / "reserved.review.json", {
+        "schema_version": 1, "samples": [{"sample_id": HOLDOUT, "sample_pool": "reserved"}],
+    })
     receipt = write_json(inventory / "receipt.json", {
         "schema": "wes_alt2_inventory_receipt.v1",
         "reference": {"build": "GRCh38", "fasta_sha256": REF_SHA},
         "train_contigs": [f"chr{i}" for i in range(2, 21)],
-        "inputs": {"samples": {SAMPLE: {"candidate_keys.tsv.gz": candidates}}},
+        "inputs": {"samples": {SAMPLE: {"candidate_keys.tsv.gz": candidates}}, "sample_pools": {"reserved": reserved}},
         "outputs": outputs,
     })
     bindings = {
@@ -182,6 +187,8 @@ def test_admission_requires_affirmative_nonconflicting_allele_evidence(tmp_path)
     }
     assert audited[50]["population"] == "negative_near_miss"
     assert audited[50]["inclusion_probability"] == "1"
+    assert audited[40]["review_outcome"] == "affirmative_negative_support"
+    assert audited[50]["review_outcome"] == "awaiting_review"
     receipt = json.loads((output / "receipt.json").read_text())
     assert receipt["training_approved"] is False
     for name, declaration in receipt["outputs"].items():
@@ -213,3 +220,26 @@ def test_plan_retains_prohibited_replicate_rows_without_allowing_labels(tmp_path
     assert len(audit) == 11
     assert {row["reason"] for row in audit} == {"prohibited_split_or_replicate"}
     assert {row["label"] for row in audit} == {""}
+
+
+@pytest.mark.parametrize("omitted", [True, False])
+def test_admissions_are_held_if_reserved_identity_missing_or_declared_train(tmp_path, omitted):
+    inventory, policy_path = fixture(tmp_path)
+    policy = json.loads(policy_path.read_text())
+    path = Path(policy["bindings"]["identities"]["path"])
+    identities = json.loads(path.read_text())
+    if omitted:
+        identities["samples"].pop()
+    else:
+        identities["samples"][1].update(split="train", sample_scope="pilot")
+    policy["bindings"]["identities"] = write_json(path, identities)
+    write_json(policy_path, policy)
+
+    result = adjudicate(tmp_path, inventory, policy_path)
+
+    assert result.returncode == 0, result.stderr
+    output = tmp_path / "adjudicated"
+    receipt = json.loads((output / "receipt.json").read_text())
+    assert receipt["reserved_identity_coverage"]["complete"] is False
+    assert rows(output / "weak_negatives.tsv.gz") == []
+    assert rows(output / "independent_positives.tsv.gz") == []
