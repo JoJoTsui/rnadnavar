@@ -3,6 +3,9 @@
 **Status: Design revision 2 (2026-11-21). Pilot tooling integrated. Study execution held.**
 
 **Current checkpoint.** The split-aware screen excludes both training aliases of reserved patient 3812. Adding `PRJNA298330_3978` brings the measured yield to 89,091 primary rows across five eligible aliases. Under the proposed 20k / 10k ceilings, the two highest-yield aliases supply 93.3% of measured capped rows. Two cross-accession ALT2 leads fell below the primary VAF band. The sixth screen admitted zero labels. G1 and training remain held pending admission and runtime evidence. SEQC2 model and read-evidence diagnostics inform the benchmark hypotheses. [Sixth-sample results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-sixth-screen-VBhfa6GA/sixth-screen-results.md) · [Earlier split-aware projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).
+
+**Template-evidence follow-up.** The Herdr encoder reproduced the archived counts at 32 primary exact candidate keys. Nine of 16 reviewed 3942 alleles had two ALT reads from one template, while all 16 reviewed 4007 alleles had two templates. The follow-up admitted zero labels. [Template and matched-positive audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-mechanism-IHMzxYV6/mechanism-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

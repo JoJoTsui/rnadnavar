@@ -17,6 +17,7 @@ execute on the study inputs.
 | [07 Record the independent confirmation protocol](07-record-confirmation-protocol.md) | 06 | rnadnavar and candidate_vcf. Preregistered confirmation design after a passing pilot. |
 | [08 Reconcile v3.5 sample balance](08-reconcile-v35-p02-balance.md) | 01, 02 | rnadnavar. [Complete capacity audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md). Actual P0.2–P0.4 execution remains open. |
 | [09 Screen a sixth v3.5 sample](09-screen-sixth-v35-sample.md) | 08 | rnadnavar. [Complete sixth-sample screen](/t9k/mnt/.codex/artifacts/wes-alt2/v35-sixth-screen-VBhfa6GA/sixth-screen-results.md). |
+| [10 Audit v3.5 template support](10-audit-v35-template-support.md) | 09 | rnadnavar. [Complete template and matched-positive audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-mechanism-IHMzxYV6/mechanism-results.md). |
 
 ## Implementation handoff
 
