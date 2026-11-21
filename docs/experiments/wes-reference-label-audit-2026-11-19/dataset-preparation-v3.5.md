@@ -8,6 +8,8 @@
 
 **Fixed-call development check.** Positive native-normal evidence removed 104 DNA and 90 DNA+RNA Round 4 SNV FPs with zero observed truth loss. The overlap cutoff lost 19 and 20 truth calls. The cohort review packet remains unresolved for label admission. [Paired replay and next decision](/t9k/mnt/.codex/artifacts/wes-alt2/v35-fixed-evidence-oEAvaq9o/fixed-evidence-results.md).
 
+**Exploratory training check.** Four native evidence heads were trained on existing workflow labels. None passed the frozen gate. A constrained corrected-ALT2 follow-up reduced retrospective LL errors at retained recall and awaits an untouched evaluation. [Training results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

@@ -19,6 +19,7 @@ execute on the study inputs.
 | [09 Screen a sixth v3.5 sample](09-screen-sixth-v35-sample.md) | 08 | rnadnavar. [Complete sixth-sample screen](/t9k/mnt/.codex/artifacts/wes-alt2/v35-sixth-screen-VBhfa6GA/sixth-screen-results.md). |
 | [10 Audit v3.5 template support](10-audit-v35-template-support.md) | 09 | rnadnavar. [Complete template and matched-positive audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-mechanism-IHMzxYV6/mechanism-results.md). |
 | [11 Replay fixed WES evidence](11-replay-v35-fixed-evidence.md) | 10 | candidate_vcf and rnadnavar. [Completed native-normal and overlap comparison](/t9k/mnt/.codex/artifacts/wes-alt2/v35-fixed-evidence-oEAvaq9o/fixed-evidence-results.md). |
+| [12 Train exploratory evidence heads](12-train-exploratory-evidence-heads.md) | 11 | rnadnavar. [Completed fixed-cohort training and retrospective replay](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md). |
 
 ## Implementation handoff
 
