@@ -1,0 +1,22 @@
+{
+  "HCC1395_WES": "development",
+  "confirmation_scoring_approved": false,
+  "external_WES": "exploratory_only",
+  "gates": {
+    "handoff": "hold",
+    "packet": "hold",
+    "runtime": "blocked"
+  },
+  "pilot_verdict": "hold",
+  "reasons": [
+    "evidence_awaiting_review",
+    "admitted_label_shortfall",
+    "runtime_qualification_blocked"
+  ],
+  "required_releases": [
+    "purpose-bound full-cohort dataset build and merge release",
+    "separate full-cohort training release",
+    "independent panel scoring and evaluation release"
+  ],
+  "schema": "wes_alt2_confirmation_decision.v1"
+}
