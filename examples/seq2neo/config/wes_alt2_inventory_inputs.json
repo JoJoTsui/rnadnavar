@@ -1,0 +1,43 @@
+{
+  "schema": "wes_alt2_inventory_inputs.v1",
+  "reference_build": "GRCh38",
+  "reference_sha256": "93157a161863464c9435062fd67c173fdaf99cb8b32f1455018361387ffa5564",
+  "provenance_sha256": "e789c76b9747a261dfa7b2d64cd588cd3c3200bdd46423afa331ca1b12f09bb6",
+  "pool_sha256": {
+    "train_pool": "499f9fbc9e03b7bd4aa5b26fe2a475acb0bf54bcdcda29ab1325afab7071b11c",
+    "reserved": "219c9fd8c1e0da700636b7963a84a256914cd7f27243477ac78f509725838843"
+  },
+  "input_listing_sha256": "0bc63d2bd0b3df61770caf077bd2565ac98e7305413afb03da9914073bcca736",
+  "samples": [
+    {
+      "sample_id": "PRJNA298330_3942",
+      "annotated_sha256": "dc677950ad0fa6b86855510196e01ab1d4963a7d95d5f5782d219ca49bdee18d",
+      "candidate_sha256": "c48340aaa7c182a777fc0a6c6e8239bf85ab4fa986b2b283088aa8c881c4a40f"
+    },
+    {
+      "sample_id": "PRJNA298330_3812",
+      "annotated_sha256": "4a580ab66ba1040964c13fa40b109cce9b8945a858aa382160957cc1018ea7aa",
+      "candidate_sha256": "48d5a9483bf301a940f603bc30cfdc78839cdcbe268a29173766f2320ef11d9c"
+    },
+    {
+      "sample_id": "PRJNA298376_4007",
+      "annotated_sha256": "6181a129d76f4afa4fcd9545a65036205f190d27e0adc57b6ec2aa2c7b821840",
+      "candidate_sha256": "1d6f4a7d0fe372a4996b4d9190666d7483a810f5c8d5da5b7fa9404ac89eaecb"
+    },
+    {
+      "sample_id": "PRJNA298376_4060",
+      "annotated_sha256": "47fc3fbb8d9c79bd2fea9e3aee0b947bd129fb1df0c698ef8d24fe5a7ab76cf9",
+      "candidate_sha256": null
+    },
+    {
+      "sample_id": "PRJNA298376_4072",
+      "annotated_sha256": "a7dea2f687eba26004d221d774f2a391714c864ff5335c641fb291e97b2fdb6d",
+      "candidate_sha256": null
+    }
+  ],
+  "expected": {
+    "screened_rows": 89702,
+    "both_alt2": 3859,
+    "both_alt2_below_dp20": 214
+  }
+}
