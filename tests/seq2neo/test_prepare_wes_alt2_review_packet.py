@@ -4,17 +4,19 @@ import csv
 import gzip
 import hashlib
 import json
+import os
 import random
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-
 CLI = Path(__file__).resolve().parents[2] / "examples/seq2neo/scripts/prepare_wes_alt2_review_packet.py"
 SAMPLE = "PRJNA1_20"
+ALTERNATE = "PRJNA2_20"
+RESERVED = "PRJNA3_20"
 SAMTOOLS = shutil.which("samtools")
 pytestmark = pytest.mark.skipif(SAMTOOLS is None, reason="samtools required for BAM fixture")
 
@@ -72,13 +74,6 @@ def fixture(tmp_path):
     genome = "".join(sequence)
     reference.write_text(">chr2\n" + genome + "\n")
     samtools("faidx", reference)
-    json_file(inventory / "receipt.json", {
-        "schema": "wes_alt2_inventory_receipt.v1",
-        "reference": {"build": "GRCh38", "fasta_sha256": sha(reference)},
-        "train_contigs": [f"chr{i}" for i in range(2, 21)],
-        "inputs": {"samples": {SAMPLE: {}}},
-        "outputs": outputs,
-    })
 
     def segment(name, start, seq, flag=0, mate="*", mate_start=0, tlen=0):
         return (f"{name}\t{flag}\tchr2\t{start}\t60\t40M\t{mate}\t{mate_start}\t{tlen}\t"
@@ -91,9 +86,30 @@ def fixture(tmp_path):
     ])
     alternate = make_bam(tmp_path, "alternate", [segment("reference", 10, genome[9:49])])
     normal = make_bam(tmp_path, "normal", [segment("normal", 10, genome[9:49])])
+    train = json_file(tmp_path / "train_pool.review.json", {
+        "schema_version": 1,
+        "samples": [
+            {"sample_id": SAMPLE, "sample_pool": "train_pool", "tumor_dna": str(source)},
+            {"sample_id": ALTERNATE, "sample_pool": "train_pool", "tumor_dna": str(alternate),
+             "normal_dna": str(normal)},
+        ],
+    })
+    reserved = json_file(tmp_path / "reserved.review.json", {
+        "schema_version": 1, "samples": [{"sample_id": RESERVED, "sample_pool": "reserved"}],
+    })
+    json_file(inventory / "receipt.json", {
+        "schema": "wes_alt2_inventory_receipt.v1",
+        "reference": {"build": "GRCh38", "fasta_sha256": sha(reference)},
+        "train_contigs": [f"chr{i}" for i in range(2, 21)],
+        "inputs": {"samples": {SAMPLE: {}}, "sample_pools": {
+            key: {"path": str(path), "sha256": sha(path)}
+            for key, path in (("train_pool", train), ("reserved", reserved))
+        }},
+        "outputs": outputs,
+    })
     pairs = json_file(tmp_path / "pairs.json", {
         "schema": "wes_alt2_review_pairs.v1",
-        "pairs": [{"sample_id": SAMPLE, "alternate_sample_id": "PRJNA2_20", "source_tumor": str(source),
+        "pairs": [{"sample_id": SAMPLE, "alternate_sample_id": ALTERNATE, "source_tumor": str(source),
                    "alternate_tumor": str(alternate), "alternate_normal": str(normal)}],
     })
     return inventory, reference, pairs
@@ -135,3 +151,65 @@ def test_rejects_changed_inventory_without_publishing(tmp_path):
     assert result.returncode == 1
     assert "SHA-256 mismatch" in result.stderr
     assert not (tmp_path / "packet").exists()
+
+
+@pytest.mark.parametrize(("alternate", "error"), [
+    (RESERVED, "reserved sample"),
+    ("PRJNA4_20", "outside the released training pool"),
+])
+def test_rejects_alternate_outside_training_pool(tmp_path, alternate, error):
+    inventory, reference, pairs = fixture(tmp_path)
+    declarations = json.loads(pairs.read_text())
+    declarations["pairs"][0]["alternate_sample_id"] = alternate
+    json_file(pairs, declarations)
+
+    result = invoke(tmp_path, inventory, reference, pairs)
+
+    assert result.returncode == 1
+    assert error in result.stderr
+    assert not (tmp_path / "packet").exists()
+
+
+def test_rejects_a_bam_assigned_to_the_wrong_role(tmp_path):
+    inventory, reference, pairs = fixture(tmp_path)
+    declarations = json.loads(pairs.read_text())
+    pair = declarations["pairs"][0]
+    pair["alternate_tumor"], pair["alternate_normal"] = pair["alternate_normal"], pair["alternate_tumor"]
+    json_file(pairs, declarations)
+
+    result = invoke(tmp_path, inventory, reference, pairs)
+
+    assert result.returncode == 1
+    assert "alternate_tumor does not match the released training manifest" in result.stderr
+    assert not (tmp_path / "packet").exists()
+
+
+def test_rejects_changed_release_manifest(tmp_path):
+    inventory, reference, pairs = fixture(tmp_path)
+    with (tmp_path / "train_pool.review.json").open("a") as stream:
+        stream.write("\n")
+
+    result = invoke(tmp_path, inventory, reference, pairs)
+
+    assert result.returncode == 1
+    assert "SHA-256 mismatch" in result.stderr
+    assert not (tmp_path / "packet").exists()
+
+
+def test_records_stderr_and_repeatable_staged_hashes(tmp_path):
+    inventory, reference, pairs = fixture(tmp_path)
+    index = tmp_path / "source.bam.bai"
+    os.utime(index, (1, 1))
+    result = invoke(tmp_path, inventory, reference, pairs)
+    assert result.returncode == 0, result.stderr
+    receipt_path = tmp_path / "packet" / "receipt.json"
+    first = json.loads(receipt_path.read_text())["inputs"]["pairs"][SAMPLE]["source_tumor"]
+    assert first["index"]["mtime_ns"] == index.stat().st_mtime_ns
+    assert "older than the data file" in first["samtools_stderr"]["view"]
+    assert "mpileup" in first["samtools_stderr"]
+
+    receipt_path.parent.rename(tmp_path / "previous")
+    result = invoke(tmp_path, inventory, reference, pairs)
+    assert result.returncode == 0, result.stderr
+    repeated = json.loads(receipt_path.read_text())["inputs"]["pairs"][SAMPLE]["source_tumor"]
+    assert first["sampled_bam_sha256"] == repeated["sampled_bam_sha256"]
