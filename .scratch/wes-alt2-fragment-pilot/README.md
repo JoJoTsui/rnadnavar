@@ -11,5 +11,6 @@ The [design review](design.md) and [spec](spec.md) cover the fixed-candidate fra
 | [05 Matched-normal ALT diagnostic](issues/05-measure-matched-normal-alt.md) | Implemented and replayed. The supplied GIAB bundle supports same-reference technical replication and HG008 WGS/RNA exploration. The independent primary WES calibration input is still unavailable. |
 | [06 Exact-site template review](issues/06-review-fragment-evidence.md) | Implemented and verified against the real 23-site queue. Seven positive leads and one recurring mapping-quality lead remain in review. |
 | [07 Alternative engineering qualification](issues/07-engineering-qualification.md) | Qualified on the A40 for the exact existing-label workload and checkpoint restart. The live pilot gate rejects this separate receipt. |
+| [08 Existing-label weighting ablation](issues/08-match-existing-label-loss.md) | Completed on the A40. Both arms produced the same probe calls and had zero FP against workflow labels. The Round 4 archive audit verified a retrospective FP challenge frame. |
 
 The study can reopen when the evidence audit admits enough labels and the independent calibration inputs, workload qualification, and exact G3 release are ready. The published HCC1395 development calls and newly verified public UHRR references are available for diagnostic work under their respective scopes.
