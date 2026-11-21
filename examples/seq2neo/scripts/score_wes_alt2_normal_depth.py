@@ -44,6 +44,27 @@ def selected(row, values, base):
     return values[row["occurrence_id"]] if row["occurrence_id"] in values else base[row["occurrence_id"]]
 
 
+def check_normal_only(native, changed, clone, site_fields):
+    roles = ("tumor_dna", "normal_dna", "tumor_rna")
+    for field in site_fields:
+        old, new = native[field], changed[field]
+        if not clone and field != "reference_valid":
+            old, new = old[[0, 2]], new[[0, 2]]
+        if (old.dtype, old.shape, old.tobytes()) != (new.dtype, new.shape, new.tobytes()):
+            raise ValueError(f"counterfactual changed a fixed array ({field})")
+    for role in roles:
+        if role == "normal_dna" and not clone:
+            continue
+        if native["modalities"][role].keys() != changed["modalities"][role].keys():
+            raise ValueError(f"counterfactual changed the fixed fields for {role}")
+        for field, old in native["modalities"][role].items():
+            new = changed["modalities"][role][field]
+            if (old.dtype, old.shape, old.tobytes()) != (new.dtype, new.shape, new.tobytes()):
+                raise ValueError(f"counterfactual changed a fixed read array ({role}.{field})")
+    if any(native[f] != changed[f] for f in ("variant_type", "length_delta")):
+        raise ValueError("counterfactual changed the fixed variant type")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("panel", "native", "prepared", "code-root", "candidate-root", "checkpoint", "output"):
@@ -59,7 +80,7 @@ def main():
     from numpy.core.multiarray import _reconstruct
     from evosomatic.packed_dataset_v2 import collate_packed_v2, move_to_device
     from evosomatic.phase2_v2 import Phase2PositionModel
-    from evosomatic_calling.native import state_identity
+    from evosomatic_calling.native import SITE_FIELDS, state_identity
     from evosomatic_calling.stages import sample_from_arrays
 
     torch.set_num_threads(2)
@@ -95,7 +116,9 @@ def main():
     if before_state != native_report["model_state_before_sha256"]:
         raise ValueError("loaded parameter state differs from native checkpoint")
 
-    m = load(args.prepared / "manifest.json")
+    manifest_path = args.prepared / "manifest.json"
+    prepared_binding = bind(manifest_path)
+    m = load(manifest_path, prepared_binding["sha256"])
     if m["plan_sha256"] != PANEL:
         raise ValueError("prepared analogues use a different panel")
     prepared_rows = m["records"]
@@ -126,7 +149,9 @@ def main():
         if (identifier not in panel_ids or key(r["identity"]) != tuple(panel_ids[identifier]["allele"])
                 or pair in concrete):
             raise ValueError("duplicate or misbound normal intervention record")
-        concrete[pair] = read_sample(args.prepared, r)
+        sample = read_sample(args.prepared, r)
+        check_normal_only(base[identifier], sample, pair[0] == "native_clone", SITE_FIELDS)
+        concrete[pair] = sample
     if len(concrete) != len(panel_ids) * len(ARMS):
         raise ValueError("missing intervention sample")
 
@@ -168,7 +193,7 @@ def main():
         "schema": "wes_alt2_normal_depth_scores.v1", "checkpoint": checkpoint, "model_state": before_state,
         "code_root": str(args.code_root.resolve()), "code_head": subprocess.check_output(
             ["git", "-C", str(args.code_root), "rev-parse", "HEAD"], text=True).strip(),
-        "code_sources": sources, "plan_sha256": PANEL, "prepared_manifest": bind(args.prepared / "manifest.json"),
+        "code_sources": sources, "plan_sha256": PANEL, "prepared_manifest": bind(manifest_path, prepared_binding["sha256"]),
         "environment": {"python": sys.version.split()[0], "torch": str(torch.__version__), "device": args.device},
         "logit_tolerance": LOGIT_TOLERANCE, "groups": every, "arms": output,
     }
