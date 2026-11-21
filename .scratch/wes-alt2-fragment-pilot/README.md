@@ -16,5 +16,7 @@ The [design review](design.md) and [spec](spec.md) cover the fixed-candidate fra
 | [10 Archived model parity probe](issues/10-check-round4-model-parity.md) | Passed on 40 original-batch occurrences with the Herdr optimization checkout. Full-callset parity remains open for any model-only contrast. |
 | [11 Native IL baseline](issues/11-freeze-and-score-native-il.md) | The published checkpoint scored all 1,605 native candidates on the frozen panel and exported a verified VCF. |
 | [12 Native IL single-normal replay](issues/12-evaluate-native-il-single-normal.md) | [Exploratory replay passed](/t9k/mnt/.codex/artifacts/wes-alt2/native-il-round4-RBlSTlYJ/native-il-results.md). One panel FP removed and all 885 detected truth SNVs retained. |
+| [13 Matched WES residual review](issues/13-review-native-il-residual-mechanisms.md) | Complete. All 13 higher-support residuals lacked assessable dual alternate WES tumor coverage. |
+| [14 WGS coverage sensitivity](issues/14-check-wgs-coverage-sensitivity.md) | [Complete](/t9k/mnt/.codex/artifacts/wes-alt2/native-il-residual-JMI6a6MP/residual-mechanism-results.md). WGS normal support was observed at 10 of 13 higher-support residuals and none of 26 matched truth controls. |
 
 The study can reopen when the evidence audit admits enough labels and the independent calibration inputs, workload qualification, and exact G3 release are ready. The published HCC1395 development calls and newly verified public UHRR references are available for diagnostic work under their respective scopes.
