@@ -1,0 +1,31 @@
+# WES ALT2 pilot implementation tickets
+
+Use these local tickets with the [pilot spec](../wes-alt2-pilot-spec.md) and
+[design record](../wes-alt2-pilot-design.md). The initial frontier is 01, 04,
+and 05. Ticket dependencies describe implementation readiness. The dataset,
+runtime and benchmark releases determine when an implemented command may
+execute on the study inputs.
+
+| Ticket | Blocked by | Repository and deliverable |
+|---|---|---|
+| [01 Replay the feasibility inventory](01-replay-feasibility-inventory.md) | None | rnadnavar. Reproducible five-sample inventory and exact candidate overlap. |
+| [02 Publish the pilot evidence audit](02-publish-pilot-evidence-audit.md) | 01 | rnadnavar. Audited views, matched positives and a decision about whether to consider a sixth sample. |
+| [03 Verify the training data handoff](03-verify-training-data-handoff.md) | 02 | rnadnavar and EvoSomatic_Continuous. A consumer dry run, planner exposure and a feasibility decision. |
+| [04 Build the frozen WES scoring gate](04-build-frozen-wes-scoring-gate.md) | None | candidate_vcf. Fixed truth strata, frozen comparator and paired recall/FP reports. |
+| [05 Qualify the pilot runtime](05-qualify-pilot-runtime.md) | None | EvoSomatic_Continuous. A bounded parity and timing receipt, with a packed fallback. |
+| [06 Deliver the matched pilot comparison](06-deliver-matched-pilot-comparison.md) | 03, 04, 05 | EvoSomatic_Continuous and candidate_vcf. Locked arm definitions, realized exposure and a scaling verdict after release. |
+| [07 Record the independent confirmation protocol](07-record-confirmation-protocol.md) | 06 | rnadnavar and candidate_vcf. Preregistered confirmation design after a passing pilot. |
+
+## Implementation handoff
+
+Use the [dedicated EvoSomatic worktree](/t9k/mnt/.codex/worktrees/evosomatic-wes-alt2)
+as the source of the existing opt-in payload and compute changes. Those changes
+are currently uncommitted. Review and preserve them before basing any further
+work on that checkout. Keep code in its owning repository and bind each
+repository's revision and any temporary source diff in the implementation
+handoff. Use artifact receipts for cross-repository dependencies. The
+candidate_vcf evaluator owns final-VCF scoring.
+
+The pilot follows the v3.4/v3.5 release boundaries. A successful five-sample
+handoff can support a separately released bounded pilot. Full-cohort
+execution and independent confirmation scoring are outside these tickets.

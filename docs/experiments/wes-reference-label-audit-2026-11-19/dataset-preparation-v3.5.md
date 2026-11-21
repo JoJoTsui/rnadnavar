@@ -1,0 +1,411 @@
+# Dataset preparation v3.5
+
+**Status: WORKING DESIGN, revision 2 (2026-11-21). Implementation held.**
+Supersedes v3.4 as the working design. v3.4 remains the base specification for
+all sections not changed here.
+
+**Revision 2 (2026-11-21):** the five-sample cohort extension (4060/4072)
+overturns the 3-sample cap conclusion. The weighted cohort is ~1.50 M primary
+rows (11.4 % of Reference), 4007 was an outlier low, and the 2,000/1,500 caps
+are withdrawn in favor of 20,000/10,000 with sample balancing. Exposure is no
+longer the binding constraint; sample balance is.
+
+**Base:** [`dataset-preparation-v3.4.md`](dataset-preparation-v3.4.md).
+**Pilot handoff:** [Design record](wes-alt2-pilot-design.md),
+[specification](wes-alt2-pilot-spec.md), and [implementation tickets](tickets/README.md).
+**Evidence:** [`P01_CONCLUSION.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar/examples/seq2neo/output_dataset_v3_4_trial_20261120/P01_CONCLUSION.md)
+and the trial-root JSONs (`p01_candidate_coverage.json`,
+`p01_native_precap.json`, `p01_primary_yield.json`).
+
+---
+
+## 0. Why v3.5
+
+The 1–3 sample trial is complete:
+
+- Production candidate streams for 3942/3812/4007;
+- native RefCall ALT2 eligibility and `precap` evidence;
+- the joint native × `precap` distribution and the first yield measurement.
+
+The results change the dataset design:
+
+1. The native RefCall ALT2 pool is **mostly phantom** in 3942/3812 (75–80 %
+   `precap` ALT0) and **real** in 4007 (53 % `precap` ALT2).
+2. The v3.4 caps are **3–10× too high** for `EVO_ALT2_5_12` and **60–500× too
+   high** for `EVO_ALT2_ge12`.
+3. `EVO_ALT2_ge12` is not a viable stratum.
+4. The normal DP≥20 / ALT=0 veto is the dominant attrition, especially in 4007.
+5. After the `precap` filter, the candidate-matched fraction is 47–97 %, not the
+   raw 0.5–1.5 %.
+6. The measured supplement is **<2 % of the Reference pool**; exposure is the
+   next design decision.
+
+**Revision 2 (five-sample extension):**
+
+7. 4060/4072 yield **40,531 / 44,403** primary rows; 4007 was an outlier low.
+8. The 5-sample weighted cohort is ~25,894 primary rows/sample, ~1.50 M for 58
+   samples, or **11.4 %** of the Reference pool; with the sensitivity view
+   ~1.90 M (14.0 %).
+9. The 2,000/1,500 caps are withdrawn; **20,000/10,000** with sample balancing
+   is the new cap proposal.
+10. Exposure is no longer binding; **sample balance** is the new constraint.
+
+---
+
+## 1. P0.1 evidence summary
+
+Native ALT2 by `precap` tumor ALT:
+
+| Sample | Native ALT2 | ALT0 | ALT1 | ALT2 | ALT≥3 |
+|---|---:|---:|---:|---:|---:|
+| 3942 | 19,118 | 14,343 (75.0 %) | 1,907 | 1,413 (7.4 %) | 1,455 |
+| 3812 | 23,389 | 18,777 (80.3 %) | 2,219 | 1,454 (6.2 %) | 939 |
+| 4007 | 18,626 | 1,476 (7.9 %) | 4,268 | **9,933 (53.3 %)** | 2,949 |
+
+Achievable primary yield (normal/RNA vetoes applied):
+
+| Sample | `EVO_ALT2_5_12` | `EVO_ALT2_ge12` | `precap_alt2_other` | Total |
+|---|---:|---:|---:|---:|
+| 3942 | 563 | 43 | 281 | 887 |
+| 3812 | 522 | 14 | 314 | 850 |
+| 4007 | 1,807 | 67 | 1,198 | 3,072 |
+
+Normal attrition in `EVO_ALT2_5_12`:
+
+| Sample | Normal supportive | Weak | Uninformative (DP<20) | ALT observed | RNA ALT | Primary |
+|---|---:|---:|---:|---:|---:|---:|
+| 3942 | 441 | 129 | 84 | 191 | 24 | 563 |
+| 3812 | 308 | 224 | 187 | 146 | 28 | 522 |
+| 4007 | 772 | 1,178 | 2,310 | 1,644 | 528 | 1,807 |
+
+Candidate-matched fraction of the primary: 47 % / 63 % / 97 %.
+
+After joining the **existing** release annotations (`GNOMAD_AF`, `COSMIC_ID`,
+`COSMIC_CNT` in `three_class.rescue.vcf.gz`), the final primary is:
+
+| Sample | `EVO_ALT2_5_12` final | `EVO_ALT2_secondary` final |
+|---|---:|---:|
+| 3942 | 557 | 318 |
+| 3812 | 512 | 323 |
+| 4007 | 1,795 | 1,263 |
+
+gnomAD AF >0.001 and COSMIC recurrence ≥5 remove only **1–3 %**. No fresh
+database lookup is needed; the native NoConsensus pool is already annotated in
+the rescue VCF.
+
+Five-sample final yield:
+
+| Sample | `EVO_ALT2_5_12` | Secondary | Primary | Sensitivity | Total |
+|---|---:|---:|---:|---:|---:|
+| 3942 | 557 | 318 | 875 | 146 | 1,021 |
+| 3812 | 512 | 323 | 835 | 304 | 1,139 |
+| 4007 | 1,795 | 1,263 | 3,058 | 3,516 | 6,574 |
+| **4060** | **32,329** | **8,202** | **40,531** | 8,359 | 48,890 |
+| **4072** | **31,389** | **13,014** | **44,403** | 11,402 | 55,805 |
+
+Weighted 58-sample cohort: **~1.50 M** primary (11.4 % of Reference);
+**~1.90 M** with sensitivity (14.0 %).
+
+---
+
+## 2. Revised selection strata
+
+| Stratum | Evidence | ALT | VAF | DP | Cap/sample | Measured primary |
+|---|---|---:|---|---:|---:|---:|
+| `EVO_ALT2_5_12` | `precap` tumor DNA | 2 | `(0.05, 0.12]` | 20–39 | **20,000** | 557 / 512 / 1,795 / 32,329 / 31,389 |
+| `EVO_ALT2_secondary` | `precap` tumor DNA | 2 | not in primary band | any | **10,000** | 318 / 323 / 1,263 / 8,202 / 13,014 |
+| `EVO_ALT2_ge12` | retired | — | — | — | **0** | 43 / 14 / 67 / — / — |
+| `ALT0/1/≥4`, indels | excluded | — | — | — | 0 | — |
+
+- `EVO_ALT2_secondary` is the union of the old `precap_alt2_other` and the
+  retired `EVO_ALT2_ge12` rows. It includes ALT2 sites with VAF ≤0.05 or with
+  DP outside the primary band. It is broader and larger than the old ge12.
+- Caps are sample-balance maxima, not quotas. The 4060/4072 over-cap rows remain
+  in the superset with `over_cap`.
+- The prior **2,000/1,500** caps are withdrawn, as are the 6k–12k / 4k–8k caps
+  before them. The measured 5-sample yield requires the 20k/10k ceilings.
+- **Exact caps are frozen after the P0.2 exposure/balance check.** No post-full
+  edits.
+
+---
+
+## 3. Normal evidence
+
+Primary selection is unchanged: `precap_nd_alt == 0` and `precap_nd_dp >= 20`
+(`normal_supportive` or `normal_weak`). `normal_alt_observed` is excluded.
+
+New:
+
+- `normal_uninformative` (DP 1–19, ALT=0) is a **separate sensitivity view**, not
+  part of the primary files. It is large in 4007 (39 % of the 5–12 % stratum)
+  and must be reported, not silently pooled.
+- `normal_unavailable` is excluded from the primary.
+- The `normal_detection_limit_af` is carried per row; no "verified" claim.
+- Measured sensitivity yield: **146 / 304 / 3,516 / 8,359 / 11,402**
+  (5-sample total 23,727; candidate-matched 41 / 64 / 95 % on the three samples
+  with candidate streams; all detection limits >0.1). Publication contract:
+  [`NORMAL_SENSITIVITY_VIEW.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar/examples/seq2neo/output_dataset_v3_4_trial_20261120/NORMAL_SENSITIVITY_VIEW.md).
+
+---
+
+## 4. RNA
+
+Unchanged: `rna_observed_alt` is excluded from the released views; RNA absence
+is neutral; `REDI_CANONICAL` is recorded. RNA ALT removes 24/28/528 rows from
+the 5–12 % stratum and 8/7/89 from the ge12 stratum.
+
+---
+
+## 5. Candidate membership
+
+- The trial candidate-matched view is viable: 47–97 % of the `precap`-filtered
+  primary rows are production candidates.
+- The full build remains **input-stratified**; no 58-sample candidate
+  generation.
+- The raw candidate coverage (0.5–1.5 %) was diluted by the phantom ALT0 sites;
+  the `precap`-filtered comparison is the correct one.
+- `candidate_matched` and `candidate_extrapolated` handoff flags remain as in
+  v3.4.
+
+---
+
+## 6. Exposure design
+
+Measured primary yield after the existing release annotations (5 samples):
+**875 / 835 / 3,058 / 40,531 / 44,403** rows per sample.
+
+The 5-sample weighted cohort is ~25,894 primary rows/sample, **~1.50 M** for 58
+samples, or **11.4 %** of the Reference pool; **~1.90 M** with the sensitivity
+view (14.0 %). The no-cap post-hard share is ~18 %.
+
+| Design | Cohort rows | Share | Post-hard |
+|---|---:|---:|---:|
+| No cap | ~1.50 M | 11.4 % | ~18 % |
+| 20 k / 10 k caps | ~1.05 M | 8.3 % | ~13.3 % |
+| 10 k / 5 k caps | ~0.60 M | 4.9 % | ~7.8 % |
+| 5 k / 2.5 k caps | ~0.34 M | 2.9 % | ~4.6 % |
+
+Exposure is **no longer the binding constraint**. The 10 % post-hard target is
+met by the no-cap cohort and by the recommended 20 k / 10 k caps. The
+matched-prior anchor subsample is not required for 10 %; it becomes an optional
+higher-share (15–20 %) arm.
+
+Recommendation: 20 k / 10 k caps, full anchor pool (~13.3 % post-hard). The
+remaining binding constraint is **sample balance**: 4060/4072 dominate, and the
+PRJNA298330 samples contribute <1 k each.
+
+The full arithmetic and cap options are in
+[`EXPOSURE_DESIGN.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar/examples/seq2neo/output_dataset_v3_4_trial_20261120/EXPOSURE_DESIGN.md).
+
+---
+
+## 7. Project representativeness
+
+The 5-sample extension is 2 PRJNA298330 + 3 PRJNA298376. **4007 is an outlier
+low**; 4060/4072 yield 40 k/44 k. The weighted cohort is ~1.50 M primary
+(11.4 %); the range is ~50 k (3942-like) to ~1.70 M (4072-like). The remaining
+49 PRJNA298376 samples are unsampled; the per-sample cap and a sample-balanced
+sensitivity analysis are required.
+
+---
+
+## 8. gnomAD/COSMIC attrition — done with existing annotations
+
+The native NoConsensus pool is already annotated in
+`three_class.rescue.vcf.gz` (`GNOMAD_AF`, `COSMIC_ID`, `COSMIC_CNT`,
+`GNOMAD_RESCUE`, `COSMIC_RESCUE`, `REDI_CANONICAL`). No fresh database lookup
+is needed.
+
+- Join by exact `(chrom,pos,ref,alt)`; 384,712/384,712 native sites joined
+  across the five samples.
+- gnomAD AF >0.001 and COSMIC recurrence ≥5 remove only **1–3 %**
+  (per-sample detail in `cohort_yield.json`).
+- `GNOMAD_AF`-absent sites are `not_found` (not AF=0) and remain eligible with
+  that state.
+- Final primary: 875 / 835 / 3,058 / 40,531 / 44,403; secondary
+  318 / 323 / 1,263 / 8,202 / 13,014.
+- Caps: **20,000** and **10,000** per sample as sample-balance maxima.
+
+---
+
+## 9. P0.1–P0.4 status
+
+| Item | Status |
+|---|---|
+| P0.1 candidate coverage | **done** (`p01_candidate_coverage.json`) |
+| P0.1 native × `precap` | **done** (`p01_native_precap.json`, `p01_primary_yield.json`) |
+| P0.1 gnomAD/COSMIC attrition | **done** (existing release annotations) |
+| P0.2 exposure / planner | pending; use the measured keys |
+| P0.3 label-risk audit | pending |
+| P0.4 consumer merge dry run | pending |
+
+---
+
+## 10. Gates
+
+- **G0.5 trial review:** P0.1 conclusion accepted; v3.5 is the revised design.
+- **G1 full build:** requires the gnomAD/COSMIC attrition, the frozen caps, the
+  exposure design (small-effect vs matched-prior), the project-precision
+  decision, and the P0.2–P0.4 results.
+- **G2 merge / G3 training:** unchanged from v3.4.
+
+### SNV pilot recall gate
+
+Compare each treatment against its matched control at operating points fixed
+before scoring the pilot. Assess DNA and DNA+RNA separately. A treatment
+advances only if it reduces ALT2 false positives and recovers at least as many
+ALT2 truth SNVs and at least as many overall truth SNVs as its control in
+each arm.
+
+Define the ALT2 truth group once from frozen, model-independent tumor read
+evidence in the declared scoring territory. Include eligible truth SNVs missed
+by the control or treatment. Report the truth denominator and the exact alleles
+gained and lost for each arm. This pilot gate compares observed counts. Set the
+statistical recall-preservation margin for independent confirmation after
+establishing that panel's eligible ALT2 truth count and before scoring it.
+
+### Weak-negative admission for the first SNV training pilot
+
+In addition to the v3.5 selection screen, require affirmative evidence against
+a real tumor somatic allele for each weak negative admitted to training. This
+can come from a reproducible alignment artifact or independent tumor evidence
+with sufficient sensitivity at the suspected VAF. Record the evidence and
+admission decision by canonical allele. Native RefCall, zero normal ALT at
+DP 20, and absence of RNA or database support are screening observations.
+Keep rows with unresolved evidence available for the P0.3 label-risk audit
+and exclude them from the first pilot's training views.
+
+### First SNV training pilot comparisons
+
+Run three matched-step training arms: continue on the approved anchors, add
+audited hard negatives, and add the same negatives plus independently
+supported low-ALT positives matched on depth and assay. Use one starting
+checkpoint, fixed candidates and features, and the same optimization schedule.
+Match realized negative exposure across the two treatment arms.
+
+Include a frozen-model comparator with a decision rule fitted to model score
+and read evidence on separate development data. Apply the SNV pilot recall
+gate to each comparison.
+
+Scale a training intervention only if the same training arm passes the SNV
+pilot recall gate and produces at least 20% fewer ALT2 false positives than
+the strongest frozen-model comparator that passes that gate, separately for
+DNA and DNA+RNA. Report the absolute counts and relative reduction for each
+arm. If the comparator already has zero ALT2 false positives, the training
+intervention cannot demonstrate an incremental reduction in that arm. This
+threshold governs scaling from the pilot. Independent confirmation has its
+own acceptance criteria.
+
+### Five-sample pilot feasibility gate
+
+Use the five existing trial samples before training. Report screened rows,
+exact production-candidate matches where available, admitted weak negatives,
+independently supported matched positives, and planned training visits by
+tumor depth band, sample, and project. Keep candidate membership and label
+evidence explicit where they are unmeasured.
+
+Set the pilot exposure after reviewing these counts and the pinned planner's
+schedule. If the admitted examples are too sparse or concentrated for a
+meaningful comparison, hold training and extend evidence collection first.
+
+If the five samples yield too few independently supported low-ALT positives,
+first consider one additional training-eligible WES sample. Prioritize
+independent evidence for the needed positives, then assay and depth match and
+representation of the undercovered strata. Verify patient and replicate
+identities before selection and exclude samples assigned to development or
+confirmation. Measure the incremental matched-positive yield and depth
+coverage before expanding further.
+
+An independent external WES training source is a fallback for exploratory
+analysis only. Keep its examples and results separate from the primary pilot
+and from the scaling and confirmation decisions.
+
+#### Screened yield and candidate overlap
+
+The trial exports reconcile to 89,702 screened primary rows on chr2–chr20.
+The table shows exact-allele joins for the three existing production
+candidate streams, with both sources reporting two tumor ALT reads. Depth
+bands use the v3.5 `precap` depth. A blank candidate stream leaves membership
+unmeasured for that sample.
+
+| Sample | Screened | Candidate ALT2, DP ≤16 | DP 17–19 | DP 20–39 | DP ≥40 | Candidate ALT2 total |
+|---|---:|---:|---:|---:|---:|---:|
+| PRJNA298330_3942 | 875 | 26 | 15 | 260 | 74 | 375 |
+| PRJNA298330_3812 | 835 | 12 | 12 | 325 | 178 | 527 |
+| PRJNA298376_4007 | 3,058 | 66 | 83 | 1,744 | 1,064 | 2,957 |
+| PRJNA298376_4060 | 40,531 | — | — | — | — | — |
+| PRJNA298376_4072 | 44,403 | — | — | — | — | — |
+| Total measured overlap | | 104 | 110 | 2,329 | 1,316 | 3,859 |
+
+The measured overlap contains 214 rows below DP 20 and is concentrated in
+4007 (2,957 of 3,859). The exports carry screening evidence. Affirmatively
+admitted negatives, independently supported matched positives, and planned
+visits remain unmeasured. Feasibility remains open.
+
+Read-only replay used GRCh38, Python 3.15.2, the published trial
+`cohort_yield.py` rules, and an exact `CHROM, POS, REF, ALT` join within sample.
+The SHA-256 digest of the eight-input checksum listing is
+`0bc63d2bd0b3df61770caf077bd2565ac98e7305413afb03da9914073bcca736`.
+The listing follows the table's sample order, sorts filenames within each
+sample, and uses `<sha256>  <sample>/<filename>` lines with a trailing newline.
+Inputs are each sample's `precap_native_alt2.annotated.tsv.gz` and the
+`candidate_keys.tsv.gz` files for the first three samples.
+
+### Pilot runtime qualification
+
+Use a dedicated EvoSomatic_Continuous checkout based on
+`99025ef2dd279c007c91b21a9baebea3377d1f9e`. Qualify the staged example-tree
+reader and its materialized index first. Compare against the packed reader on
+the same sampler plan and require identical allele keys, batch order and
+feature arrays. Check catalog and source identity, and keep the packed path
+available for features the tree cannot supply.
+
+Evaluate block compilation and variable-length reads separately from the
+reader change. The measured compute speedup is for the legacy model, and
+variable-length reads change reduction order. Bind the model configuration
+and checkpoint and verify score drift and decisions at the frozen operating
+point before using those flags across all training arms.
+
+Record first-batch, staging, training, mining and evaluation wall time. The
+optimization report's 2.21× loader and 2.18× model-step measurements describe
+different workloads. Measure launch-to-exit speed on the pilot runtime. Use
+the local A40 for bounded qualification when it fits and the t9k automation
+runner for larger resource needs after quota and server admission checks.
+
+The pilot checkout is
+`/t9k/mnt/.codex/worktrees/evosomatic-wes-alt2`, branch `wes-alt2-pilot`.
+It contains the opt-in example-shard payload reader, variable-length reads,
+and Phase 3 block compilation. The full tree index and trainer binding still
+need integration and comparison against actual Phase 3 batches. The existing
+packed reader remains the default. A two-shard reader check matched all 64
+payload comparisons and all 16 capped comparisons. A one-shared-GPU t9k
+server dry run passed quota and admission via the direct in-cluster route.
+
+---
+
+## 11. What remains unchanged from v3.4
+
+- Inputs, coordinate/allele/label contracts, Stage A native eligibility,
+  EvoSomatic `99025ef`, gnomAD 0.001, RNA policy, output/handoff schemas, merge
+  options, validation, evaluation context and the 58-sample candidate-generation
+  prohibition.
+- The superset and ablation structure, with the v3.5 strata/caps substitution.
+- The `EVO_ALT2_ge12` name is retained only as a retired label in the superset
+  for provenance; it carries no cap.
+
+---
+
+## 12. Decisions still open
+
+1. Caps: **20,000/sample** for `EVO_ALT2_5_12`, **10,000/sample** for
+   `EVO_ALT2_secondary`, as sample-balance maxima. The 2,000/1,500 proposal is
+   withdrawn.
+2. Whether to publish the `normal_uninformative` sensitivity view (5-sample
+   total 23,727; recommended as a separate view).
+3. Exposure: full anchor pool at ~13.3 % post-hard with the 20 k/10 k caps; the
+   matched-prior is an optional 15–20 % higher-share arm.
+4. Sample balance: 4060/4072 dominate; report per-project/per-sample
+   contributions and a sample-balanced sensitivity analysis.
+5. Cohort: 5 samples accepted; 4007 is an outlier low; 4060/4072 high; the
+   remaining 49 PRJNA298376 samples are unsampled.
+6. Merge point (G2) and training/evaluation release (G3) remain as in v3.4.
