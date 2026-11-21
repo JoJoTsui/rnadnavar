@@ -7,16 +7,16 @@
       "sha256": "327356943850d3b8a385d60374af8f89b383bbaf9e8aee971ffcd532401a2a77"
     },
     "packet": {
-      "path": "/tmp/wes-alt2-ticket07.xUys6w/study/packet.json",
-      "sha256": "6114287310112ed5e5453067b415996594112df009abc569ced1b158194595db"
+      "path": "/t9k/mnt/joey/SHELL/.codex/artifacts/wes-alt2/hold-20261121.1ZMjBp/study/packet.json",
+      "sha256": "b90f5936ddf08967339e96161307abadc0298e7b325025a1d869e8791acc6071"
     },
     "runtime": {
       "path": "/t9k/mnt/joey/SHELL/.codex/worktrees/wes-alt2-evosomatic/records/wes-alt2-phase3-runtime-20261121.json",
       "sha256": "ed82979406a8062618840f9d757712152797bd868f3932213828349ef9ad01d7"
     },
     "study_report": {
-      "path": "/tmp/wes-alt2-ticket07.xUys6w/study/study_report.json",
-      "sha256": "e9da664ac96d60f0a9a59e77b0e036a6ee9e5dbc07f3ca609026b330e242ccbf"
+      "path": "/t9k/mnt/joey/SHELL/.codex/artifacts/wes-alt2/hold-20261121.1ZMjBp/study/study_report.json",
+      "sha256": "ac848ca30263744c0e4bf48202266e133979c416a3332035e69fbc8a05b2bb73"
     }
   },
   "outputs": {
@@ -27,7 +27,7 @@
       "sha256": "da6f2117132e196b0bcffbf2d8fee527a4b9c4089aa943266fa750e5549a5e01"
     }
   },
-  "python": "3.10.12",
+  "python": "3.15.2",
   "run_class": "pilot",
   "schema": "wes_alt2_confirmation_receipt.v1",
   "state": "hold"
