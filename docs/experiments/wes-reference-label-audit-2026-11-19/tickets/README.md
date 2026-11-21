@@ -1,7 +1,7 @@
 # WES ALT2 pilot implementation tickets
 
 Use these local tickets with the [pilot spec](../wes-alt2-pilot-spec.md) and
-[design record](../wes-alt2-pilot-design.md). The initial frontier was 01, 04, and 05. All seven tickets are integrated.
+[design record](../wes-alt2-pilot-design.md). The initial frontier was 01, 04, and 05. All seven original tickets are integrated. Ticket 08 adds a split-aware balance audit.
 Ticket dependencies describe implementation readiness. The dataset,
 runtime and benchmark releases determine when an implemented command may
 execute on the study inputs.
@@ -15,6 +15,7 @@ execute on the study inputs.
 | [05 Qualify the pilot runtime](05-qualify-pilot-runtime.md) | None | EvoSomatic_Continuous. A bounded parity and timing receipt, with a packed fallback. |
 | [06 Deliver the matched pilot comparison](06-deliver-matched-pilot-comparison.md) | 03, 04, 05 | EvoSomatic_Continuous and candidate_vcf. Locked arm definitions, realized exposure and a scaling verdict after release. |
 | [07 Record the independent confirmation protocol](07-record-confirmation-protocol.md) | 06 | rnadnavar and candidate_vcf. Preregistered confirmation design after a passing pilot. |
+| [08 Reconcile v3.5 sample balance](08-reconcile-v35-p02-balance.md) | 01, 02 | rnadnavar. [Complete capacity audit](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md). Actual P0.2–P0.4 execution remains open. |
 
 ## Implementation handoff
 

@@ -1,5 +1,7 @@
 # WES ALT2 follow-up
 
+The [v3.5 cohort dataset plan](../../docs/experiments/wes-reference-label-audit-2026-11-19/dataset-preparation-v3.5.md) is the active training-study design. This follow-up records diagnostics and bounded engineering. [Current v3.5 status](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md).
+
 The [design review](design.md) and [spec](spec.md) cover the fixed-candidate fragment comparison and the unresolved inputs to the matched training pilot. The [evidence and results](/t9k/mnt/.codex/artifacts/wes-alt2/followup-20261121.kBuqHI/followup-results.md) are recorded separately from source code and released labels.
 
 | Ticket | Current state |

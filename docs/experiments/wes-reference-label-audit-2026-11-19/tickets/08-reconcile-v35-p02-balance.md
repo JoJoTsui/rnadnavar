@@ -2,8 +2,10 @@
 
 **Blocked by** the completed five-sample screen and pinned split and handoff receipts.
 
-**Status** ready-for-agent
+**Status** complete for the capacity audit
 
-- [ ] Execute a split-aware cap and exposure scenario audit on the existing data.
-- [ ] Reconcile diagnostic counts and report alias, patient and project concentration.
-- [ ] Give one G1 status and state the remaining P0.2–P0.4 gaps without publishing labels.
+- [x] Execute a split-aware cap and exposure scenario audit on the existing data.
+- [x] Reconcile diagnostic counts and report alias, patient and project concentration.
+- [x] Give one G1 status and state the remaining P0.2–P0.4 gaps without publishing labels.
+
+The live projection and independent inventory agree. [Status report](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md) · [Exact projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).

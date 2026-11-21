@@ -1,6 +1,8 @@
 # Dataset preparation v3.5
 
 **Status: Design revision 2 (2026-11-21). Pilot tooling integrated. Study execution held.**
+
+**Current checkpoint.** The split-aware P0.2 balance check excludes both training aliases of reserved patient 3812. The remaining four observed aliases screen 88,867 primary rows. Under the proposed 20k / 10k ceilings, the two highest-yield aliases account for 93.7% of the measured rows. Caps are still proposed. Actual exposure and admitted-label handoff remain open, with G1 and training held. SEQC2 model and read-evidence diagnostics do not supply cohort training labels. [Status and results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-p02-balance-dod1ejry/v35-status.md) · [Projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
@@ -235,9 +237,9 @@ is needed.
 | P0.1 candidate coverage | **done** (`p01_candidate_coverage.json`) |
 | P0.1 native × `precap` | **done** (`p01_native_precap.json`, `p01_primary_yield.json`) |
 | P0.1 gnomAD/COSMIC attrition | **done** (existing release annotations) |
-| P0.2 exposure / planner | pending; use the measured keys |
-| P0.3 label-risk audit | pending |
-| P0.4 consumer merge dry run | pending |
+| P0.2 exposure / planner | Split-aware cap projection complete. Actual planner/miner exposure on admitted exact keys remains open. |
+| P0.3 label-risk audit | Existing evidence packets reviewed. The held handoff has zero admitted labels. |
+| P0.4 consumer merge dry run | Held on label admission. Existing-label engineering tests have separate receipts. |
 
 ---
 
