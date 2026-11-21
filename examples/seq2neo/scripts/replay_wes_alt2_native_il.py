@@ -21,6 +21,11 @@ from replay_wes_alt2_normal_coverage import canonical_key, read_bound
 BASES = "ACGT"
 CLASSES = {"Reference", "Germline", "Somatic"}
 KEY_COLUMNS = ("CHROM", "POS", "REF", "ALT")
+DISCOVERY = "cvc-cli-frozen-34618e9d"
+ALIGNMENT = "cvc-cli-uncapped-c0bc9978"
+RECOUNT_METHOD = "Established Q20/MQ20 BAQ and mate-overlap corrected mpileup, all canonical alternate bases"
+PREDICTION_PROVENANCE = {"inference_bundle_sha256", "consumer_source_sha256",
+                         "calling_implementation_sha256", "inference_report_sha256"}
 POLICY = {"corrected_tumor_alt": 2, "minimum_normal_alt": 2, "minimum_normal_depth": 20}
 
 
@@ -38,14 +43,14 @@ def sha256(path):
         return digest.hexdigest()
 
 
-def manifest(directory, kind, required_file):
+def manifest(directory, kind, *required_files):
     path = directory / "manifest.json"
     data, binding = read_bound(path)
     document = json.loads(data)
     body = {key: value for key, value in document.items() if key != "identity_sha256"}
     if (document["schema"] != f"evosomatic.{kind}.v1" or document["status"] != "COMPLETE"
             or document["identity_sha256"] != json_digest(body)
-            or required_file not in document["files"]):
+            or set(required_files) - document["files"].keys()):
         raise ValueError(f"{kind} stage is incomplete or has an invalid manifest identity")
     for name, expected in document["files"].items():
         if not name or Path(name).name != name or sha256(directory / name) != expected:
@@ -85,7 +90,7 @@ def frozen_plan(path, expected):
         input_path = Path(name)
         if not input_path.is_absolute() or sha256(input_path) != digest:
             raise ValueError(f"frozen input checksum mismatch for {name}")
-        if input_path.name in {"native-il-config.json", "bundle.json", "reference-index.json"}:
+        if input_path.name in {"native-il-config.json", "bundle.json", "reference-index.json", DISCOVERY, ALIGNMENT}:
             if input_path.name in sources:
                 raise ValueError(f"multiple frozen inputs named {input_path.name}")
             sources[input_path.name] = input_path, digest
@@ -96,9 +101,13 @@ def frozen_plan(path, expected):
         raise ValueError("native configuration differs from the frozen coordinate panel")
     bundle_path, _ = sources["bundle.json"]
     index_path, _ = sources["reference-index.json"]
-    fai_sha = json.loads(index_path.read_bytes())["sha256"]
-    return (plan, binding, truth, other, challenge, loci, config, config_sha,
-            json_digest(json.loads(bundle_path.read_bytes())), fai_sha)
+    index = json.loads(index_path.read_bytes())
+    bundle = json.loads(bundle_path.read_bytes())
+    source_hashes = {
+        "config": config_sha, "bundle": json_digest(bundle), "reference": index["reference_sha256"],
+        "fai": index["sha256"], "discovery": sources[DISCOVERY][1], "alignment": sources[ALIGNMENT][1],
+    }
+    return plan, binding, truth, other, challenge, loci, config, source_hashes, bundle["prediction_contract"]
 
 
 def jsonl(path):
@@ -171,21 +180,36 @@ def called_snvs(path, loci, somatic):
     return result
 
 
-def native_outputs(args, loci, config_sha, bundle_identity):
+def native_outputs(args, loci, source_hashes, frozen_contract):
     cmanifest, cbind = manifest(args.candidates, "candidates", "occurrences.jsonl")
     prepared, fbind = manifest(args.prepared, "prepared", "records.jsonl")
-    predictions, pbind = manifest(args.predictions, "predictions", "predictions.jsonl")
-    calls, vbind = manifest(args.calls, "calls", "somatic.vcf.gz")
+    predictions, pbind = manifest(args.predictions, "predictions", "predictions.jsonl", "contract.json")
+    calls, vbind = manifest(args.calls, "calls", "somatic.vcf.gz", "contract.json")
     count, cid = cmanifest["count"], cmanifest["identity_sha256"]
     width = predictions["model_batch_size"]
-    if (cmanifest["source_config_sha256"] != config_sha
+    if (cmanifest["source_config_sha256"] != source_hashes["config"]
+            or cmanifest["producer"]["sha256"] != source_hashes["discovery"]
+            or cmanifest["reference"]["sha256"] != source_hashes["reference"]
+            or prepared["alignment_producer"]["sha256"] != source_hashes["alignment"]
+            or prepared["reference_index"]["sha256"] != source_hashes["fai"]
             or any(doc["candidate_identity_sha256"] != cid for doc in (prepared, predictions, calls))
-            or any(doc["bundle_identity_sha256"] != bundle_identity for doc in (prepared, predictions))
+            or any(doc["bundle_identity_sha256"] != source_hashes["bundle"] for doc in (prepared, predictions))
             or predictions["prepared_identity_sha256"] != prepared["identity_sha256"]
             or calls["prediction_sha256"] != predictions["files"]["predictions.jsonl"]
             or type(count) is not int or not 0 <= count <= 12000 or type(width) is not int or not 1 <= width <= 12000
             or any(type(doc["count"]) is not int or doc["count"] != count for doc in (predictions, prepared))):
         raise ValueError("native stage identities do not bind the same panel, checkpoint and prediction stream")
+    prediction_contract = json.loads((args.predictions / "contract.json").read_bytes())
+    final_contract = json.loads((args.calls / "contract.json").read_bytes())
+    if (prediction_contract["inference_bundle_sha256"] != source_hashes["bundle"]
+            or {name: value for name, value in prediction_contract.items() if name not in PREDICTION_PROVENANCE}
+            != frozen_contract
+            or frozen_contract["decision_rule"] != "argmax"
+            or frozen_contract["tie_break"] != "first_in_class_order"
+            or {"decision_override", "somatic_threshold"} & frozen_contract.keys()
+            or final_contract != prediction_contract
+            or calls["decision_sha256"] != json_digest(final_contract)):
+        raise ValueError("publisher decisions differ from the frozen Round 4 prediction contract")
     discovered, somatic = set(), set()
     ordered = ordered_dispositions(
         jsonl(args.candidates / "occurrences.jsonl"), jsonl(args.prepared / "records.jsonl"),
@@ -235,7 +259,7 @@ def recount(path, plan, plan_sha, config, loci, fai_sha):
     roles = {"tumor_dna", "normal_dna"}
     if (receipt["schema"] != "wes_alt2_native_il_recount.v1" or receipt["plan_sha256"] != plan_sha
             or receipt["reference"] != plan["reference"] or set(receipt["bindings"]) != roles
-            or receipt["reference_fai_sha256"] != fai_sha
+            or receipt["reference_fai_sha256"] != fai_sha or receipt["method"] != RECOUNT_METHOD
             or receipt["panel_bed_sha256"] != hashlib.sha256(bed.encode("utf-8")).hexdigest()):
         raise ValueError("recount receipt differs from the frozen panel or native DNA protocol")
     expected_samples = {(row["role"], row["data_type"]): row for row in plan["samples"]}
@@ -290,11 +314,11 @@ def comparison(scope_truth, baseline, treated, other):
 
 
 def replay(args):
-    plan, plan_binding, truth, other, challenge, loci, config, config_sha, bundle_id, fai_sha = frozen_plan(
+    plan, plan_binding, truth, other, challenge, loci, config, source_hashes, frozen_contract = frozen_plan(
         args.plan, args.plan_sha256,
     )
-    baseline, discovered, stage_bindings, stage_counts = native_outputs(args, loci, config_sha, bundle_id)
-    counts, recount_binding = recount(args.recount, plan, plan_binding["sha256"], config, loci, fai_sha)
+    baseline, discovered, stage_bindings, stage_counts = native_outputs(args, loci, source_hashes, frozen_contract)
+    counts, recount_binding = recount(args.recount, plan, plan_binding["sha256"], config, loci, source_hashes["fai"])
     alt2 = {key for key, (tumor, _) in counts.items() if tumor is not None and tumor[1] == POLICY["corrected_tumor_alt"]}
     unassessed = {key for key in baseline if counts[key][0] is None or (
         key in alt2 and (counts[key][1] is None or counts[key][1][0] < POLICY["minimum_normal_depth"])

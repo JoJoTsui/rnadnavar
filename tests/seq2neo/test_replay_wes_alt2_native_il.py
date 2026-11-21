@@ -63,7 +63,12 @@ def panel(tmp_path):
                                     "index": {"path": str(bai), "sha256": digest(bai)},
                                     "sampled_bam_sha256": "e" * 64}
 
-    bundle = write_json(root / "bundle.json", {"schema": "fixture", "model": {"id": "fixture"}})
+    contract = {"schema": "evosomatic.prediction_contract.v1", "decision_rule": "argmax",
+                "class_order": ["Reference", "Germline", "Somatic"], "tie_break": "first_in_class_order",
+                "model": {"id": "fixture"}}
+    bundle = write_json(root / "bundle.json", {
+        "schema": "fixture", "model": {"id": "fixture"}, "prediction_contract": contract,
+    })
     pos = (10, 20, 25, 30, 40, 45, 50)
     config = write_json(root / "native-il-config.json", {
         "windows": [{"contig": "chr1", "start": item, "end": item} for item in pos],
@@ -71,14 +76,18 @@ def panel(tmp_path):
                     | {"role": f"{role}_dna"} for role in ("tumor", "normal")],
     })
     bundle_id = hashlib.sha256(canonical(json.loads(bundle.read_bytes()))).hexdigest()
-    ref_fai = write_json(root / "reference-index.json", {"sha256": "c" * 64})
+    ref_fai = write_json(root / "reference-index.json", {"sha256": "c" * 64, "reference_sha256": "d" * 64})
+    cvc = root / "cvc-cli-frozen-34618e9d"
+    cvc.write_text("discovery binary fixture")
+    aligner = root / "cvc-cli-uncapped-c0bc9978"
+    aligner.write_text("alignment binary fixture")
     bed = "".join(f"chr1\t{item - 1}\t{item}\n" for item in pos)
     plan = write_json(root / "plan.json", {
         "schema": "wes_alt2_native_il_panel.v1", "reference": "GRCh38",
         "truth": [allele(i) for i in (10, 20, 25, 50)], "other_truth": [allele(30)],
         "challenge": [allele(i) for i in (10, 30, 40, 45)], "coordinates": len(pos),
         "policy": {"corrected_tumor_alt": 2, "minimum_normal_alt": 2, "minimum_normal_depth": 20},
-        "inputs": {str(path): digest(path) for path in (config, bundle, ref_fai)}, "samples": samples,
+        "inputs": {str(path): digest(path) for path in (config, bundle, ref_fai, cvc, aligner)}, "samples": samples,
     })
     candidates = []
     # At pos 45 the discovered ALT differs from the exact challenge ALT.
@@ -90,18 +99,22 @@ def panel(tmp_path):
     cdir = dirs["candidates"]
     crows = write_rows(cdir / "occurrences.jsonl", candidates)
     cmanifest = manifest(cdir, "candidates", [crows.name], count=len(candidates),
-                         source_config_sha256=digest(config))
+                         source_config_sha256=digest(config), producer={"sha256": digest(cvc)},
+                         reference={"sha256": "d" * 64})
     fdir = dirs["prepared"]
     prepared = write_rows(fdir / "records.jsonl", [{**row, "status": "SCORED"} for row in candidates])
     fmanifest = manifest(fdir, "prepared", [prepared.name], count=len(candidates), scored=len(candidates),
                          unsupported=0, candidate_identity_sha256=cmanifest["identity_sha256"],
-                         bundle_identity_sha256=bundle_id)
+                         bundle_identity_sha256=bundle_id, alignment_producer={"sha256": digest(aligner)},
+                         reference_index={"sha256": "c" * 64})
     pdir = dirs["predictions"]
     predictions = write_rows(pdir / "predictions.jsonl", [
         {**row, "status": "SCORED", "class": "Reference" if row["identity"]["position"] == 50 else "Somatic"}
         for row in candidates
     ])
-    manifest(pdir, "predictions", [predictions.name], count=len(candidates), scored=len(candidates), unsupported=0,
+    produced = {**contract, "inference_bundle_sha256": bundle_id}
+    pred_contract = write_json(pdir / "contract.json", produced)
+    manifest(pdir, "predictions", [predictions.name, pred_contract.name], count=len(candidates), scored=len(candidates), unsupported=0,
              bundle_identity_sha256=bundle_id, candidate_identity_sha256=cmanifest["identity_sha256"],
              prepared_identity_sha256=fmanifest["identity_sha256"], model_batch_size=4)
     vdir = dirs["calls"]
@@ -110,8 +123,10 @@ def panel(tmp_path):
         for row in candidates[:-1]:
             key = row["identity"]
             stream.write(f'chr1\t{key["position"]}\t.\tA\t{key["alt"]}\t.\tPASS\t.\n')
-    manifest(vdir, "calls", [calls.name], candidate_identity_sha256=cmanifest["identity_sha256"],
-             prediction_sha256=digest(predictions))
+    final_contract = write_json(vdir / "contract.json", produced)
+    manifest(vdir, "calls", [calls.name, final_contract.name],
+             candidate_identity_sha256=cmanifest["identity_sha256"], prediction_sha256=digest(predictions),
+             decision_sha256=hashlib.sha256(canonical(produced)).hexdigest())
 
     rdir = dirs["recount"]
     counts = rdir / "counts.tsv"
@@ -126,7 +141,8 @@ def panel(tmp_path):
                "plan_sha256": digest(plan), "counts_sha256": digest(counts), "count": 3 * len(pos),
                "bindings": bindings, "review_module_sha256": "f" * 64,
                "implementation_sha256": "b" * 64, "reference_fai_sha256": "c" * 64,
-               "panel_bed_sha256": hashlib.sha256(bed.encode()).hexdigest(), "samtools": "fixture", "method": "fixture"})
+               "panel_bed_sha256": hashlib.sha256(bed.encode()).hexdigest(), "samtools": "fixture",
+               "method": "Established Q20/MQ20 BAQ and mate-overlap corrected mpileup, all canonical alternate bases"})
     output = root / "report.json"
     cmd = [sys.executable, str(SCRIPT), "--plan", str(plan), "--plan-sha256", digest(plan),
            "--output", str(output)]
@@ -170,6 +186,8 @@ def rewrite_bound_manifest(path, **updates):
     ("drop_recount", "recount must cover"),
     ("impossible_normal", "depth or ALT"),
     ("wrong_role", "BAM or index does not match"),
+    ("wrong_recount_method", "recount receipt differs"),
+    ("override_final_decision", "frozen Round 4 prediction contract"),
 ])
 def test_invalid_provenance_and_dispositions_do_not_publish(panel, failure, diagnostic):
     cmd, output, dirs = panel
@@ -183,8 +201,17 @@ def test_invalid_provenance_and_dispositions_do_not_publish(panel, failure, diag
             rows[0], rows[1] = rows[1], rows[0]
         p.write_bytes(b"".join(rows))
         if failure != "corrupt_predictions":
-            rewrite_bound_manifest(folder / "manifest.json", files={p.name: digest(p)})
+            rewrite_bound_manifest(folder / "manifest.json", files={p.name: digest(p),
+                                                                    "contract.json": digest(folder / "contract.json")})
             rewrite_bound_manifest(dirs["calls"] / "manifest.json", prediction_sha256=digest(p))
+    elif failure == "override_final_decision":
+        folder = dirs["calls"]
+        path = folder / "contract.json"
+        altered = {**json.loads(path.read_bytes()), "decision_override": {"somatic_threshold": 0.95}}
+        write_json(path, altered)
+        rewrite_bound_manifest(folder / "manifest.json",
+                               files={path.name: digest(path), "somatic.vcf.gz": digest(folder / "somatic.vcf.gz")},
+                               decision_sha256=hashlib.sha256(canonical(altered)).hexdigest())
     else:
         folder = dirs["recount"]
         p = folder / "counts.tsv"
@@ -194,6 +221,8 @@ def test_invalid_provenance_and_dispositions_do_not_publish(panel, failure, diag
             doc["bindings"]["tumor_dna"], doc["bindings"]["normal_dna"] = (
                 doc["bindings"]["normal_dna"], doc["bindings"]["tumor_dna"],
             )
+        elif failure == "wrong_recount_method":
+            doc["method"] = "no overlap correction"
         else:
             rows = p.read_bytes().splitlines(keepends=True)
             if failure == "drop_recount":
@@ -224,7 +253,9 @@ def test_unscored_native_occurrence_may_precede_buffered_inference(panel):
     ppath = pdir / "predictions.jsonl"
     predictions = [json.loads(row) for row in ppath.read_text().splitlines()]
     write_rows(ppath, [*predictions[:4], last, predictions[4]])
-    rewrite_bound_manifest(pdir / "manifest.json", files={ppath.name: digest(ppath)}, unsupported=1, scored=5,
+    rewrite_bound_manifest(pdir / "manifest.json",
+                           files={ppath.name: digest(ppath), "contract.json": digest(pdir / "contract.json")},
+                           unsupported=1, scored=5,
                            prepared_identity_sha256=json.loads((fdir / "manifest.json").read_text())["identity_sha256"])
     rewrite_bound_manifest(dirs["calls"] / "manifest.json", prediction_sha256=digest(ppath))
     run = subprocess.run(cmd, capture_output=True, text=True, check=False)
