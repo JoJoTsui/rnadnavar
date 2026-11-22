@@ -16,6 +16,8 @@
 
 **Pilot decision after tumor WGS recurrence.** IL and NS tumor WGS reproduced support in 1 of 318 residual proxies and 36 of 38 HighConf controls. The secondary FD WGS check reproduced none of the 295 proxies with covered bilateral zero ALT. Prioritize WES-specific error and mapping diagnostics before proposing cohort label changes. The official matched pilot requires admitted supplements, a qualified target workload and a released scoring packet. [Pilot decision and results](v3.5-fd-pilot-decision.md).
 
+**Fixed WES context result.** The added rule removed 7.1% and 6.6% of residual proxies and lost one HighConf call in each mode. It did not pass the prespecified screen. All 53 corrected-ALT2 HighConf alleles reached discovery in both modes, and most misses were already classified as Reference. Prioritize score calibration feasibility and low-support representation diagnostics. Keep the current frozen head and official release gates. [Context results and score audit](v3.5-fd-wes-context-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
