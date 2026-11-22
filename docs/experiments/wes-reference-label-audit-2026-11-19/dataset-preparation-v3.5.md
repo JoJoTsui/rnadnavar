@@ -10,7 +10,9 @@
 
 **Exploratory training check.** Four native evidence heads were trained on existing workflow labels. None passed the frozen gate. A constrained corrected-ALT2 follow-up reduced retrospective LL errors at retained recall and awaits an untouched evaluation. [Training results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md).
 
-**Native FD transfer.** The frozen head removed 13 DNA and 15 DNA+RNA corrected-ALT2 FP proxies and retained all baseline HighConf calls on the same-donor FD panel. The next benchmark scope decision is the complete FD calling and scoring territory. [Technical transfer results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md).
+**Native FD transfer.** The frozen head removed 13 DNA and 15 DNA+RNA corrected-ALT2 FP proxies and retained all baseline HighConf calls on the same-donor FD panel. [Technical transfer results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md).
+
+**Full native FD and residual audit.** Both modes passed the full-territory technical gate with all baseline HighConf calls retained. The head removed 189 DNA and 202 DNA+RNA corrected-ALT2 FP proxies. Same-donor WGS corroborated normal ALT support in 237 of 258 unique removed proxies and 38 of 386 retained proxies. The result supports the fixed comparator and the next focus on local tumor haplotype and mapping context. G1 and production qualification remain held. [Full FD results and evidence decision](v3.5-seqc2-fd-residual-results.md).
 
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.

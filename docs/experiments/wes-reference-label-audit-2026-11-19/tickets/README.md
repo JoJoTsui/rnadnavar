@@ -21,7 +21,8 @@ execute on the study inputs.
 | [11 Replay fixed WES evidence](11-replay-v35-fixed-evidence.md) | 10 | candidate_vcf and rnadnavar. [Completed native-normal and overlap comparison](/t9k/mnt/.codex/artifacts/wes-alt2/v35-fixed-evidence-oEAvaq9o/fixed-evidence-results.md). |
 | [12 Train exploratory evidence heads](12-train-exploratory-evidence-heads.md) | 11 | rnadnavar. [Completed fixed-cohort training and retrospective replay](/t9k/mnt/.codex/artifacts/wes-alt2/v35-evidence-heads-RYK2o3Hc/exploratory-training-results.md). |
 | [13 Replay the frozen head on SEQC2 FD](13-replay-frozen-head-on-seqc2-fd.md) | 12 | rnadnavar. [Completed two-mode native FD technical transfer](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md). |
-| [14 Run full native SEQC2 FD](14-run-full-seqc2-fd-benchmark.md) | 13 | rnadnavar and candidate_vcf runtime. [Launched in both modes sequentially](/t9k/mnt/joey/SHELL/.codex/artifacts/wes-alt2/v35-seqc2-fd-full-local-apaAJ8WA/launch.md). |
+| [14 Run full native SEQC2 FD](14-run-full-seqc2-fd-benchmark.md) | 13 | Complete. [Full-territory evaluation](/t9k/mnt/joey/SHELL/.codex/artifacts/wes-alt2/v35-seqc2-fd-full-local-apaAJ8WA/evaluation/report.json). |
+| [15 Audit full FD residuals](15-audit-full-fd-alt2-residuals.md) | 14 | Complete. [Normal and tumor read evidence](../v3.5-seqc2-fd-residual-results.md). |
 
 ## Implementation handoff
 
