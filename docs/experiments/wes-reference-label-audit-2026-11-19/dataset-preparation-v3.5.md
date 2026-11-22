@@ -14,6 +14,8 @@
 
 **Full native FD and residual audit.** Both modes passed the full-territory technical gate with all baseline HighConf calls retained. The head removed 189 DNA and 202 DNA+RNA corrected-ALT2 FP proxies. Same-donor WGS corroborated normal ALT support in 237 of 258 unique removed proxies and 38 of 386 retained proxies. The result supports the fixed comparator and the next focus on local tumor haplotype and mapping context. G1 and production qualification remain held. [Full FD results and evidence decision](v3.5-seqc2-fd-residual-results.md).
 
+**Pilot decision after tumor WGS recurrence.** IL and NS tumor WGS reproduced support in 1 of 318 residual proxies and 36 of 38 HighConf controls. The secondary FD WGS check reproduced none of the 295 proxies with covered bilateral zero ALT. Prioritize WES-specific error and mapping diagnostics before proposing cohort label changes. The official matched pilot requires admitted supplements, a qualified target workload and a released scoring packet. [Pilot decision and results](v3.5-fd-pilot-decision.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

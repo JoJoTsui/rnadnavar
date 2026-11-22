@@ -23,6 +23,7 @@ execute on the study inputs.
 | [13 Replay the frozen head on SEQC2 FD](13-replay-frozen-head-on-seqc2-fd.md) | 12 | rnadnavar. [Completed two-mode native FD technical transfer](/t9k/mnt/.codex/artifacts/wes-alt2/v35-seqc2-fd-SZNFCgg9/seqc2-fd-results.md). |
 | [14 Run full native SEQC2 FD](14-run-full-seqc2-fd-benchmark.md) | 13 | Complete. [Full-territory evaluation](/t9k/mnt/joey/SHELL/.codex/artifacts/wes-alt2/v35-seqc2-fd-full-local-apaAJ8WA/evaluation/report.json). |
 | [15 Audit full FD residuals](15-audit-full-fd-alt2-residuals.md) | 14 | Complete. [Normal and tumor read evidence](../v3.5-seqc2-fd-residual-results.md). |
+| [16 Measure cross-library FD tumor recurrence](16-measure-cross-library-fd-tumor-recurrence.md) | 15 | Complete. [Pilot decision and release implications](../v3.5-fd-pilot-decision.md). |
 
 ## Implementation handoff
 
