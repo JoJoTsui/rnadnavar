@@ -47,6 +47,7 @@ execute on the study inputs.
 | [37 Scout the workflow-first Germline depth band](37-scout-workflow-first-germline-depth.md) | 36 | Complete. [Source-first evidence and score result](../v3.5-workflow-depth-germline-scout-results.md). |
 | [38 Audit competing placements for hard-omission reads](38-audit-hard-omission-read-placement.md) | 32, 34, 37 | Complete. [Placement and mate evidence](../v3.5-hard-omission-placement-results.md). |
 | [39 Run SEQC2 same-library no-change controls](39-run-seqc2-normal-no-change-control.md) | 34, 38 | Complete. [Frozen role swaps and branch probe](../v3.5-normal-no-change-results.md). |
+| [40 Audit candidate-statistics reliance on unchanged archives](40-audit-candidate-statistics-on-unchanged-archives.md) | 39 | Complete. [Paired archived recall and proxy outcomes](../v3.5-candidate-statistics-archive-audit-results.md). |
 
 ## Implementation handoff
 

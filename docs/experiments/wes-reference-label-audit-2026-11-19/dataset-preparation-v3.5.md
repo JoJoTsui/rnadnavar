@@ -670,3 +670,12 @@ recovered six of nine conditioned exact-ALT2 HighConf calls. Reuse
 the unchanged archive before choosing a model or dataset change.
 The new label and supervised fit gates remain held.
 [No-change and branch results](v3.5-normal-no-change-results.md).
+
+### Unchanged-archive candidate-statistics audit
+
+Candidate-statistics removal reduced ALT2 FP proxies in all three
+archives and lost existing HighConf calls in all three. This identifies
+a feature path to audit and fails the frozen recall requirement for
+removal. Preserve the current model and trace evidence before proposing
+a representation or training change.
+[Paired archived results](v3.5-candidate-statistics-archive-audit-results.md).
