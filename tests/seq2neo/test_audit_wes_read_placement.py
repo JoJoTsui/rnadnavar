@@ -1,4 +1,6 @@
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/seq2neo/scripts"))
@@ -33,3 +35,8 @@ def test_trimmed_and_alternate_contig_hits_do_not_establish_competitor():
     comparison = compare_views([local, trimmed, alternate], [local, alternate], 50, 100, "chr1", 149)
     assert comparison["original_alt_contig"] == [(alternate, 449)]
     assert comparison["original_primary"] == comparison["supported"] == []
+
+@pytest.mark.parametrize("trace", ["40!60", "99", "40A-59"])
+def test_reject_malformed_or_inconsistent_trace(trace):
+    with pytest.raises(ValueError, match="traceback"):
+        Hit("chr1", 1, 100, 1, 100, 140, trace)

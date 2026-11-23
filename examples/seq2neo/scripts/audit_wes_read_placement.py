@@ -18,6 +18,16 @@ class Hit:
     bits: float
     trace: str
 
+    def __post_init__(self):
+        tokens = BTOP_TOKEN.findall(self.trace)
+        if not tokens or "".join(tokens) != self.trace:
+            raise ValueError("malformed BLAST traceback")
+        query_span = sum(int(t) if t.isdigit() else t[0] != "-" for t in tokens)
+        subject_span = sum(int(t) if t.isdigit() else t[1] != "-" for t in tokens)
+        if (query_span != self.qend - self.qstart + 1
+                or subject_span != abs(self.send - self.sstart) + 1):
+            raise ValueError("BLAST traceback does not match alignment endpoints")
+
     @property
     def direction(self):
         return 1 if self.send >= self.sstart else -1
