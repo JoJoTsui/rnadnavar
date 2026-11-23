@@ -492,3 +492,15 @@ Keep the matched-supplement preflight held and close the approved-cache
 pilot at the measured dose. Prioritize exact candidate-to-score tracing
 across both encoders and preserve omitted DeepSomatic calls for
 diagnostics. [Paired result and next decision](v3.5-approved-exposure-results.md).
+
+
+### Exact DeepSomatic encoder trace
+
+The 22-allele diagnostic traced missing archive examples to the native
+candidate floor. In-band exact tensors rose from 1/10 at the archive
+floor to 10/10 at the WES floor. Explicit import below both floors
+restored image creation. Restoring the ALT support in these imported
+images required a separate fraction change. A WES score comparison
+requires its seven model-native channels and verified retained evidence.
+Use the archived LL/IL call discrepancy to select both false positives
+and low-support HighConf controls. [Exact encoder results](v3.5-fixed-candidate-encoder-results.md).

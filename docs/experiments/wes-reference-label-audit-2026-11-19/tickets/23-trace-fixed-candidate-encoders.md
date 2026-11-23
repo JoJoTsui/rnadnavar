@@ -1,20 +1,19 @@
 # 23. Trace the same low-support alleles through both encoders
 
-**Blocked by** [22](22-compare-original-deepsomatic-with-cohort-cache.md).
+**Blocked by** [22](22-compare-original-deepsomatic-with-cohort-cache.md), complete.
 
-**Status** 12-allele input preflight complete. Original DeepSomatic 1.9 runtime pending.
+**Status** Candidate and tensor feasibility complete for 22 GRCh38
+alleles. Score comparison has its own representation gate.
+[Verified results](../v3.5-fixed-candidate-encoder-results.md).
 
-- [x] Verify all twelve REF bases, generate indexed candidate VCFs,
-  and bind input identities, original archive settings and the
-  EvoSomatic optimization revision.
-- [ ] Add the twelve 2.9–12% matched alleles and include controls
-  from both sides of this band. Record candidate-stage evidence under
-  logged archive settings and a WES-fraction-only change before replay
-  with exact candidate import.
-- [ ] Verify the DeepSomatic 1.9 worker runtime and its flags.
-- [ ] Run the native and explicit-candidate arms in the
-  [fixed-candidate spec](../v3.5-fixed-candidate-encoder-spec.md).
-- [ ] Reconcile all twelve requests to exact allele output or
-  stage-specific missing outcomes.
-- [ ] Decide whether to freeze an expanded paired SEQC2 diagnostic
-  from the observed feasibility.
+- [x] Bind exact sites, reference bases, paired DNA BAMs, the archive
+  runtime and actual EvoSomatic model pre-cap support.
+- [x] Verify the original DeepSomatic 1.9 release bundle and reconcile
+  the 12 below-floor anchors and all 10 in-band matched anchors.
+  The eligible pair pool contains zero pairs at or above 12%.
+- [x] Reconcile native archive, WES floor and explicit import to exact
+  candidates or tensor failures. Verify support under all specified
+  fractions using the same read files.
+- [x] Decide whether to start the expanded paired scoring diagnostic.
+  Complete seven-channel WES parity and exact evidence binding before
+  using the archived SEQC2 frames for a score comparison.
