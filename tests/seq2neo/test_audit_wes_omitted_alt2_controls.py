@@ -10,6 +10,8 @@ import pytest
 
 SCRIPT = (Path(__file__).resolve().parents[2]
           / "examples/seq2neo/scripts/audit_wes_omitted_alt2_controls.py")
+HELPER = (Path(__file__).resolve().parents[2]
+          / "examples/seq2neo/scripts/audit_wes_alt2_cohort_low_support.py")
 
 TUMOR = {"tumor_depth": 30, "tumor_alt": 2, "tumor_alt_templates": 2,
          "normal_depth": 30, "normal_alt": 0}
@@ -75,6 +77,7 @@ def test_report_publishes_scope_provenance_and_binding(tmp_path, ledger):
     assert "omitted workflow ALT2" in report["scope"]
     assert report["inputs"]["ledger"]["sha256"] == digest(ledger)
     assert report["implementation"]["script_sha256"] == digest(SCRIPT)
+    assert report["provenance"]["shared_helper_sha256"] == digest(HELPER)
     assert report["provenance"]["reserved_patients_excluded"] == ["R9"]
     assert report["provenance"]["existing_matched_pairs_outside_frame"] is True
     assert report["exploratory_only"] is True
@@ -235,6 +238,69 @@ def test_zero_control_report_is_valid(tmp_path):
     assert report["totals"]["unmatched_anchors"] == 1
     assert report["aliases"]["S1"]["anchors"] == 1
     assert report["donors"]["P1"]["unmatched_anchors"] == 1
+
+
+def test_zero_depth_zero_alt_pair_is_measured_and_ineligible(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [anchor("S1", "P1", ("chr2", 100, "A", "G"))],
+        [control("S1", "P1", ("chr2", 300, "A", "G"), tumor_depth=0, tumor_alt=0),
+         control("S1", "P1", ("chr2", 400, "A", "G"), normal_depth=0, normal_alt=0)])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+    counts = report["control_rejections"]["counts"]
+    assert counts["tumor_depth_below_two"] == 1
+    assert counts["normal_depth_below_20"] == 1
+    assert counts["tumor_evidence_missing"] == 0
+    assert counts["normal_evidence_missing"] == 0
+    assert report["totals"]["rejected_controls"] == 2
+    assert report["totals"]["eligible_controls"] == 0
+    assert report["totals"]["matches"] == 0
+
+
+def test_boolean_depth_is_rejected(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [anchor("S1", "P1", ("chr2", 100, "A", "G"))],
+        [control("S1", "P1", ("chr2", 300, "A", "G"), tumor_depth=False, tumor_alt=0)])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 2
+    assert "positive integer tumor_depth" in result.stderr
+
+
+def test_empty_workflow_filter_is_rejected(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [anchor("S1", "P1", ("chr2", 100, "A", "G"))],
+        [control("S1", "P1", ("chr2", 300, "A", "G"), workflow_filter="")])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 2
+    assert "nonempty string workflow_filter" in result.stderr
+
+
+def test_nonstring_ds_filter_is_rejected(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [anchor("S1", "P1", ("chr2", 100, "A", "G"))],
+        [control("S1", "P1", ("chr2", 300, "A", "G"), ds_filter=7)])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 2
+    assert "nonempty string ds_filter" in result.stderr
+
+
+def test_missing_templates_get_their_own_rejection_reason(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [anchor("S1", "P1", ("chr2", 100, "A", "G"))],
+        [control("S1", "P1", ("chr2", 300, "A", "G"), tumor_alt_templates=None)])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+    counts = report["control_rejections"]["counts"]
+    assert counts["tumor_alt_templates_missing"] == 1
+    assert counts["insufficient_templates"] == 0
+    assert report["control_rejections"]["rows"][0]["reason"] == "tumor_alt_templates_missing"
 
 
 def test_checksum_mismatch_is_refused(tmp_path, ledger):

@@ -32,7 +32,10 @@ no known competing caller support) and the measured evidence is complete:
 tumor ALT exactly two, two or more distinct ALT templates, usable tumor
 depth of at least two, normal depth of at least 20 and normal ALT zero.
 Missing evidence leaves a control ineligible and is reported as a rejection
-reason rather than an error.
+reason rather than an error. A paired integer depth of zero with an ALT count
+of zero is measured evidence of no usable support, so it stays measured and
+ineligible; every other count pair is parsed by the shared positive-depth
+parser, which rejects malformed counts and booleans.
 
 Anchors and eligible controls are matched one to one within an exact alias,
 chromosome and tumor depth band (below 20, 20 to 39, 40 plus). Each group is
@@ -40,7 +43,8 @@ a complete bipartite frame, so a sorted greedy assignment maximizes the
 cardinality of the group without any graph search. Tie breaking is by sorted
 anchor key, then smallest absolute depth gap, then sorted control key.
 
-The report publishes the bound input hash, totals by alias and by donor, the
+The report publishes the bound input hash, the SHA-256 of the imported shared
+helper source, the totals by alias and by donor, the
 exact matches with both depths, the unmatched anchors with their depths, the
 control rejection reasons with counts and the eligible-but-unmatched counts.
 Existing matched pairs are outside the frame. The audit is exploratory only: it
@@ -89,6 +93,7 @@ REJECTION_REASONS = (
     "competing_evidence",
     "tumor_evidence_missing",
     "tumor_alt_not_two",
+    "tumor_alt_templates_missing",
     "insufficient_templates",
     "tumor_depth_below_two",
     "normal_evidence_missing",
@@ -104,6 +109,19 @@ def depth_band(depth):
     if depth < 40:
         return "20_to_39"
     return "40_plus"
+
+
+def parse_measurement_pair(depth, alt, label, key):
+    """Parse one depth and ALT count pair, keeping a measured zero pair ineligible.
+
+    A paired integer depth of zero with an ALT count of zero is measured
+    evidence of no usable support, so it is kept and reported as an
+    ineligible measurement. Every other pair, including a boolean depth, is
+    parsed by the shared positive-depth parser.
+    """
+    if type(depth) is int and type(alt) is int and depth == 0 and alt == 0:
+        return 0, 0
+    return cohort.parse_counts(depth, alt, label, key)
 
 
 def parse_ledger(payload):
@@ -149,8 +167,9 @@ def parse_ledger(payload):
                 raise ValueError(f"missing measurement fields for {sample_id} at {key}: {missing}")
             counts = {}
             for depth_field, alt_field in COUNT_PAIRS:
-                depth, alt = cohort.parse_counts(row.get(depth_field), row.get(alt_field),
-                                                 depth_field[:-6], key)
+                depth, alt = parse_measurement_pair(row.get(depth_field),
+                                                   row.get(alt_field),
+                                                   depth_field[:-6], key)
                 counts[depth_field] = depth
                 counts[alt_field] = alt
             templates = row.get("tumor_alt_templates")
@@ -165,6 +184,10 @@ def parse_ledger(payload):
                 for field in ("workflow_filter", "ds_filter"):
                     if field not in row:
                         raise ValueError(f"missing {field} for {sample_id} at {key}")
+                    value = row[field]
+                    if not isinstance(value, str) or not value:
+                        raise ValueError(f"expected a nonempty string {field} for "
+                                         f"{sample_id} at {key}")
                 if "approved_label" not in row:
                     raise ValueError(f"missing approved_label for {sample_id} at {key}")
                 if "conflict" not in row:
@@ -193,7 +216,9 @@ def strict_eligibility(counts):
     if counts["tumor_alt"] != EXACT_SUPPORT:
         return False, "tumor_alt_not_two"
     templates = counts["tumor_alt_templates"]
-    if templates is None or templates < MINIMUM_TEMPLATES:
+    if templates is None:
+        return False, "tumor_alt_templates_missing"
+    if templates < MINIMUM_TEMPLATES:
         return False, "insufficient_templates"
     if counts["normal_depth"] is None or counts["normal_alt"] is None:
         return False, "normal_evidence_missing"
@@ -398,6 +423,9 @@ def build(args):
                                     "least two distinct ALT templates, usable tumor depth at "
                                     "least two, normal depth at least 20 and normal ALT zero",
             "missing_evidence": "ineligible",
+            "zero_measurement": "a paired integer depth of zero with an ALT count of zero "
+                                "is measured evidence and stays ineligible",
+            "malformed_filters": "empty or nonstring workflow and DS filters are rejected",
             "matching": "one to one within exact alias, chromosome and tumor depth band; "
                         "each group is complete bipartite so a sorted greedy assignment "
                         "maximizes cardinality without graph search",
@@ -411,6 +439,7 @@ def build(args):
             "reserved_patients_excluded": sorted(reserved_patients),
             "existing_matched_pairs_outside_frame": True,
             "ledger_binding": binding,
+            "shared_helper_sha256": digest(Path(cohort.__file__).read_bytes()),
         },
         "matches": pairs,
         "unmatched_anchors": summary["unmatched_anchors"],
