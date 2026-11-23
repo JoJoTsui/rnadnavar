@@ -38,6 +38,7 @@ execute on the study inputs.
 | [28 Compare approved-cache Reference exposure](28-run-approved-cache-exposure-pilot.md) | 27 | Complete. [Paired LL and IL results](../v3.5-approved-exposure-results.md). |
 | [29 Replay paired native WES scores](29-replay-paired-native-wes-scores.md) | 23, 24, 28 | Complete. [Protected recall and proxy results](../v3.5-paired-scoring-results.md). |
 | [30 Test template concordance and normal evidence](30-test-template-normal-concordance.md) | 29 | Complete. [Exploratory recall and opportunity results](../v3.5-template-normal-results.md). |
+| [31 Prepare the hard-negative review packet](31-prepare-hard-negative-review-packet.md) | Source comparison | Complete. [Wider workflow sample and review queue](../v3.5-supplement-review-results.md). |
 
 ## Implementation handoff
 

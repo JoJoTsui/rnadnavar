@@ -588,3 +588,15 @@ outside fitting. That result applies to the tested resampling dose.
 Training remains held while the supplement is prepared and qualified.
 [Hard omissions](v3.5-hard-omission-review-results.md) ·
 [Approved-cache pilot](v3.5-approved-exposure-results.md).
+
+
+### Workflow supplement nomination result
+
+The broader workflow review recovered 48 score-blind nominees across
+12 donors. Forty-one were model-ready and two were scored Somatic with
+actual model ALT2 and covered normal ALT zero. Each lacked adequate
+tumor-template coverage for label admission. The exact hard-review queue
+now has six unresolved alleles across three donors. Only three specimen
+and depth cells in the probe had comparable cached Somatic controls.
+The reviewed supplement remains a versioned evidence packet with zero
+new supervised labels. [Results and queue](v3.5-supplement-review-results.md).
