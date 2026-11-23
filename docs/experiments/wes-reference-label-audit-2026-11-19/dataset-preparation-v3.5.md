@@ -610,3 +610,14 @@ donors showed exact ALT recurrence at five loci. No case resolved to
 a supervised label. Keep the versioned omission packet available for
 dataset preparation and hold the matched-supplement fit.
 [Matching and evidence review](v3.5-hard-control-match-results.md).
+
+### Library provenance and weak-positive feasibility
+
+The public accession audit could not bind capture and library protocols
+to the exact local cohort libraries. Keep cross-donor matching closed.
+HighConf template recounts in SEQC2 LL and IL established a pool of
+possible within-library positive stress controls. Use that opportunity
+to plan a frozen recall check with paired templates and a native model
+recount. Preserve the current labels and the supervised fit hold.
+[Accession audit](v3.5-library-provenance.md) ·
+[Feasibility results](v3.5-library-thinning-results.md).
