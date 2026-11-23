@@ -758,3 +758,15 @@ arms collated in the EvoSomatic optimization worktree. This frame
 does not provide a broader, non-reused sampling dose than the
 earlier trial. Keep the official fit and unresolved supplement held.
 [Approved shallow preflight](v3.5-approved-shallow-exposure-preflight-results.md).
+
+### Approved anchor expansion across corrected depth strata
+
+The broader native dual-ALT2 frame added two model-eligible positives
+with corrected depth below 20. Their model cells provide one and
+zero compatible Reference alleles, so the experiment remains limited
+to one verified block from one donor. Depth overlap is the observed
+constraint. A separate read-only prescreen identified three donors as
+potential whole-template thinning controls. Keep this prospective
+technical experiment separate from natural approved model inputs
+and retain the fit hold.
+[Anchor expansion and technical prescreen](v3.5-approved-anchor-expansion-results.md).

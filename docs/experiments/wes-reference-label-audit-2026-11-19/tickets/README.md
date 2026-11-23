@@ -55,6 +55,7 @@ execute on the study inputs.
 | [45 Audit ALT fragment families and molecular tag availability](45-audit-alt-fragment-family-evidence.md) | 38, 44 | Complete. [Molecular evidence and recall counterexamples](../v3.5-molecular-support-results.md). |
 | [46 Bind unresolved omissions to a review-only dataset handoff](46-bind-unresolved-omissions-to-dataset-exclusion.md) | 44, 45 | Complete. [Exact label and cache exclusion](../v3.5-review-only-handoff-results.md). |
 | [47 Audit approved shallow exposure capacity](47-audit-approved-shallow-exposure-capacity.md) | 21, 28, 44, 46 | Complete. [Native and loader preflight](../v3.5-approved-shallow-exposure-preflight-results.md). |
+| [48 Expand approved positive anchors](48-expand-approved-positive-anchors.md) | 21, 44, 47 | Complete. [Depth census and native reconciliation](../v3.5-approved-anchor-expansion-results.md). |
 
 ## Implementation handoff
 
