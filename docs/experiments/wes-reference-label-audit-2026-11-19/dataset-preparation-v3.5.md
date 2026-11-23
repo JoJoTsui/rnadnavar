@@ -783,3 +783,15 @@ prespecified baseline-called stratum and score-blind realized
 support check for any further recall intervention. Keep the
 derived reads outside supervision and hold the fit.
 [Technical thinning results](v3.5-cohort-template-thinning-results.md).
+
+### Baseline-stratified technical retention
+
+The unchanged frame called two of 13 approved anchors Somatic.
+One baseline call matched the frozen weak-support endpoint and
+changed to Reference. The other retained two native ALT templates
+but lost one model-visible ALT and remained unscored. Three
+matched baseline misses stayed Reference. Preserve the observed
+retention failure as a technical regression case. In any new
+thinning design, select on the actual encoder-supported evidence
+and keep all derived reads outside the approved release.
+[Paired retention and support lineage](v3.5-baseline-stratified-retention-results.md).
