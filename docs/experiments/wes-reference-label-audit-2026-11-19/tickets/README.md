@@ -31,7 +31,7 @@ execute on the study inputs.
 | [21 Expand strict dual-ALT2 matching](21-expand-dual-alt2-cohort-matching.md) | 20 | Complete. [Evidence and study decision](../v3.5-dual-alt2-expanded-results.md). |
 | [22 Compare original DeepSomatic and the EvoSomatic cache](22-compare-original-deepsomatic-with-cohort-cache.md) | 21 | Complete. [Exact lineage and raw emission audit](../v3.5-deepsomatic-comparison-results.md). |
 | [23 Trace fixed candidates through both encoders](23-trace-fixed-candidate-encoders.md) | 22 | Complete for 22 alleles. [Encoder feasibility and scoring gate](../v3.5-fixed-candidate-encoder-results.md). |
-| [24 Verify donor and contig exposure](24-verify-donor-and-contig-exposure.md) | 22 | New fit or held-out claim depends on checkpoint lineage and a bound split. |
+| [24 Verify donor and contig exposure](24-verify-donor-and-contig-exposure.md) | 22 | Complete for the frozen checkpoint. Donor 3812 had realized training exposure. |
 | [25 Use completed DeepSomatic LL and IL](25-reuse-completed-deepsomatic-ll-il.md) | 22 | LL/IL exact truth join complete. Cache control and omitted candidate review ready. |
 | [26 Match omitted controls to ALT2 positives](26-match-omitted-workflow-controls.md) | 25 | Complete. [Pairing and model-input results](../v3.5-omitted-control-results.md). |
 | [27 Screen omitted hard controls](27-screen-omitted-hard-controls.md) | 26 | Complete. [Frozen score and review](../v3.5-hard-omission-review-results.md). |

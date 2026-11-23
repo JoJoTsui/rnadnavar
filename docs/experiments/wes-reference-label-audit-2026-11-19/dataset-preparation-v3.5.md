@@ -504,3 +504,14 @@ images required a separate fraction change. A WES score comparison
 requires its seven model-native channels and verified retained evidence.
 Use the archived LL/IL call discrepancy to select both false positives
 and low-support HighConf controls. [Exact encoder results](v3.5-fixed-candidate-encoder-results.md).
+
+
+### Original checkpoint donor exposure
+
+The 152,131-step checkpoint matches the original formal run's best
+checkpoint byte for byte. Its realized sampler counters and authenticated
+training index confirm two coverage visits on every logical row,
+including 107,174 rows from the two training aliases of donor 3812.
+Exclude this donor from held-out claims. The approved-cache continuation
+excluded the reserved donors from new exposure under its frozen ledger.
+[Checkpoint lineage and exposure](tickets/24-verify-donor-and-contig-exposure.md).
