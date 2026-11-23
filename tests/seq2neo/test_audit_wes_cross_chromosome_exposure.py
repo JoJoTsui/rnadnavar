@@ -61,3 +61,9 @@ def test_exact_tumor_band_is_default_and_broad_view_is_explicit():
     different = variant("chr3", 21, tumor_depth=30)
     assert select_nominees(anchor, [same, different]) == (1, [same])
     assert select_nominees(anchor, [same, different], exact_tumor_band=False) == (2, [different, same])
+
+
+def test_same_chromosome_comparator_excludes_cross_chromosome_candidates():
+    anchor = variant("chr2", 10)
+    same, cross = variant("chr2", 20), variant("chr3", 20)
+    assert select_nominees(anchor, [cross, same], same_chromosome=True) == (1, [same])

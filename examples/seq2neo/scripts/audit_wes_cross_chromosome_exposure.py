@@ -40,8 +40,9 @@ def select_nominees(
     limit: int = 32,
     *,
     exact_tumor_band: bool = True,
+    same_chromosome: bool = False,
 ) -> tuple[int, list[Mapping[str, Any]]]:
-    """Select same-sample, cross-chromosome references matching an anchor SNV."""
+    """Rank same-aliquot References under the requested chromosome and depth rules."""
     if type(limit) is not int or limit < 0:
         raise ValueError("limit must be a non-negative integer")
     anchor_chrom, _, anchor_ref, anchor_alt = _variant_key(anchor)
@@ -56,7 +57,7 @@ def select_nominees(
             continue
 
         chrom, pos, ref, alt = _variant_key(reference)
-        if chrom == anchor_chrom:
+        if (chrom == anchor_chrom) != same_chromosome:
             continue
 
         try:
