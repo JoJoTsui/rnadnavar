@@ -185,15 +185,8 @@ def resolve_roles(sample, rows, receipt, pools, pool_bindings):
     return roles
 
 
-def collect(bam, chrom, locus, alt, *, include_mate_opportunity=False):
-    """Count usable templates at one locus.
-
-    With ``include_mate_opportunity`` the recount also measures templates whose
-    ALT-bearing observations have both mate ordinals observed at the site and
-    templates whose ALT sits on one mate while the other mate carries a
-    different usable base. The legacy output contract is preserved exactly
-    when the option is off.
-    """
+def template_observations(bam, chrom, locus):
+    """Group usable observations at a zero-based locus by read group and name."""
     templates = defaultdict(list)
     for read in bam.fetch(chrom, locus, locus + 1):
         if (
@@ -237,6 +230,19 @@ def collect(bam, chrom, locus, alt, *, include_mate_opportunity=False):
             )
         )
 
+    return templates
+
+
+def collect(bam, chrom, locus, alt, *, include_mate_opportunity=False):
+    """Count usable templates at one locus.
+
+    With ``include_mate_opportunity`` the recount also measures templates whose
+    ALT-bearing observations have both mate ordinals observed at the site and
+    templates whose ALT sits on one mate while the other mate carries a
+    different usable base. The legacy output contract is preserved exactly
+    when the option is off.
+    """
+    templates = template_observations(bam, chrom, locus)
     if not templates:
         empty = dict.fromkeys(METRICS, "")
         if include_mate_opportunity:
