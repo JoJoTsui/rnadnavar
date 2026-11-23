@@ -651,3 +651,12 @@ actual model errors in the covered-normal-zero artifact stratum before
 expanding Germline exposure. No new labels or fit were authorized.
 [Archive scout](v3.5-germline-omission-scout-results.md) ·
 [Workflow-first depth scout](v3.5-workflow-depth-germline-scout-results.md).
+
+### Competing-placement audit
+
+The six hard omissions provided no stable superior primary placement.
+Four of five ALT-bearing templates with two usable overlapping mates
+disagreed at the center, spanning two alleles. The covered-normal-zero
+SEQC2 comparison shows that observed mate discordance covers few
+archived proxies. Retain the six alleles as unresolved and keep the
+supervised fit held. [Placement and mate evidence](v3.5-hard-omission-placement-results.md).

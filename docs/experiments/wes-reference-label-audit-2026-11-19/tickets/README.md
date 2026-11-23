@@ -45,6 +45,7 @@ execute on the study inputs.
 | [35 Replay approved-cache exposure on the frozen recall panel](35-replay-approved-exposure-on-frozen-recall-panel.md) | 28, 34 | Complete. [Paired recall and FP-proxy results](../v3.5-approved-exposure-recall-results.md). |
 | [36 Scout omitted Germline controls](36-scout-omitted-germline-controls.md) | 35 | Complete. [Evidence and frozen scores](../v3.5-germline-omission-scout-results.md). |
 | [37 Scout the workflow-first Germline depth band](37-scout-workflow-first-germline-depth.md) | 36 | Complete. [Source-first evidence and score result](../v3.5-workflow-depth-germline-scout-results.md). |
+| [38 Audit competing placements for hard-omission reads](38-audit-hard-omission-read-placement.md) | 32, 34, 37 | Complete. [Placement and mate evidence](../v3.5-hard-omission-placement-results.md). |
 
 ## Implementation handoff
 
