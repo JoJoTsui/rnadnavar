@@ -747,3 +747,14 @@ the logical train, validation and test indexes. The expected known
 Somatic control was recovered. Keep the current supervised release
 held and bind any future audit to its own label and cache snapshot.
 [Review-only handoff results](v3.5-review-only-handoff-results.md).
+
+### Approved-cache shallow exposure capacity
+
+The exact checkpoint train index supplied ten model-supported
+shallow positive anchors. Three model-only exposure blocks
+narrowed to one after native recount. The remaining approved
+Reference opportunities share one positive and donor. Both dry-run
+arms collated in the EvoSomatic optimization worktree. This frame
+does not provide a broader, non-reused sampling dose than the
+earlier trial. Keep the official fit and unresolved supplement held.
+[Approved shallow preflight](v3.5-approved-shallow-exposure-preflight-results.md).
