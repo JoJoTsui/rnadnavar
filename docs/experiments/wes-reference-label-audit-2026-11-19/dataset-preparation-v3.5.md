@@ -679,3 +679,14 @@ a feature path to audit and fails the frozen recall requirement for
 removal. Preserve the current model and trace evidence before proposing
 a representation or training change.
 [Paired archived results](v3.5-candidate-statistics-archive-audit-results.md).
+
+### Candidate and encoder read provenance
+
+The minimum query flank accounts for all 60 reconciled DNA-role ALT
+gaps on the selected frame. Recounting candidate statistics on
+encoder-eligible observations removed zero sampled proxies and lost
+three HighConf calls. Retain the broader counts and use read eligibility
+as dataset-review provenance. The observed gap does not qualify a
+negative label or clear the supervised fit gate. Any subsequent
+candidate-feature study must test recall and FP outcomes together.
+[Provenance trace and fixed-weight probe](v3.5-candidate-read-provenance-results.md).
