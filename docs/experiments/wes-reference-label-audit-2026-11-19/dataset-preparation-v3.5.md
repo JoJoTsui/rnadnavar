@@ -515,3 +515,17 @@ including 107,174 rows from the two training aliases of donor 3812.
 Exclude this donor from held-out claims. The approved-cache continuation
 excluded the reserved donors from new exposure under its frozen ledger.
 [Checkpoint lineage and exposure](tickets/24-verify-donor-and-contig-exposure.md).
+
+
+### Paired native scoring result
+
+The frozen raw DeepSomatic disagreement rule removed 545 LL DNA and 472
+LL DNA+RNA ALT2 false-positive proxies. It also removed 39 protected
+HighConf calls in each mode, with 38 shared losses. The rule failed the
+recall gate. LL scoring reproduced archived native probabilities on the
+parity probes. IL contributes final-stage evidence and its raw probabilities
+remain unavailable. Within a bounded LL evidence sample, normal ALT
+support and discordant tumor templates were more frequent in the proxy
+group. Use these signals to motivate a matched diagnostic before any new
+intervention. Official training and release remain held.
+[Paired scoring results](v3.5-paired-scoring-results.md).

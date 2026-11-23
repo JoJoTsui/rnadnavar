@@ -36,6 +36,7 @@ execute on the study inputs.
 | [26 Match omitted controls to ALT2 positives](26-match-omitted-workflow-controls.md) | 25 | Complete. [Pairing and model-input results](../v3.5-omitted-control-results.md). |
 | [27 Screen omitted hard controls](27-screen-omitted-hard-controls.md) | 26 | Complete. [Frozen score and review](../v3.5-hard-omission-review-results.md). |
 | [28 Compare approved-cache Reference exposure](28-run-approved-cache-exposure-pilot.md) | 27 | Complete. [Paired LL and IL results](../v3.5-approved-exposure-results.md). |
+| [29 Replay paired native WES scores](29-replay-paired-native-wes-scores.md) | 23, 24, 28 | Complete. [Protected recall and proxy results](../v3.5-paired-scoring-results.md). |
 
 ## Implementation handoff
 
