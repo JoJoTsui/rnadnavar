@@ -10,6 +10,8 @@ import pytest
 
 SCRIPT = (Path(__file__).resolve().parents[2]
           / "examples/seq2neo/scripts/audit_wes_approved_exposure.py")
+HELPER = (Path(__file__).resolve().parents[2]
+          / "examples/seq2neo/scripts/audit_wes_alt2_cohort_low_support.py")
 
 CHECKPOINT = "a" * 64
 
@@ -77,6 +79,7 @@ def test_report_publishes_binding_and_matched_counts(tmp_path, ledger):
     assert report["inputs"]["ledger"]["sha256"] == digest(ledger)
     assert report["checkpoint"]["checkpoint_sha256"] == CHECKPOINT
     assert report["implementation"]["script_sha256"] == digest(SCRIPT)
+    assert report["implementation"]["helper_sha256"] == digest(HELPER)
     assert report["policy"]["reserved_patients"] == ["R9"]
     assert report["exploratory_only"] is True
     assert report["training_authorized"] is False
@@ -87,18 +90,26 @@ def test_report_publishes_binding_and_matched_counts(tmp_path, ledger):
     assert step["classes"] == {"Somatic": 1, "Reference": 1, "Germline": 1}
     assert step["aliases"] == 3
     assert step["donors"] == 3
+    assert step["alias_visit_counts"] == {"S1": 1, "S2": 1, "S3": 1}
+    assert step["donor_visit_counts"] == {"P1": 1, "P2": 1, "P3": 1}
     assert step["replaced_visits"] == 1
     assert step["unaffected_visits"] == 2
     assert step["changed_control_keys"] == [["chr2", 100, "A", "G"]]
     assert step["changed_treatment_keys"] == [["chr2", 200, "C", "T"]]
+    assert step["changed_control_alleles"] == [{"sample_id": "S1",
+                                                "key": ["chr2", 100, "A", "G"]}]
+    assert step["net_dose"] == {"control_arm": 1, "treatment_arm": 1}
     assert step["affected_donors"] == ["P1"]
     assert step["affected_donor_count"] == 1
 
     totals = report["totals"]
     assert totals["steps"] == 1
     assert totals["visits"] == 3
+    assert totals["alias_visit_counts"] == {"S1": 1, "S2": 1, "S3": 1}
+    assert totals["donor_visit_counts"] == {"P1": 1, "P2": 1, "P3": 1}
     assert totals["replaced_visits"] == 1
     assert totals["distinct_effective_dose"] == {"control_arm": 1, "treatment_arm": 1}
+    assert totals["distinct_net_exposure"] == {"control_arm": 1, "treatment_arm": 1}
     assert totals["affected_donors"] == 1
 
 
@@ -203,6 +214,10 @@ def test_count_invariants_hold_across_steps(tmp_path):
         assert step["distinct_changed_treatment_keys"] == step["replaced_visits"]
         assert step["affected_donor_count"] <= step["donors"]
         assert sum(step["classes"].values()) == step["visits"]
+        assert sum(step["alias_visit_counts"].values()) == step["visits"]
+        assert sum(step["donor_visit_counts"].values()) == step["visits"]
+        assert step["net_dose"]["control_arm"] <= step["distinct_changed_control_keys"]
+        assert step["net_dose"]["treatment_arm"] <= step["distinct_changed_treatment_keys"]
     assert totals["distinct_effective_dose"]["control_arm"] == \
         len(report["changed_control_keys"])
     assert totals["distinct_effective_dose"]["treatment_arm"] == \
@@ -313,3 +328,87 @@ def test_a_non_grch38_reference_is_rejected(tmp_path):
 def test_a_malformed_checkpoint_digest_is_rejected(tmp_path):
     ledger = write_ledger(tmp_path / "ledger.json", [[visit()]], checkpoint="nope")
     assert "checkpoint_sha256" in failure(tmp_path, ledger)
+
+
+def test_matched_alias_and_donor_visit_counts_are_published_per_step_and_total(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [[visit(),
+          visit(sample_id="S1", patient_id="P1", label="Somatic",
+                control_key=("chr2", 300, "T", "C"),
+                treatment_key=("chr2", 300, "T", "C"))],
+         [visit(sample_id="S1", patient_id="P1"),
+          visit(sample_id="S2", patient_id="P2", label="Germline",
+                control_key=("chr3", 400, "G", "A"),
+                treatment_key=("chr3", 400, "G", "A"))]])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    assert report["steps"][0]["alias_visit_counts"] == {"S1": 2}
+    assert report["steps"][0]["donor_visit_counts"] == {"P1": 2}
+    assert report["steps"][1]["alias_visit_counts"] == {"S1": 1, "S2": 1}
+    assert report["steps"][1]["donor_visit_counts"] == {"P1": 1, "P2": 1}
+    assert report["totals"]["alias_visit_counts"] == {"S1": 3, "S2": 1}
+    assert report["totals"]["donor_visit_counts"] == {"P1": 3, "P2": 1}
+    assert sum(report["totals"]["alias_visit_counts"].values()) == \
+        report["totals"]["visits"]
+    assert sum(report["totals"]["donor_visit_counts"].values()) == \
+        report["totals"]["visits"]
+
+
+def test_effective_dose_counts_sample_bound_alleles_across_donors(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [[visit(sample_id="S1", patient_id="P1")],
+         [visit(sample_id="S2", patient_id="P2",
+                treatment_key=("chr2", 300, "T", "C"))]])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    assert report["changed_control_keys"] == [["chr2", 100, "A", "G"]]
+    assert report["totals"]["distinct_effective_dose"]["control_arm"] == 2
+    assert report["totals"]["distinct_effective_dose"]["treatment_arm"] == 2
+    assert report["changed_control_alleles"] == [
+        {"sample_id": "S1", "key": ["chr2", 100, "A", "G"]},
+        {"sample_id": "S2", "key": ["chr2", 100, "A", "G"]}]
+    assert report["totals"]["distinct_net_exposure"] == {"control_arm": 2,
+                                                          "treatment_arm": 2}
+
+
+def test_one_donor_reusing_one_key_across_steps_keeps_one_effective_key(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [[visit(sample_id="S1", patient_id="P1")],
+         [visit(sample_id="S1", patient_id="P1",
+                treatment_key=("chr2", 300, "T", "C"))]])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    assert report["totals"]["replaced_visits"] == 2
+    assert report["totals"]["distinct_effective_dose"]["control_arm"] == 1
+    assert report["totals"]["distinct_effective_dose"]["treatment_arm"] == 2
+    assert report["steps"][0]["net_dose"] == {"control_arm": 1, "treatment_arm": 1}
+    assert report["steps"][1]["net_dose"] == {"control_arm": 1, "treatment_arm": 1}
+
+
+def test_swapping_two_reference_visits_reports_no_net_dose(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [[visit(sample_id="S1", patient_id="P1",
+                control_key=("chr2", 100, "A", "G"),
+                treatment_key=("chr2", 200, "C", "T"))],
+         [visit(sample_id="S1", patient_id="P1",
+                control_key=("chr2", 200, "C", "T"),
+                treatment_key=("chr2", 100, "A", "G"))]])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    assert report["totals"]["replaced_visits"] == 2
+    assert report["totals"]["distinct_effective_dose"] == {"control_arm": 2,
+                                                            "treatment_arm": 2}
+    assert report["totals"]["distinct_net_exposure"] == {"control_arm": 0,
+                                                          "treatment_arm": 0}

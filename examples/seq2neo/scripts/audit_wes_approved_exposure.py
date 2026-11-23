@@ -34,9 +34,22 @@ contradicts itself across arms, when a plan is empty, or when a plan
 changes nothing.
 
 The report publishes the bound ledger digest, the bound checkpoint digest,
-the matched step, class, alias and donor visit counts, the replaced visit
-count, the distinct effective dose per arm and the affected donors. The
-audit authorizes no fit, mutates no label and admits no negative.
+the matched step, class, alias and donor visit counts, the per-alias and
+per-donor visit counts of every step and of the whole schedule, the raw
+replaced visit count, the distinct effective dose per arm and the affected
+donors.
+
+Dose accounting keeps three different quantities apart. The raw replaced
+slot count counts every replaced visit, however the schedule repeats it.
+The distinct effective dose counts sample-bound allele keys, that is
+(sample alias, exact allele key) pairs, so one genomic key used by two
+donors stays two effective keys and one donor reusing one key across steps
+stays one effective key. The net dose is the set difference of the two
+arms over sample-bound allele keys: a key present in one arm and absent
+from the other is a net exposure of that arm. Because the aggregate net
+exposure is computed over the whole schedule, two Reference visits that
+swap order cancel and report no net dose. The audit authorizes no fit,
+mutates no label and admits no negative.
 """
 
 import argparse
@@ -151,34 +164,61 @@ def key_list(key):
     return list(key)
 
 
-def summarize_step(visits):
-    """Summarize one step of visits by class, alias, donor and replacement."""
+def allele_list(alleles):
+    """Return sample-bound allele keys as sorted JSON objects."""
+    return [{"sample_id": sample_id, "key": key_list(key)}
+            for sample_id, key in sorted(alleles)]
+
+
+def visit_counts(visits, field):
+    """Return the visit count of every alias or donor of one scope."""
+    counts = {}
+    for visit in visits:
+        counts[visit[field]] = counts.get(visit[field], 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def summarize_scope(visits):
+    """Summarize one batch or the whole schedule."""
     classes = {name: 0 for name in LABELS}
-    aliases, donors = set(), set()
-    changed_control, changed_treatment, affected_donors = [], [], set()
+    alias_counts = visit_counts(visits, "sample_id")
+    donor_counts = visit_counts(visits, "patient_id")
+    changed_control, changed_treatment = set(), set()
+    control_alleles, treatment_alleles = set(), set()
+    affected_donors = set()
     replaced = 0
     for visit in visits:
         classes[visit["label"]] += 1
-        aliases.add(visit["sample_id"])
-        donors.add(visit["patient_id"])
-        if visit["control_key"] != visit["treatment_key"]:
+        control = (visit["sample_id"], visit["control_key"])
+        treatment = (visit["sample_id"], visit["treatment_key"])
+        control_alleles.add(control)
+        treatment_alleles.add(treatment)
+        if control != treatment:
             replaced += 1
-            changed_control.append(visit["control_key"])
-            changed_treatment.append(visit["treatment_key"])
+            changed_control.add(control)
+            changed_treatment.add(treatment)
             affected_donors.add(visit["patient_id"])
+    net_control = control_alleles - treatment_alleles
+    net_treatment = treatment_alleles - control_alleles
     return {
         "visits": len(visits),
         "classes": classes,
-        "aliases": len(aliases),
-        "alias_ids": sorted(aliases),
-        "donors": len(donors),
-        "donor_ids": sorted(donors),
+        "aliases": len(alias_counts),
+        "alias_ids": list(alias_counts),
+        "alias_visit_counts": alias_counts,
+        "donors": len(donor_counts),
+        "donor_ids": list(donor_counts),
+        "donor_visit_counts": donor_counts,
         "replaced_visits": replaced,
         "unaffected_visits": len(visits) - replaced,
-        "distinct_changed_control_keys": len(set(changed_control)),
-        "distinct_changed_treatment_keys": len(set(changed_treatment)),
-        "changed_control_keys": [key_list(key) for key in sorted(set(changed_control))],
-        "changed_treatment_keys": [key_list(key) for key in sorted(set(changed_treatment))],
+        "distinct_changed_control_keys": len(changed_control),
+        "distinct_changed_treatment_keys": len(changed_treatment),
+        "changed_control_alleles": allele_list(changed_control),
+        "changed_treatment_alleles": allele_list(changed_treatment),
+        "changed_control_keys": sorted({key for _, key in changed_control}),
+        "changed_treatment_keys": sorted({key for _, key in changed_treatment}),
+        "net_dose": {"control_arm": len(net_control),
+                     "treatment_arm": len(net_treatment)},
         "affected_donors": sorted(affected_donors),
         "affected_donor_count": len(affected_donors),
     }
@@ -186,45 +226,31 @@ def summarize_step(visits):
 
 def summarize(visits):
     """Summarize every step and the whole matched schedule."""
-    steps = []
-    for index in sorted({visit["step"] for visit in visits}):
-        steps.append({"step": index,
-                      **summarize_step([visit for visit in visits
-                                        if visit["step"] == index])})
-    classes = {name: 0 for name in LABELS}
-    aliases, donors, affected_donors = set(), set(), set()
-    changed_control, changed_treatment = set(), set()
-    replaced = 0
+    by_step = {}
     for visit in visits:
-        classes[visit["label"]] += 1
-        aliases.add(visit["sample_id"])
-        donors.add(visit["patient_id"])
-        if visit["control_key"] != visit["treatment_key"]:
-            replaced += 1
-            changed_control.add(visit["control_key"])
-            changed_treatment.add(visit["treatment_key"])
-            affected_donors.add(visit["patient_id"])
-    totals = {
-        "steps": len(steps),
-        "visits": len(visits),
-        "classes": classes,
-        "aliases": len(aliases),
-        "donors": len(donors),
-        "replaced_visits": replaced,
-        "unaffected_visits": len(visits) - replaced,
-        "distinct_changed_control_keys": len(changed_control),
-        "distinct_changed_treatment_keys": len(changed_treatment),
-        "affected_donors": len(affected_donors),
-        "distinct_effective_dose": {"control_arm": len(changed_control),
-                                    "treatment_arm": len(changed_treatment)},
-    }
-    return steps, totals, {
-        "changed_control_keys": [key_list(key) for key in sorted(changed_control)],
-        "changed_treatment_keys": [key_list(key) for key in sorted(changed_treatment)],
-        "affected_donors": sorted(affected_donors),
-        "alias_donors": {alias: donor for alias, donor in sorted(
-            {(visit["sample_id"], visit["patient_id"]) for visit in visits})},
-    }
+        by_step.setdefault(visit["step"], []).append(visit)
+    steps = [{"step": index, **summarize_scope(by_step[index])}
+             for index in sorted(by_step)]
+    totals = summarize_scope(visits)
+    detail = {field: totals.pop(field) for field in (
+        "changed_control_alleles", "changed_treatment_alleles",
+        "changed_control_keys", "changed_treatment_keys", "affected_donors",
+    )}
+    detail["alias_donors"] = dict(sorted(
+        (visit["sample_id"], visit["patient_id"]) for visit in visits
+    ))
+    totals.update(
+        steps=len(steps),
+        affected_donors=totals.pop("affected_donor_count"),
+        distinct_effective_dose={
+            "control_arm": totals["distinct_changed_control_keys"],
+            "treatment_arm": totals["distinct_changed_treatment_keys"],
+        },
+        distinct_net_exposure=totals.pop("net_dose"),
+    )
+    totals.pop("alias_ids")
+    totals.pop("donor_ids")
+    return steps, totals, detail
 
 
 def build(args):
@@ -244,7 +270,8 @@ def build(args):
         "inputs": {"ledger": binding},
         "ledger_canonical_sha256": digest(canonical),
         "checkpoint": {"checkpoint_sha256": checkpoint},
-        "implementation": {"script_sha256": digest(Path(__file__).read_bytes())},
+        "implementation": {"script_sha256": digest(Path(__file__).read_bytes()),
+                           "helper_sha256": digest(Path(cohort.__file__).read_bytes())},
         "runtime": {"python": platform.python_version()},
         "policy": {
             "labels": list(LABELS),
@@ -255,6 +282,12 @@ def build(args):
             "unaffected_slots": "preserved",
             "repeated_visits": "a visit may repeat across steps",
             "arm_key_uniqueness": "exact keys are unique within one arm of one step",
+            "dose_accounting": "the raw replaced slot count, the distinct effective "
+                               "dose over sample-bound allele keys and the net dose "
+                               "over the arm set differences are reported apart",
+            "effective_dose_unit": "(sample alias, exact allele key)",
+            "net_dose_rule": "a key present in one arm and absent from the other arm "
+                             "is a net exposure of that arm",
             "alias_rule": "one sample alias maps to exactly one donor",
             "class_rule": "one sample allele carries one class across arms",
             "reserved_patients": sorted(reserved_donors),
@@ -266,6 +299,8 @@ def build(args):
         "aliases": detail["alias_donors"],
         "changed_control_keys": detail["changed_control_keys"],
         "changed_treatment_keys": detail["changed_treatment_keys"],
+        "changed_control_alleles": detail["changed_control_alleles"],
+        "changed_treatment_alleles": detail["changed_treatment_alleles"],
         "affected_donors": detail["affected_donors"],
         "exploratory_only": True,
         "training_authorized": False,
