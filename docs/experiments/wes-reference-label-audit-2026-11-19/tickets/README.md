@@ -35,6 +35,7 @@ execute on the study inputs.
 | [25 Use completed DeepSomatic LL and IL](25-reuse-completed-deepsomatic-ll-il.md) | 22 | LL/IL exact truth join complete. Cache control and omitted candidate review ready. |
 | [26 Match omitted controls to ALT2 positives](26-match-omitted-workflow-controls.md) | 25 | Complete. [Pairing and model-input results](../v3.5-omitted-control-results.md). |
 | [27 Screen omitted hard controls](27-screen-omitted-hard-controls.md) | 26 | Complete. [Frozen score and review](../v3.5-hard-omission-review-results.md). |
+| [28 Compare approved-cache Reference exposure](28-run-approved-cache-exposure-pilot.md) | 27 | Complete. [Paired LL and IL results](../v3.5-approved-exposure-results.md). |
 
 ## Implementation handoff
 

@@ -478,6 +478,17 @@ All 40 remaining count-eligible omissions were scored. Four of the
 26 model-input-comparable rows were called Somatic. One shows
 opposing ALT and REF observations in every ALT-bearing template.
 The four remain unresolved. The matched-supplement preflight holds.
-An approved-cache-only exposure comparison is a separate
-experimental scope awaiting a decision.
+The approved-cache-only exposure comparison used its own exploratory
+authorization.
 [Hard-control review](v3.5-hard-omission-review-results.md).
+
+
+### Approved-cache Reference exposure result
+
+Two matched Reference substitutions across two donors changed zero
+Somatic decisions in the archived LL DNA, LL DNA+RNA and IL DNA replay.
+Shared continuation increased false-positive proxies in all three panels.
+Keep the matched-supplement preflight held and close the approved-cache
+pilot at the measured dose. Prioritize exact candidate-to-score tracing
+across both encoders and preserve omitted DeepSomatic calls for
+diagnostics. [Paired result and next decision](v3.5-approved-exposure-results.md).
