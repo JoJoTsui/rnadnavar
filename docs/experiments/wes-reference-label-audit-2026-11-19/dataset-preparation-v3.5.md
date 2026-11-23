@@ -713,3 +713,16 @@ Reference in both arms. Retain the control for technical evaluation
 and hold supervised release. A later acquisition-mechanism comparison
 needs prospectively screened support overlap and matched normal evidence.
 [Cross-library results](v3.5-cross-library-control-results.md).
+
+### Pre-scoring feasibility gate
+
+The frozen archive supports 11 mechanical positive–proxy pairs
+per LL mode and zero in IL. The two LL modes share the same 14
+eligible HighConf alleles. The technical control has zero
+same-band pairs across both normal partners. The six reviewed
+cohort omissions have one approved weak-positive match and
+zero qualified negative labels. Keep the existing archives for
+technical evaluation. A new scoring or supervised comparison
+needs a prospectively adequate support frame and positive and
+negative evidence for its intended endpoint.
+[Pre-scoring feasibility](v3.5-pre-scoring-feasibility-results.md).
