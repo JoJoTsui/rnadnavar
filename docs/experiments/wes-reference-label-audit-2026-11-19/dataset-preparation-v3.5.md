@@ -24,6 +24,8 @@
 
 **Cohort low-support recount.** Of 2,119 released Somatic leads, 84 across 32 patients had corrected tumor ALT two, at least two templates, and covered normal zero. Same-sample matching yielded 30 pairs on trainer chromosomes, and only 11 across six patients matched actual pre-cap ALT two. Two strict pairs passed the optimizer's native feature-reader smoke. The proposed strict split has nine fit and two held pairs, so broaden evidence matching before training. [Cohort evidence and runtime checks](v3.5-cohort-low-support-results.md).
 
+**Expanded strict dual-ALT2 matching.** The 1,799 released pre-cap ALT2 leads yielded 40 native eligible positives. The primary and broader same-sample searches yielded 19 strictly matched pairs from 10 patients. Native optimizer sampling loaded and collated two expanded pairs. Evidence overlap remains the constraint on a patient-level training comparison. [Expanded strict results](v3.5-dual-alt2-expanded-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

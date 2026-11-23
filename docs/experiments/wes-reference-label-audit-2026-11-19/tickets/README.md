@@ -28,6 +28,7 @@ execute on the study inputs.
 | [18 Freeze LL score and replay IL and FD](18-freeze-ll-score-and-replay-il-fd.md) | 17 | Complete. [Replay and recall diagnosis](../v3.5-ll-score-replay-results.md). |
 | [19 Trace FD model inputs](19-trace-fd-low-support-model-input.md) | 18 | Complete. [Template trace and training preflight](../v3.5-fd-input-trace-results.md). |
 | [20 Measure cohort low-support positives](20-measure-cohort-low-support-workflow-positives.md) | 19 | Complete. [Exact support and matched evidence](../v3.5-cohort-low-support-results.md). |
+| [21 Expand strict dual-ALT2 matching](21-expand-dual-alt2-cohort-matching.md) | 20 | Complete. [Evidence and study decision](../v3.5-dual-alt2-expanded-results.md). |
 
 ## Implementation handoff
 
