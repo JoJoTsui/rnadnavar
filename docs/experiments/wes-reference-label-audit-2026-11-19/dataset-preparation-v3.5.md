@@ -737,3 +737,13 @@ ALT-bearing template and four of those are already called Somatic.
 Retain molecule and opposite-mate evidence for review, avoid an
 unconditional two-template rule, and keep all six labels unresolved.
 [Molecular support audit](v3.5-molecular-support-results.md).
+
+### Review-only handoff and cache exclusion
+
+The six unresolved omissions now have exact-key review records
+with null training targets. A read-only replay verified their
+absence from the approved labels, physical common metadata and
+the logical train, validation and test indexes. The expected known
+Somatic control was recovered. Keep the current supervised release
+held and bind any future audit to its own label and cache snapshot.
+[Review-only handoff results](v3.5-review-only-handoff-results.md).
