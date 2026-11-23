@@ -2,6 +2,8 @@
 
 from hashlib import sha256
 import json
+import os
+from pathlib import Path
 
 import pysam
 
@@ -34,6 +36,12 @@ def choose(annotations, panel, key, arm):
 
 def materialize(panel, keys, baseline, baseline_index, destinations):
     """Filter pre-sliced coordinate BAM records by whole-template identity."""
+    if destinations.keys() != set(ARMS):
+        raise ValueError("expected one destination for each perturbed arm")
+    paths = {Path(path).resolve() for path in destinations.values()}
+    if len(paths) != len(ARMS) or any(os.path.lexists(path) for path in destinations.values()):
+        raise ValueError("perturbed outputs must be distinct and fresh")
+
     removed = {arm: set() for arm in ARMS}
     seen = set()
     rows = []

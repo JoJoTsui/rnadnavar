@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("pysam")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/seq2neo/scripts"))
-from materialize_wes_recall_stress import choose
+from materialize_wes_recall_stress import choose, materialize
 
 
 KEY = ("chr1", 1234, "A", "C")
@@ -31,3 +31,20 @@ def test_random_draw_is_blind_to_alt_annotation():
 def test_impossible_conditioned_draw_refused(size, alts):
     with pytest.raises(ValueError, match="insufficient"):
         choose({("RG", str(i)): i < alts for i in range(size)}, "LL", KEY, "conditioned")
+
+def test_rejects_existing_output_before_opening_inputs(tmp_path):
+    baseline = tmp_path / "baseline.bam"
+    baseline.write_bytes(b"read-only input")
+    with pytest.raises(ValueError, match="distinct and fresh"):
+        materialize("LL", [KEY], baseline, tmp_path / "baseline.bam.bai",
+                    {"random": baseline, "conditioned": tmp_path / "other.bam"})
+    assert baseline.read_bytes() == b"read-only input"
+    assert not (tmp_path / "other.bam").exists()
+
+
+def test_rejects_arm_paths_resolving_to_same_destination(tmp_path):
+    path = tmp_path / "shared.bam"
+    with pytest.raises(ValueError, match="distinct and fresh"):
+        materialize("LL", [KEY], tmp_path / "baseline", tmp_path / "index",
+                    {"random": path, "conditioned": tmp_path / "nested" / ".." / path.name})
+    assert not path.exists()
