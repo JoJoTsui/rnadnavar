@@ -43,6 +43,7 @@ execute on the study inputs.
 | [33 Measure within-library weak-positive opportunity](33-measure-within-library-weak-positive-opportunity.md) | 32 | Complete. [Read recount, opportunity and decision](../v3.5-library-thinning-results.md). |
 | [34 Run the frozen within-library recall stress test](34-run-within-library-frozen-recall-stress.md) | 33 | Complete. [Frozen scores and paired decision](../v3.5-within-library-recall-stress-results.md). |
 | [35 Replay approved-cache exposure on the frozen recall panel](35-replay-approved-exposure-on-frozen-recall-panel.md) | 28, 34 | Complete. [Paired recall and FP-proxy results](../v3.5-approved-exposure-recall-results.md). |
+| [36 Scout omitted Germline controls](36-scout-omitted-germline-controls.md) | 35 | Complete. [Evidence and frozen scores](../v3.5-germline-omission-scout-results.md). |
 
 ## Implementation handoff
 
