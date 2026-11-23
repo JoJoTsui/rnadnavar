@@ -20,6 +20,8 @@
 
 **LL-frozen score replay.** The rule retained all called truth but reduced FD residual corrected-ALT2 proxies by 1.8% in DNA and 4.8% in DNA+RNA. The conditional IL DNA panel saw no change. Most existing FD truth misses were confidently scored Reference. Keep the frozen head, prioritize low-support representation and training exposure, and retain the official execution hold. [Replay and missed-truth result](v3.5-ll-score-replay-results.md).
 
+**Archived model input trace.** Both modes carried two active ALT templates for all 13 shared FD Reference misses. The frozen checkpoint replay reproduced their classes and swapping the paired pre-cap REF counts flipped none. Prioritize a bounded low-support training packet with matched exposure. The current exact development subset and official handoff remain insufficient. [Input trace and preflight](v3.5-fd-input-trace-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

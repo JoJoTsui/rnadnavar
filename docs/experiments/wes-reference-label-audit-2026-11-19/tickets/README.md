@@ -26,6 +26,7 @@ execute on the study inputs.
 | [16 Measure cross-library FD tumor recurrence](16-measure-cross-library-fd-tumor-recurrence.md) | 15 | Complete. [Pilot decision and release implications](../v3.5-fd-pilot-decision.md). |
 | [17 Compare WES context on fixed FD calls](17-compare-wes-context-on-fixed-fd-calls.md) | 16 | Complete. [Fixed comparison and next pilot decision](../v3.5-fd-wes-context-results.md). |
 | [18 Freeze LL score and replay IL and FD](18-freeze-ll-score-and-replay-il-fd.md) | 17 | Complete. [Replay and recall diagnosis](../v3.5-ll-score-replay-results.md). |
+| [19 Trace FD model inputs](19-trace-fd-low-support-model-input.md) | 18 | Complete. [Template trace and training preflight](../v3.5-fd-input-trace-results.md). |
 
 ## Implementation handoff
 

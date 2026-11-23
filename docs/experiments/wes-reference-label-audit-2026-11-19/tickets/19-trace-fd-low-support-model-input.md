@@ -2,8 +2,10 @@
 
 **Blocked by** [18](18-freeze-ll-score-and-replay-il-fd.md), complete.
 
-**Status** ready-for-agent
+**Status** complete
 
-- [ ] Freeze matched groups and bind exact BAM and model input evidence.
-- [ ] Implement the [trace reconciliation CLI](../v3.5-fd-input-trace-spec.md).
-- [ ] Independently verify outcomes and scope the smallest useful follow-up.
+- [x] Freeze matched groups and bind exact BAM and model input evidence.
+- [x] Implement the [trace reconciliation CLI](../v3.5-fd-input-trace-spec.md).
+- [x] Independently verify outcomes and scope the smallest useful follow-up.
+
+[Verified input trace and follow-up](../v3.5-fd-input-trace-results.md).
