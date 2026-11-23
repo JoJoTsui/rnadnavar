@@ -447,3 +447,17 @@ membership against the training index and the starting checkpoint.
 [Comparison results](v3.5-deepsomatic-comparison-results.md) ·
 [Fixed-candidate feasibility](v3.5-fixed-candidate-encoder-spec.md) ·
 [Donor and contig exposure ticket](tickets/24-verify-donor-and-contig-exposure.md).
+
+### Evidence update after the native DeepSomatic LL comparison
+
+Continue the v3.5 pilot with a native DeepSomatic FD comparison and
+a separate controlled archive/official-nomination replay. All 63
+archive QC reports have reconciled. The native LL stage join found
+that most EvoSomatic FP alleles were also scored by DeepSomatic and
+classified as Reference or Germline. The archive has a different
+nomination threshold and channel count. The FD experiment will
+measure which of the existing HighConf misses both models can
+actually score, and which evidence each preserves.
+
+[Integrated evidence and plan](v3.5-deepsomatic-native-and-archive-review.md) ·
+[Native FD comparison ticket](tickets/25-compare-native-deepsomatic-on-seqc2-fd.md).

@@ -7,6 +7,10 @@
 - [x] Verify all twelve REF bases, generate indexed candidate VCFs,
   and bind input identities, original archive settings and the
   EvoSomatic optimization revision.
+- [ ] Add the twelve 2.9–12% matched alleles and include controls
+  from both sides of this band. Record candidate-stage evidence under
+  logged archive settings and a WES-fraction-only change before replay
+  with exact candidate import.
 - [ ] Verify the DeepSomatic 1.9 worker runtime and its flags.
 - [ ] Run the native and explicit-candidate arms in the
   [fixed-candidate spec](../v3.5-fixed-candidate-encoder-spec.md).
