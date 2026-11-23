@@ -660,3 +660,13 @@ disagreed at the center, spanning two alleles. The covered-normal-zero
 SEQC2 comparison shows that observed mate discordance covers few
 archived proxies. Retain the six alleles as unresolved and keep the
 supervised fit held. [Placement and mate evidence](v3.5-hard-omission-placement-results.md).
+
+### Same-library no-change controls
+
+Same-normal LL splits produced four Somatic scores at three loci.
+None reached the matched-depth target stratum. A post hoc frozen
+candidate-statistics residual probe removed two of those calls and
+recovered six of nine conditioned exact-ALT2 HighConf calls. Reuse
+the unchanged archive before choosing a model or dataset change.
+The new label and supervised fit gates remain held.
+[No-change and branch results](v3.5-normal-no-change-results.md).
