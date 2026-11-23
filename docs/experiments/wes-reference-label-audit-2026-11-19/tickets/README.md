@@ -49,6 +49,7 @@ execute on the study inputs.
 | [39 Run SEQC2 same-library no-change controls](39-run-seqc2-normal-no-change-control.md) | 34, 38 | Complete. [Frozen role swaps and branch probe](../v3.5-normal-no-change-results.md). |
 | [40 Audit candidate-statistics reliance on unchanged archives](40-audit-candidate-statistics-on-unchanged-archives.md) | 39 | Complete. [Paired archived recall and proxy outcomes](../v3.5-candidate-statistics-archive-audit-results.md). |
 | [41 Trace candidate and encoded read provenance](41-trace-candidate-and-encoded-read-provenance.md) | 40 | Complete. [Trace and fixed-weight probe](../v3.5-candidate-read-provenance-results.md). |
+| [42 Close exact archive coverage on the frozen omission frame](42-close-omission-archive-coverage.md) | 22, 31 | Complete. [Coverage and truth controls](../v3.5-omission-archive-coverage-results.md). |
 
 ## Implementation handoff
 

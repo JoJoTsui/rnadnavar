@@ -690,3 +690,15 @@ as dataset-review provenance. The observed gap does not qualify a
 negative label or clear the supervised fit gate. Any subsequent
 candidate-feature study must test recall and FP outcomes together.
 [Provenance trace and fixed-weight probe](v3.5-candidate-read-provenance-results.md).
+
+### Exact archive coverage of workflow omissions
+
+Complete shard scans for the frozen score-blind frame found seven exact
+single-ALT DeepSomatic examples among 575 workflow nominations, all
+class zero. None of 48 review selections emitted an exact image.
+The existing SEQC2 LL and IL truth joins also show that the candidate
+RefCall, ALT2 and reference-genotype rule can capture HighConf positives.
+Retain workflow-first nomination and use the raw archive as an optional
+technical view. The missing hard-negative hypothesis remains open, and
+neither the archive nor the caller rule qualifies a new label.
+[Exact coverage and truth controls](v3.5-omission-archive-coverage-results.md).
