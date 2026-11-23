@@ -795,3 +795,14 @@ retention failure as a technical regression case. In any new
 thinning design, select on the actual encoder-supported evidence
 and keep all derived reads outside the approved release.
 [Paired retention and support lineage](v3.5-baseline-stratified-retention-results.md).
+
+### Encoder-aware technical draws
+
+The encoder-aware selection preserved two model ALT observations
+in all six attempted draws and reached the prescribed support in
+three. The same-case replay became Reference and one previously
+unperturbed cohort miss became Somatic. No strict fresh LL or IL
+retention anchors were available. Keep the preparation method for
+technical regression, preserve the separate paired outcomes, and
+leave the supervised fit and derived-read admission held.
+[Encoder-aware technical results](v3.5-encoder-aware-thinning-results.md).

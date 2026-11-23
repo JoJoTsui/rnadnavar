@@ -58,6 +58,7 @@ execute on the study inputs.
 | [48 Expand approved positive anchors](48-expand-approved-positive-anchors.md) | 21, 44, 47 | Complete. [Depth census and native reconciliation](../v3.5-approved-anchor-expansion-results.md). |
 | [49 Test whole-template thinning on three approved anchors](49-test-approved-whole-template-thinning.md) | 34, 47, 48 | Complete. [Matched technical outcomes](../v3.5-cohort-template-thinning-results.md). |
 | [50 Freeze baseline-stratified retention](50-freeze-baseline-stratified-retention.md) | 34, 48, 49 | Complete. [Paired retention and recovery outcomes](../v3.5-baseline-stratified-retention-results.md). |
+| [51 Test encoder-aware ALT-template selection](51-test-encoder-aware-alt-template-draws.md) | 41, 49, 50 | Complete. [Technical support and paired scores](../v3.5-encoder-aware-thinning-results.md). |
 
 ## Implementation handoff
 
