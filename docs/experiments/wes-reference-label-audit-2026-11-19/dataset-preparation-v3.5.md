@@ -22,6 +22,8 @@
 
 **Archived model input trace.** Both modes carried two active ALT templates for all 13 shared FD Reference misses. The frozen checkpoint replay reproduced their classes and swapping the paired pre-cap REF counts flipped none. Prioritize a bounded low-support training packet with matched exposure. The current exact development subset and official handoff remain insufficient. [Input trace and preflight](v3.5-fd-input-trace-results.md).
 
+**Cohort low-support recount.** Of 2,119 released Somatic leads, 84 across 32 patients had corrected tumor ALT two, at least two templates, and covered normal zero. Same-sample matching yielded 30 pairs on trainer chromosomes, and only 11 across six patients matched actual pre-cap ALT two. Two strict pairs passed the optimizer's native feature-reader smoke. The proposed strict split has nine fit and two held pairs, so broaden evidence matching before training. [Cohort evidence and runtime checks](v3.5-cohort-low-support-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 
