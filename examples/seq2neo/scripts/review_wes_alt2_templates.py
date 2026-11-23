@@ -58,6 +58,12 @@ OUTPUT_FIELDS = (
     "prior_baq_status",
     "review_state",
 )
+# Opt-in mate opportunity measurements; the legacy recount contract above
+# is unchanged for existing callers.
+MATE_OPPORTUNITY_METRICS = (
+    "dual_mate_alt_templates",
+    "discordant_alt_mate_templates",
+)
 MIN_MAPQ = 20
 MIN_BASEQ = 20
 END_BASES = 5
@@ -179,7 +185,15 @@ def resolve_roles(sample, rows, receipt, pools, pool_bindings):
     return roles
 
 
-def collect(bam, chrom, locus, alt):
+def collect(bam, chrom, locus, alt, *, include_mate_opportunity=False):
+    """Count usable templates at one locus.
+
+    With ``include_mate_opportunity`` the recount also measures templates whose
+    ALT-bearing observations have both mate ordinals observed at the site and
+    templates whose ALT sits on one mate while the other mate carries a
+    different usable base. The legacy output contract is preserved exactly
+    when the option is off.
+    """
     templates = defaultdict(list)
     for read in bam.fetch(chrom, locus, locus + 1):
         if (
@@ -224,8 +238,12 @@ def collect(bam, chrom, locus, alt):
         )
 
     if not templates:
-        return {"status": "no_usable_base", **dict.fromkeys(METRICS, "")}
+        empty = dict.fromkeys(METRICS, "")
+        if include_mate_opportunity:
+            empty.update(dict.fromkeys(MATE_OPPORTUNITY_METRICS, ""))
+        return {"status": "no_usable_base", **empty}
     alt_templates = both_mates = conflicts = count = terminal = reverse = clipped = 0
+    dual_mate = discordant_mate = 0
     for observations in templates.values():
         supporting = [row for row in observations if row[0] == alt]
         if not supporting:
@@ -237,7 +255,19 @@ def collect(bam, chrom, locus, alt):
         reverse += sum(row[2] for row in supporting)
         terminal += sum(row[3] for row in supporting)
         clipped += sum(row[4] for row in supporting)
-    return {
+        if include_mate_opportunity:
+            # A template is ALT-bearing; mate opportunity is measured over the
+            # mate ordinals observed at the site, not over ALT support alone.
+            ordinals = {row[1] for row in observations} & {0x40, 0x80}
+            alt_ordinals = {row[1] for row in supporting} & {0x40, 0x80}
+            if len(ordinals) == 2:
+                dual_mate += 1
+                contrary_ordinals = {row[1] for row in observations if row[0] != alt}
+                discordant_mate += (
+                    (0x40 in alt_ordinals and 0x80 in contrary_ordinals)
+                    or (0x80 in alt_ordinals and 0x40 in contrary_ordinals)
+                )
+    result = {
         "status": "alt_observed" if count else "zero_alt",
         "usable_depth": sum(map(len, templates.values())),
         "usable_templates": len(templates),
@@ -250,6 +280,10 @@ def collect(bam, chrom, locus, alt):
         "alt_reverse_records": reverse,
         "alt_soft_clipped_records": clipped,
     }
+    if include_mate_opportunity:
+        result["dual_mate_alt_templates"] = dual_mate
+        result["discordant_alt_mate_templates"] = discordant_mate
+    return result
 
 
 def write_geometry(writer, sample_rows, roles, reference):
