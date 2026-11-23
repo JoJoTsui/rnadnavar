@@ -631,3 +631,12 @@ normal depth and ALT criteria. Use the paired evidence as an exploratory
 technical recall safeguard against erasing weak true positives. The
 six cohort omissions remain unlabeled and the supervised fit stays held.
 [Frozen recall stress test](v3.5-within-library-recall-stress-results.md).
+
+### Approved exposure and the weak-positive recall check
+
+Both prior continuations restored the same four matched stressed positives
+and increased ALT2 FP proxies in the unchanged archives. The two Reference
+replacements changed no decision relative to the continuation control.
+Use the paired continuation and both recall and FP outcomes for the next
+qualified dataset intervention. The official fit remains held.
+[Paired replay](v3.5-approved-exposure-recall-results.md).

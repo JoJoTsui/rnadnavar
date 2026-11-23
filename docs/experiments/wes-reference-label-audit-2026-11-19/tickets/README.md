@@ -42,6 +42,7 @@ execute on the study inputs.
 | [32 Match six hard omissions to weak Somatic controls](32-match-hard-omissions-to-weak-somatic-controls.md) | 31 | Complete. [Matching and evidence review](../v3.5-hard-control-match-results.md). |
 | [33 Measure within-library weak-positive opportunity](33-measure-within-library-weak-positive-opportunity.md) | 32 | Complete. [Read recount, opportunity and decision](../v3.5-library-thinning-results.md). |
 | [34 Run the frozen within-library recall stress test](34-run-within-library-frozen-recall-stress.md) | 33 | Complete. [Frozen scores and paired decision](../v3.5-within-library-recall-stress-results.md). |
+| [35 Replay approved-cache exposure on the frozen recall panel](35-replay-approved-exposure-on-frozen-recall-panel.md) | 28, 34 | Complete. [Paired recall and FP-proxy results](../v3.5-approved-exposure-recall-results.md). |
 
 ## Implementation handoff
 
