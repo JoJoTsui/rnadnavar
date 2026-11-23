@@ -434,3 +434,16 @@ server dry run passed quota and admission via the direct in-cluster route.
 5. Cohort: 5 samples accepted; 4007 is an outlier low; 4060/4072 high; the
    remaining 49 PRJNA298376 samples are unsampled.
 6. Merge point (G2) and training/evaluation release (G3) remain as in v3.4.
+
+## 13. Original DeepSomatic archive and the next exploratory step
+
+The 63-alias archive encodes the same cohort DNA reads using a separate
+candidate and tensor pipeline. Keep the approved weak-label set, frozen
+SEQC2 comparator, and existing fit and release gates. The next bounded
+study checks the same twelve matched ALT2 alleles in both encoders.
+Before making any new held-out claim, verify donor aliases and contig
+membership against the training index and the starting checkpoint.
+
+[Comparison results](v3.5-deepsomatic-comparison-results.md) ·
+[Fixed-candidate feasibility](v3.5-fixed-candidate-encoder-spec.md) ·
+[Donor and contig exposure ticket](tickets/24-verify-donor-and-contig-exposure.md).

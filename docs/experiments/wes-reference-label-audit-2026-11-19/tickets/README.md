@@ -29,6 +29,9 @@ execute on the study inputs.
 | [19 Trace FD model inputs](19-trace-fd-low-support-model-input.md) | 18 | Complete. [Template trace and training preflight](../v3.5-fd-input-trace-results.md). |
 | [20 Measure cohort low-support positives](20-measure-cohort-low-support-workflow-positives.md) | 19 | Complete. [Exact support and matched evidence](../v3.5-cohort-low-support-results.md). |
 | [21 Expand strict dual-ALT2 matching](21-expand-dual-alt2-cohort-matching.md) | 20 | Complete. [Evidence and study decision](../v3.5-dual-alt2-expanded-results.md). |
+| [22 Compare original DeepSomatic and the EvoSomatic cache](22-compare-original-deepsomatic-with-cohort-cache.md) | 21 | Complete. [Exact lineage and raw emission audit](../v3.5-deepsomatic-comparison-results.md). |
+| [23 Trace fixed candidates through both encoders](23-trace-fixed-candidate-encoders.md) | 22 | Exact allele inputs ready. Original DeepSomatic 1.9 worker needed. |
+| [24 Verify donor and contig exposure](24-verify-donor-and-contig-exposure.md) | 22 | New fit or held-out claim depends on checkpoint lineage and a bound split. |
 
 ## Implementation handoff
 
