@@ -110,10 +110,10 @@ def test_two_per_band_and_separate_bands(tmp_path):
     bands = report["counts"]["per_donor"]["D1"]["bands"]
     assert bands["20-29"]["eligible"] == 3
     assert bands["20-29"]["selected"] == 2
-    assert bands["20-29"]["unfilled"] == 1
+    assert bands["20-29"]["eligible_not_selected"] == 1
     assert bands["30-39"]["eligible"] == 4
     assert bands["30-39"]["selected"] == 2
-    assert bands["30-39"]["unfilled"] == 2
+    assert bands["30-39"]["eligible_not_selected"] == 2
     assert report["counts"]["rows_selected"] == 4
     assert len({row["key"][1] for row in report["selected"]
                 if row["band"] == "20-29"}) == 2
@@ -206,3 +206,27 @@ def test_existing_output_directory_is_refused(tmp_path, ledger):
     result = invoke(tmp_path, ledger)
     assert result.returncode == 2
     assert "must be fresh" in result.stderr
+
+
+def test_rejects_padded_reserved_donor(tmp_path):
+    ledger = write_ledger(tmp_path / "ledger.json", [candidate(donor="R9 ")])
+    assert "donor" in failure(tmp_path, ledger)
+
+
+def test_rank_is_input_order_invariant_under_quota(tmp_path):
+    candidates = [candidate(key=("chr2", n, "A", "T"), source_depth=22) for n in range(1, 8)]
+    l1 = write_ledger(tmp_path / "ledger.json", candidates)
+    l2 = write_ledger(tmp_path / "reversed.json", reversed(candidates))
+    assert invoke(tmp_path, l1).returncode == 0
+    assert invoke(tmp_path, l2, outdir=tmp_path / "reverse").returncode == 0
+    report = load_report(tmp_path)
+    reversed_report = json.loads((tmp_path / "reverse/report.json").read_text())
+    expected = sorted(
+        (hashlib.sha256(json.dumps(
+            ["v35-supplement-review-v1", row["sample_id"], row["donor"], row["key"]],
+            separators=(",", ":"),
+        ).encode()).hexdigest(), list(row["key"]))
+        for row in candidates
+    )[:2]
+    assert [(r["rank_digest"], r["key"]) for r in report["selected"]] == expected
+    assert report["selected"] == reversed_report["selected"]

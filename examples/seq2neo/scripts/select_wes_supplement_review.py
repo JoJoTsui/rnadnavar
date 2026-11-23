@@ -81,7 +81,7 @@ def band_of(depth):
 
 def parse_identity(value, label):
     """Validate one sample or donor identity."""
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not value or value != value.strip():
         raise ValueError(f"expected a nonempty {label} identity")
     return value
 
@@ -216,7 +216,8 @@ def summarize(candidates, selected, by_stratum):
             chosen = sum(1 for row in selected if row["donor"] == donor
                          and row["band"] == name)
             bands[name] = {"eligible": len(members), "selected": chosen,
-                           "unfilled": len(members) - chosen,
+                           "eligible_not_selected": len(members) - chosen,
+                           "unfilled_slots": MAX_PER_BAND_PER_DONOR - chosen,
                            "empty": len(members) == 0}
         per_donor[donor] = {"bands": bands,
                             "eligible": sum(value["eligible"] for value in bands.values()),
