@@ -38,6 +38,8 @@ def select_nominees(
     anchor: Mapping[str, Any],
     references: Sequence[Mapping[str, Any]],
     limit: int = 32,
+    *,
+    exact_tumor_band: bool = True,
 ) -> tuple[int, list[Mapping[str, Any]]]:
     """Select same-sample, cross-chromosome references matching an anchor SNV."""
     if type(limit) is not int or limit < 0:
@@ -69,6 +71,8 @@ def select_nominees(
             continue
 
         tumor_depth = reference["tumor_depth"]
+        if exact_tumor_band and (tumor_depth >= 30) != (anchor_tumor_depth >= 30):
+            continue
         sort_key = (
             abs(tumor_depth - anchor_tumor_depth),
             abs(normal_depth - anchor_normal_depth),

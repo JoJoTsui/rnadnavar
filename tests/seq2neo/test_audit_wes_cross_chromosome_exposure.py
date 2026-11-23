@@ -53,3 +53,11 @@ def test_incomplete_block_leaves_its_candidate_available():
     x = ("s", "chr3", 1, "C", "T")
     y = ("s", "chr4", 1, "C", "T")
     assert allocate_blocks({sparse: [x], ready: [x, y]}) == {ready: (x, y)}
+
+
+def test_exact_tumor_band_is_default_and_broad_view_is_explicit():
+    anchor = variant("chr2", 10, tumor_depth=29)
+    same = variant("chr3", 20, tumor_depth=27)
+    different = variant("chr3", 21, tumor_depth=30)
+    assert select_nominees(anchor, [same, different]) == (1, [same])
+    assert select_nominees(anchor, [same, different], exact_tumor_band=False) == (2, [different, same])
