@@ -48,3 +48,17 @@ def test_rejects_arm_paths_resolving_to_same_destination(tmp_path):
         materialize("LL", [KEY], tmp_path / "baseline", tmp_path / "index",
                     {"random": path, "conditioned": tmp_path / "nested" / ".." / path.name})
     assert not path.exists()
+
+
+def test_depth_and_seed_overrides_preserve_alt_conditioning():
+    annotations = {("RG", str(i)): i < 5 for i in range(50)}
+    key = ("chr2", 42, "A", "G")
+    expected = choose(annotations, "test-panel", key, "conditioned")
+    assert expected == choose(annotations, "test-panel", key, "conditioned", depth=24,
+                              seed="v35-recall-stress-v1")
+    chosen = choose(annotations, "test-panel", key, "conditioned", depth=32,
+                    seed="v35-cohort-thinning-v1")
+    assert len(chosen) == 32
+    assert sum(annotations[identity] for identity in chosen) == 2
+    assert chosen == choose(dict(reversed(tuple(annotations.items()))), "test-panel", key,
+                            "conditioned", depth=32, seed="v35-cohort-thinning-v1")

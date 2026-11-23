@@ -20,22 +20,31 @@ def digest(parts):
     return sha256(json.dumps(parts, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
 
 
-def choose(annotations, panel, key, arm):
+def _validate_selection_overrides(depth, seed):
+    if type(depth) is not int or depth < ALT_TARGET:
+        raise ValueError("depth must be an integer >= ALT_TARGET")
+    if not isinstance(seed, str) or not seed:
+        raise ValueError("seed must be a nonempty string")
+
+
+def choose(annotations, panel, key, arm, *, depth=DEPTH, seed=SEED):
     """Return an exact size draw over (read group, name) template identities."""
-    if arm not in ARMS or len(annotations) < DEPTH:
+    _validate_selection_overrides(depth, seed)
+    if arm not in ARMS or len(annotations) < depth:
         raise ValueError(f"invalid arm or insufficient templates for {panel} {key}: {arm}")
-    ordered = sorted(annotations, key=lambda identity: digest((SEED, panel, key, arm, identity)))
+    ordered = sorted(annotations, key=lambda identity: digest((seed, panel, key, arm, identity)))
     if arm == "random":
-        return frozenset(ordered[:DEPTH])
+        return frozenset(ordered[:depth])
     alts = [item for item in ordered if annotations[item]]
     others = [item for item in ordered if not annotations[item]]
-    if len(alts) < ALT_TARGET or len(others) < DEPTH - ALT_TARGET:
+    if len(alts) < ALT_TARGET or len(others) < depth - ALT_TARGET:
         raise ValueError(f"insufficient ALT or non-ALT templates for {panel} {key}")
-    return frozenset(alts[:ALT_TARGET] + others[:DEPTH - ALT_TARGET])
+    return frozenset(alts[:ALT_TARGET] + others[:depth - ALT_TARGET])
 
 
-def materialize(panel, keys, baseline, baseline_index, destinations):
+def materialize(panel, keys, baseline, baseline_index, destinations, *, depth=DEPTH, seed=SEED):
     """Filter pre-sliced coordinate BAM records by whole-template identity."""
+    _validate_selection_overrides(depth, seed)
     if destinations.keys() != set(ARMS):
         raise ValueError("expected one destination for each perturbed arm")
     paths = {Path(path).resolve() for path in destinations.values()}
@@ -57,7 +66,7 @@ def materialize(panel, keys, baseline, baseline_index, destinations):
             seen.update(support)
             row = {"key": key, "unchanged": {"templates": len(support), "alt": sum(support.values())}}
             for arm in ARMS:
-                selected = choose(support, panel, key, arm)
+                selected = choose(support, panel, key, arm, depth=depth, seed=seed)
                 removed[arm].update(support.keys() - selected)
                 row[arm] = {"templates": len(selected), "alt": sum(support[k] for k in selected),
                             "selection_sha256": digest(sorted(digest(k) for k in selected))}
