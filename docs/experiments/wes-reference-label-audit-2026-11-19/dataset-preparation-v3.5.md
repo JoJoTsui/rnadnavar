@@ -702,3 +702,14 @@ Retain workflow-first nomination and use the raw archive as an optional
 technical view. The missing hard-negative hypothesis remains open, and
 neither the archive nor the caller rule qualifies a new label.
 [Exact coverage and truth controls](v3.5-omission-archive-coverage-results.md).
+
+### Cross-library SEQC2 technical control
+
+Holding the tumor-role half fixed and switching between SEQC2 normal
+libraries changed eight of 105 paired exact scores from Somatic and
+added none. Every removed call gained model-visible normal depth.
+Only one paired key met the frozen weak-support criterion, and it was
+Reference in both arms. Retain the control for technical evaluation
+and hold supervised release. A later acquisition-mechanism comparison
+needs prospectively screened support overlap and matched normal evidence.
+[Cross-library results](v3.5-cross-library-control-results.md).
