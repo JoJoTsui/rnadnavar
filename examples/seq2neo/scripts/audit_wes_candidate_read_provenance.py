@@ -19,6 +19,9 @@ def compare_read_views(candidate_alt, precap_alt, candidate_matches, precap_matc
     """Attribute ALT changes only when both archived counts reconcile."""
     if not (candidate_matches and precap_matches):
         return "unresolved_archive_parity"
+    if (any(n < 0 for n in reasons.values()) or sum(reasons.values()) != candidate_alt
+            or reasons.get("eligible", 0) != precap_alt):
+        return "unresolved_alt_delta"
     if candidate_alt == precap_alt:
         return "equal_alt_counts"
     removed = sum(v for k, v in reasons.items() if k != "eligible")

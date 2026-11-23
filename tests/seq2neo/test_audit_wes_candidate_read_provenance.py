@@ -21,3 +21,9 @@ def test_only_explain_delta_when_both_archive_views_match():
     assert compare_read_views(2, 0, True, False, {"insufficient_query_flank": 2}) == "unresolved_archive_parity"
     assert compare_read_views(2, 0, True, True, {"insufficient_query_flank": 1}) == "unresolved_alt_delta"
     assert compare_read_views(2, 2, True, True, {"eligible": 2}) == "equal_alt_counts"
+
+
+def test_delta_requires_complete_candidate_and_retained_populations():
+    assert compare_read_views(5, 3, True, True, {"insufficient_query_flank": 2}) == "unresolved_alt_delta"
+    assert compare_read_views(5, 3, True, True, {"eligible": 3, "insufficient_query_flank": 2}) == "explained_encoder_exclusion"
+    assert compare_read_views(5, 3, True, True, {"eligible": 3, "insufficient_query_flank": 3, "low_mq": -1}) == "unresolved_alt_delta"
