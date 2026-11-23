@@ -33,7 +33,7 @@ def test_shared_missing_row_retained_without_margin():
     assert t["max_abs_margin_delta"] is None
 
 
-@pytest.mark.parametrize("values", ([0, 0], [0, 0, float("inf")], [0, 0, True]))
+@pytest.mark.parametrize("values", (None, [0, 0], [0, 0, float("inf")], [0, 0, True]))
 def test_incomplete_or_nonfinite_logits_rejected(values):
     with pytest.raises(ValueError, match="invalid class logits"):
         checkpoint_decisions(dict.fromkeys(("frozen", "control", "treatment"), values))
@@ -42,6 +42,8 @@ def test_incomplete_or_nonfinite_logits_rejected(values):
 def test_missing_checkpoint_and_nonpaired_scores_refused():
     with pytest.raises(ValueError, match="expected frozen"):
         checkpoint_decisions({"frozen": [0, 0, 1]})
+    with pytest.raises(ValueError, match="expected frozen"):
+        checkpoint_decisions(["frozen", "control", "treatment"])
     row = evidence(1, None)
     row["somatic_margin"]["control"] = 0.2
     with pytest.raises(ValueError, match="paired finite"):
