@@ -104,6 +104,13 @@ def classify(hits, ref, alt):
     return state, labels
 
 
+def check_prior_state(prior, state, key):
+    if prior not in {"exact", "absent", "unscanned"}:
+        raise ValueError(f"Unknown prior archive state for {key}: {prior}")
+    if prior != "unscanned" and (prior == "exact") != (state == "exact_single_alt"):
+        raise ValueError(f"Exact emission conflicts with prior measurement: {key}")
+
+
 def run(frame_path, review_path, inventory_path, decoder, workers):
     hashes = {}
     frame = read_bound_json(frame_path, hashes)
@@ -122,6 +129,9 @@ def run(frame_path, review_path, inventory_path, decoder, workers):
     selected = index_rows(review["score_blind_selected_rows"])
     if not candidates or not selected or selected.keys() - candidates.keys():
         raise ValueError("Review selection must be a nonempty subset of the omission frame")
+    for key, row in selected.items():
+        if row["archive_state"] != candidates[key]["archive_state"]:
+            raise ValueError(f"Frozen review disagrees with prior archive state: {key}")
     starts = defaultdict(set)
     for sample, chrom, pos, _, _ in candidates:
         starts[sample].add((chrom, pos))
@@ -157,9 +167,7 @@ def run(frame_path, review_path, inventory_path, decoder, workers):
         sample, chrom, pos, ref, alt = key
         hits = emissions.get((sample, chrom, pos), {})
         state, labels = classify(hits, ref, alt)
-        prior = candidate["archive_state"]
-        if prior == "absent" and state == "exact_single_alt":
-            raise ValueError(f"Exact emission conflicts with prior measured absence: {key}")
+        check_prior_state(candidate["archive_state"], state, key)
         score = selected.get(key, {}).get("score") or {}
         rows.append({
             **candidate,
@@ -168,6 +176,7 @@ def run(frame_path, review_path, inventory_path, decoder, workers):
             "raw_records_at_start": sum(hits.values()),
             "in_review": key in selected,
             "review_prediction": score.get("prediction"),
+            "review_stage": score.get("stage"),
         })
     return {
         "reference": "GRCh38",
@@ -185,6 +194,8 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
+    if args.output.exists() or args.output.is_symlink():
+        parser.error(f"Output already exists: {args.output}")
     result = run(args.frame, args.review, args.inventory, args.decoder.resolve(), args.workers)
     with NamedTemporaryFile(mode="w", dir=args.output.parent, delete=False) as staged:
         temp_path = Path(staged.name)
@@ -192,7 +203,7 @@ def main():
             json.dump(result, staged, indent=2, sort_keys=True)
             staged.write("\n")
             staged.close()
-            os.replace(temp_path, args.output)
+            os.link(temp_path, args.output)
         finally:
             temp_path.unlink(missing_ok=True)
 
