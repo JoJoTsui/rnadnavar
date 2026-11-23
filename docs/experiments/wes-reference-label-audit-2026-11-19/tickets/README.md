@@ -61,6 +61,7 @@ execute on the study inputs.
 | [51 Test encoder-aware ALT-template selection](51-test-encoder-aware-alt-template-draws.md) | 41, 49, 50 | Complete. [Technical support and paired scores](../v3.5-encoder-aware-thinning-results.md). |
 | [52 Compare depth-only and ALT attenuation](52-compare-depth-and-alt-attenuation.md) | 34, 50, 51 | Complete. [Four matched pairs and recall decisions](../v3.5-matched-depth-alt-attenuation-results.md). |
 | [53 Audit cross-chromosome exposure](53-audit-cross-chromosome-exposure.md) | 48, 52 | Complete. [Natural overlap and decision](../v3.5-cross-chromosome-exposure-results.md). |
+| [54 Test broader-depth transfer feasibility](54-test-broader-depth-transfer-feasibility.md) | 52, 53 | Complete. [Transfer preflight and decision](../v3.5-broader-depth-transfer-results.md). |
 
 ## Implementation handoff
 

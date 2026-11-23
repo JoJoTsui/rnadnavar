@@ -833,3 +833,13 @@ There are two engineering blocks across two donors under the
 archived and new exact support definitions. Keep the fit hold and
 the existing no-admission decision for unresolved workflow sites.
 [Cross-chromosome exposure results](v3.5-cross-chromosome-exposure-results.md).
+
+### Broader-depth transfer preflight
+
+The complete 20–39 candidate recount found four pooled blocks
+from three donors, and only one same-band versus adjacent-band
+block from one donor. Its two DNA-matched arms loaded in the
+optimization worktree, with substantial RNA support imbalance.
+The available cohort cannot support the proposed patient-separated
+transfer comparison. Keep the exact-depth design and fit hold.
+[Broader-depth transfer results](v3.5-broader-depth-transfer-results.md).
