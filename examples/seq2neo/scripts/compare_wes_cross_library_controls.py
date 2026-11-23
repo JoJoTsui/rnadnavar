@@ -81,36 +81,24 @@ def paired_counts(arms):
             raise ValueError("all arms must have identical nonempty target keys")
 
     result = {}
-    for tumor_library in LIBRARIES:
-        for tumor_half in HALVES:
-            normal_half = _other_half(tumor_half)
-            same_arm = (
-                tumor_library,
-                tumor_half,
-                tumor_library,
-                normal_half,
-            )
-            cross_arm = (
-                tumor_library,
-                tumor_half,
-                _other_library(tumor_library),
-                normal_half,
-            )
-            same_rows = arms[same_arm]
-            cross_rows = arms[cross_arm]
+    # arm_pairs emits the same-library arm before its matched cross-library arm.
+    for same_arm, cross_arm in zip(expected[::2], expected[1::2]):
+        tumor_library, tumor_half, _, _ = same_arm
+        same_rows = arms[same_arm]
+        cross_rows = arms[cross_arm]
 
-            all_keys = _empty_table()
-            common_support = _empty_table()
-            for key in target_keys:
-                same_somatic, same_support = _row_values(same_rows[key])
-                cross_somatic, cross_support = _row_values(cross_rows[key])
-                _update_table(all_keys, same_somatic, cross_somatic)
-                if same_support and cross_support:
-                    _update_table(common_support, same_somatic, cross_somatic)
+        all_keys = _empty_table()
+        common_support = _empty_table()
+        for key in target_keys:
+            same_somatic, same_support = _row_values(same_rows[key])
+            cross_somatic, cross_support = _row_values(cross_rows[key])
+            _update_table(all_keys, same_somatic, cross_somatic)
+            if same_support and cross_support:
+                _update_table(common_support, same_somatic, cross_somatic)
 
-            result[f"{tumor_library}_{tumor_half}"] = {
-                "all_keys": all_keys,
-                "common_support": common_support,
-            }
+        result[f"{tumor_library}_{tumor_half}"] = {
+            "all_keys": all_keys,
+            "common_support": common_support,
+        }
 
     return result
