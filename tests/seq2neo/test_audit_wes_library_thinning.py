@@ -62,6 +62,14 @@ def test_exact_draw_and_normal_gates(tmp_path):
     assert panel["depths"]["29"]["expected_count"] == 0
 
 
+def test_depth_29_keeps_both_alt_templates(tmp_path):
+    result = invoke(tmp_path, ledger(row(1, tumor_depth=29)))
+    assert result.returncode == 0, result.stderr
+    report = json.loads((tmp_path / "out/report.json").read_text())
+    draw = report["panels"]["LL"]["rows"][0]["draws"]["29"]
+    assert draw == {"numerator": 1, "denominator": 1, "reason": None}
+
+
 def test_permutation_preserves_science_outputs(tmp_path):
     p = ledger(row(1), row(2, tumor_depth=29))
     assert invoke(tmp_path, p).returncode == 0

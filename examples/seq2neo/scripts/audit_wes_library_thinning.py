@@ -27,7 +27,7 @@ def parse_ledger(data):
     panels = {}
     for panel in ledger["panels"]:
         if (not isinstance(panel, dict) or panel.keys() != {"panel", "rows"}
-                or panel["panel"] not in ("LL", "IL")
+                or not isinstance(panel["panel"], str) or panel["panel"] not in PANELS
                 or panel["panel"] in panels or not isinstance(panel["rows"], list)
                 or not panel["rows"]):
             raise ValueError("expected one nonempty panel each for LL and IL")
