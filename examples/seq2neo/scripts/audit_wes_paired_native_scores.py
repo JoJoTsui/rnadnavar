@@ -18,13 +18,14 @@ training authorization, no label mutation and no independent truth claim.
 """
 
 import argparse
-import hashlib
 import json
 import math
 import os
 import platform
 import tempfile
 from pathlib import Path
+
+import audit_wes_alt2_cohort_low_support as cohort
 
 SCHEMA = "wes_paired_native_scores.v1"
 REFERENCE = "GRCh38"
@@ -43,23 +44,8 @@ BOOLEAN_FIELDS = ("highconf", "other_truth", "corrected_alt2", "baseline_pass",
                   "ds_final_pass")
 GROUP_NAMES = ("highconf", "corrected_alt2_highconf",
                "corrected_alt2_fp_proxies", "all_fp_proxies")
-TIE_TOLERANCE = 1e-9
 SUM_TOLERANCE = 1e-4
-
-
-def digest(payload):
-    """Return the SHA-256 hex digest of one byte payload."""
-    return hashlib.sha256(payload).hexdigest()
-
-
-def unique_fields(pairs):
-    """Reject a repeated JSON field name."""
-    result = {}
-    for name, value in pairs:
-        if name in result:
-            raise ValueError(f"duplicate JSON field {name!r}")
-        result[name] = value
-    return result
+REQUIRED_PANELS = {("LL", "dna"), ("LL", "dna_rna"), ("IL", "dna")}
 
 
 def parse_key(raw_key):
@@ -146,7 +132,7 @@ def parse_row(raw_row):
     row["ds_status"] = ds_status
     row["evo_somatic_margin"] = parse_margin(raw_row)
     row["ds_probabilities"] = parse_probabilities(raw_row)
-    if row["other_truth"] and (row["highconf"] or row["corrected_alt2"]):
+    if row["other_truth"] and row["highconf"]:
         raise ValueError("conflicting truth flags for row "
                          f"{list(row['key'])}")
     return row
@@ -154,7 +140,7 @@ def parse_row(raw_row):
 
 def parse_ledger(payload):
     """Parse the bound ledger into validated panel entries."""
-    ledger = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_fields)
+    ledger = json.loads(payload.decode("utf-8"), object_pairs_hook=cohort.unique_fields)
     if not isinstance(ledger, dict):
         raise ValueError("expected a ledger object")
     if ledger.get("reference") != REFERENCE:
@@ -178,6 +164,8 @@ def parse_ledger(payload):
     if len(raw_panels) != 3:
         raise ValueError(f"expected exactly three panel entries, "
                          f"found {len(raw_panels)}")
+    if seen_modes != REQUIRED_PANELS:
+        raise ValueError("expected LL dna, LL dna_rna and IL dna panels")
     panels = []
     for entry in raw_panels:
         panel, mode = entry["panel"], entry["mode"]
@@ -196,9 +184,7 @@ def parse_ledger(payload):
             keys.add(row["key"])
             rows.append(row)
         for row in rows:
-            if not raw_available and row["ds_status"] == "scored":
-                raise ValueError(f"contradictory raw availability for {panel}/{mode}")
-            if raw_available and row["ds_status"] == "unavailable":
+            if raw_available == (row["ds_status"] == "unavailable"):
                 raise ValueError(f"contradictory raw availability for {panel}/{mode}")
         panels.append({"panel": panel, "mode": mode,
                        "raw_available": raw_available, "rows": rows})
@@ -233,7 +219,7 @@ def resolve_ds(row):
         for triple in row["ds_probabilities"]:
             best = max(range(3), key=lambda index: triple[index])
             tied = [index for index in range(3)
-                    if abs(triple[index] - triple[best]) <= TIE_TOLERANCE]
+                    if triple[index] == triple[best]]
             if len(tied) > 1:
                 return "ambiguous", None
             winners.add(CLASSES[best])
@@ -349,8 +335,6 @@ def raw_summary(rows):
     """Summarize the paired raw EvoSomatic and DeepSomatic comparison."""
     paired = [row for row in rows
               if row["evo_class"] is not None and row["ds_argmax"] is not None]
-    evo_somatic = [row for row in paired if row["evo_class"] == "somatic"]
-    ds_somatic = [row for row in paired if row["ds_argmax"] == "Somatic"]
     return {
         "paired": len(paired),
         "evo_somatic_ds_non_somatic": sum(1 for row in paired
@@ -414,8 +398,9 @@ def panel_gate(entry, metrics):
     reasons = []
     if not entry["raw_available"]:
         reasons.append("missing raw evidence")
-    if metrics["highconf"]["protected_losses"] or \
-            metrics["corrected_alt2_highconf"]["protected_losses"]:
+    if metrics["highconf"]["baseline_calls"] == 0:
+        reasons.append("no baseline protected calls")
+    if metrics["highconf"]["protected_losses"]:
         reasons.append("loss of protected truth")
     if metrics["corrected_alt2_fp_proxies"]["removed"] <= 0:
         reasons.append("no corrected ALT2 proxy reduction")
@@ -427,8 +412,10 @@ def build_panel(entry):
     rows = annotate(entry["rows"])
     rows.sort(key=sort_key)
     metrics = group_metrics(rows)
-    scopes = {}
-    for name in ("all", "chr1", "other"):
+    full_diagnostic = diagnostic(rows)
+    scopes = {"all": {"rows": len(rows), "groups": metrics,
+                      "diagnostic": full_diagnostic}}
+    for name in ("chr1", "other"):
         subset = scope_rows(rows, name)
         scopes[name] = {"rows": len(subset), "groups": group_metrics(subset),
                         "diagnostic": diagnostic(subset)}
@@ -443,7 +430,7 @@ def build_panel(entry):
         "raw": raw_summary(rows),
         "groups": metrics,
         "scopes": scopes,
-        "diagnostic": diagnostic(rows),
+        "diagnostic": full_diagnostic,
         "gate": panel_gate(entry, metrics),
         "rows": [{"key": list(row["key"]),
                   "highconf": row["highconf"],
@@ -457,6 +444,7 @@ def build_panel(entry):
                   "evo_somatic_margin": row["evo_somatic_margin"],
                   "evo_class": row["evo_class"],
                   "ds_status": row["ds_status"],
+                  "ds_final_pass": row["ds_final_pass"],
                   "ds_probabilities": ([list(triple)
                                         for triple in row["ds_probabilities"]]
                                        if row["ds_probabilities"] else None),
@@ -469,10 +457,7 @@ def build_panel(entry):
 
 def build(args):
     """Bind the ledger and build the paired score report."""
-    payload = Path(args.ledger).read_bytes()
-    sha256 = digest(payload)
-    if sha256 != args.ledger_sha256:
-        raise ValueError(f"checksum mismatch for {args.ledger}")
+    payload, binding = cohort.read_bound(args.ledger, args.ledger_sha256)
     entries = parse_ledger(payload)
     panels = {}
     for entry in entries:
@@ -496,9 +481,11 @@ def build(args):
         },
         "training_authorized": False,
         "label_mutated": False,
-        "inputs": {"ledger": {"path": str(args.ledger), "size": len(payload),
-                              "sha256": sha256}},
-        "implementation": {"script_sha256": digest(Path(__file__).read_bytes())},
+        "inputs": {"ledger": binding},
+        "implementation": {
+            "script_sha256": cohort.digest(Path(__file__).read_bytes()),
+            "helper_sha256": cohort.digest(Path(cohort.__file__).read_bytes()),
+        },
         "runtime": {"python": platform.python_version()},
         "policy": {
             "required_row_fields": list(ROW_FIELDS),
@@ -529,14 +516,17 @@ def run(args):
     if os.path.lexists(output):
         raise ValueError("paired native score output directory must be fresh")
     report = build(args)
-    output.mkdir(parents=True)
-    handle, staged = tempfile.mkstemp(prefix=".report-", suffix=".json",
-                                       dir=output)
-    os.close(handle)
-    Path(staged).write_text(
-        json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        encoding="utf-8")
-    os.replace(staged, output / "report.json")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".paired-score-", dir=output.parent) as tmp:
+        staged = Path(tmp) / "result"
+        staged.mkdir()
+        (staged / "report.json").write_text(
+            json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        if os.path.lexists(output):
+            raise ValueError("paired native score output directory must be fresh")
+        os.rename(staged, output)
 
 
 def main():

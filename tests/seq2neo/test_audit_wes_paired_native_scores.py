@@ -649,3 +649,57 @@ def test_successful_run_leaves_only_the_report(tmp_path, ledger):
     result = invoke(tmp_path, ledger)
     assert result.returncode == 0, result.stderr
     assert sorted(path.name for path in (tmp_path / "out").iterdir()) == ["report.json"]
+
+
+def test_other_truth_with_alt2_is_valid_and_excluded_from_proxies(tmp_path):
+    document = base_ledger()
+    for mode in ("dna", "dna_rna"):
+        row_at(document, "LL", mode, KEYS["K6"])["corrected_alt2"] = True
+    result = invoke(tmp_path, write_ledger(tmp_path / "ledger.json", document))
+    assert result.returncode == 0, result.stderr
+    rows = load_report(tmp_path)["panels"]["LL/dna"]["rows"]
+    record = next(r for r in rows if tuple(r["key"]) == KEYS["K6"])
+    assert record["groups"] == []
+    assert record["ds_final_pass"] is True
+
+
+@pytest.mark.parametrize("status", ["no_start", "other_allele", "joint_only", "ambiguous"])
+def test_raw_stage_cannot_be_claimed_when_archive_is_unavailable(tmp_path, status):
+    document = base_ledger()
+    row_at(document, "IL", "dna", KEYS["I1"])["ds_status"] = status
+    result = invoke(tmp_path, write_ledger(tmp_path / "ledger.json", document))
+    assert result.returncode == 2
+    assert "raw availability" in result.stderr
+
+
+def test_il_dna_rna_cannot_replace_required_il_dna(tmp_path):
+    document = base_ledger()
+    panel_entry(document, "IL", "dna")["mode"] = "dna_rna"
+    result = invoke(tmp_path, write_ledger(tmp_path / "ledger.json", document))
+    assert result.returncode == 2
+    assert "IL dna" in result.stderr
+
+
+@pytest.mark.parametrize("scenario", ["clear", "no protected baseline", "no reduction"])
+def test_study_gate_requires_observable_recall_and_proxy_reduction(tmp_path, scenario):
+    document = base_ledger()
+    panel = panel_entry(document, "IL", "dna")
+    panel["raw_available"] = True
+    for record in panel["rows"]:
+        record["ds_status"] = "no_start"
+    for key, probability in ((KEYS["I1"], [0.1, 0.1, 0.8]),
+                             (KEYS["I2"], [0.5000000001, 0.4999999999, 0])):
+        record = row_at(document, "IL", "dna", key)
+        record.update(ds_status="scored", ds_probabilities=[probability])
+    if scenario == "no protected baseline":
+        row_at(document, "IL", "dna", KEYS["I1"])["baseline_pass"] = False
+    if scenario == "no reduction":
+        row_at(document, "IL", "dna", KEYS["I2"])["baseline_pass"] = False
+    result = invoke(tmp_path, write_ledger(tmp_path / "ledger.json", document))
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+    if scenario == "clear":
+        assert report["gate"] == {"status": "clear", "reasons": []}
+    else:
+        assert report["gate"]["status"] == "hold"
+        assert len(report["gate"]["reasons"]) == 1
