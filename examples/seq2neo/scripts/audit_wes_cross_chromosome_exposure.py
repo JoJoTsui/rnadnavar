@@ -109,17 +109,19 @@ def allocate_blocks(
 
     for anchor in ordered_anchors:
         selected: list[tuple[Any, ...]] = []
+        selected_loci = set()
         for reference in eligible[anchor]:
             locus = (reference[0], reference[1], reference[2])
-            if locus in anchor_loci or locus in used_reference_loci:
+            if locus in anchor_loci or locus in used_reference_loci or locus in selected_loci:
                 continue
 
             selected.append(reference)
-            used_reference_loci.add(locus)
+            selected_loci.add(locus)
             if len(selected) == 2:
                 break
 
         if len(selected) == 2:
+            used_reference_loci.update(selected_loci)
             result[anchor] = (selected[0], selected[1])
 
     return result

@@ -45,3 +45,11 @@ def test_blocks_cannot_reuse_anchor_or_alternative_reference_loci():
     q = ("s", "chr4", 1, "C", "T")
     p = ("s", "chr4", 2, "C", "T")
     assert allocate_blocks({a: [r, z], b: [a, r_other, q, p]}) == {a: (r, z), b: (q, p)}
+
+
+def test_incomplete_block_leaves_its_candidate_available():
+    sparse = ("s", "chr2", 1, "C", "T")
+    ready = ("s", "chr5", 1, "C", "T")
+    x = ("s", "chr3", 1, "C", "T")
+    y = ("s", "chr4", 1, "C", "T")
+    assert allocate_blocks({sparse: [x], ready: [x, y]}) == {ready: (x, y)}
