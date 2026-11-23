@@ -52,6 +52,7 @@ execute on the study inputs.
 | [42 Close exact archive coverage on the frozen omission frame](42-close-omission-archive-coverage.md) | 22, 31 | Complete. [Coverage and truth controls](../v3.5-omission-archive-coverage-results.md). |
 | [43 Compare cross-library and same-library SEQC2 controls](43-compare-cross-library-normal-controls.md) | 39, 42 | Complete. [Paired technical outcomes](../v3.5-cross-library-control-results.md). |
 | [44 Audit model support and label overlap before scoring](44-audit-support-and-label-overlap-before-scoring.md) | 32, 41, 43 | Complete. [Pre-scoring feasibility](../v3.5-pre-scoring-feasibility-results.md). |
+| [45 Audit ALT fragment families and molecular tag availability](45-audit-alt-fragment-family-evidence.md) | 38, 44 | Complete. [Molecular evidence and recall counterexamples](../v3.5-molecular-support-results.md). |
 
 ## Implementation handoff
 

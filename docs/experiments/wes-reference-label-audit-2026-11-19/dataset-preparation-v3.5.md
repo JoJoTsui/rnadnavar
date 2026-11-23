@@ -726,3 +726,14 @@ technical evaluation. A new scoring or supervised comparison
 needs a prospectively adequate support frame and positive and
 negative evidence for its intended endpoint.
 [Pre-scoring feasibility](v3.5-pre-scoring-feasibility-results.md).
+
+### Molecular support and weak-positive retention
+
+The six unresolved omissions have 12 ALT-bearing templates in 12
+distinct paired endpoint families. No MI or RX tags were present.
+Fresh local indexes reproduced the older-index results. Among 17
+support-eligible native HighConf positives, nine have a single
+ALT-bearing template and four of those are already called Somatic.
+Retain molecule and opposite-mate evidence for review, avoid an
+unconditional two-template rule, and keep all six labels unresolved.
+[Molecular support audit](v3.5-molecular-support-results.md).

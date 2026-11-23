@@ -2,8 +2,10 @@
 
 **Blocked by** tickets 38 and 44, complete.
 
-- [ ] Freeze exact targets and bind biological and technical controls.
-- [ ] Reconcile nominal ALT templates, fragment ends and tag availability.
-- [ ] Verify whether the molecular evidence changes label qualification.
+- [x] Freeze exact targets and bind biological and technical controls.
+- [x] Reconcile nominal ALT templates, fragment ends and tag availability.
+- [x] Verify whether the molecular evidence changes label qualification.
 
 [Spec](../v3.5-molecular-support-spec.md).
+
+[Results](../v3.5-molecular-support-results.md).
