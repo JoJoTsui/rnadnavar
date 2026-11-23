@@ -1,0 +1,7 @@
+# 27. Screen the remaining omitted controls at the frozen operating point
+
+**Blocked by** [26](26-match-omitted-workflow-controls.md), complete.
+
+- [ ] Implement, review and verify the [bound screening CLI](../v3.5-hard-omission-review-spec.md).
+- [ ] Materialize and score the fixed 40-allele frame, preserving failure stage.
+- [ ] Inspect the exact review queue and record the next v3.5 decision.
