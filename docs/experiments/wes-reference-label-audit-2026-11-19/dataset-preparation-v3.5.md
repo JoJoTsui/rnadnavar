@@ -820,3 +820,16 @@ panels. Preserve eligible approved-cache controls and keep unresolved
 RefCall and NoConsensus nominations outside supervision. The natural
 matching and admission constraints continue to hold the official fit.
 [Exact-depth paired outcomes](v3.5-matched-depth-alt-attenuation-results.md).
+
+### Same-aliquot cross-chromosome exposure
+
+After reserving the established primary donor, complete native
+recounts found one additional exact-depth block on other
+chromosomes of the same aliquot and zero with the same rules on
+the anchor chromosome. The new block loaded in both arms in the
+optimization worktree. The broader tumor depth sensitivity yielded
+three blocks across two donors and increased depth imbalance.
+There are two engineering blocks across two donors under the
+archived and new exact support definitions. Keep the fit hold and
+the existing no-admission decision for unresolved workflow sites.
+[Cross-chromosome exposure results](v3.5-cross-chromosome-exposure-results.md).
