@@ -33,6 +33,7 @@ execute on the study inputs.
 | [23 Trace fixed candidates through both encoders](23-trace-fixed-candidate-encoders.md) | 22 | Exact allele inputs ready. Original DeepSomatic 1.9 worker needed. |
 | [24 Verify donor and contig exposure](24-verify-donor-and-contig-exposure.md) | 22 | New fit or held-out claim depends on checkpoint lineage and a bound split. |
 | [25 Use completed DeepSomatic LL and IL](25-reuse-completed-deepsomatic-ll-il.md) | 22 | LL/IL exact truth join complete. Cache control and omitted candidate review ready. |
+| [26 Match omitted controls to ALT2 positives](26-match-omitted-workflow-controls.md) | 25 | Complete. [Pairing and model-input results](../v3.5-omitted-control-results.md). |
 
 ## Implementation handoff
 

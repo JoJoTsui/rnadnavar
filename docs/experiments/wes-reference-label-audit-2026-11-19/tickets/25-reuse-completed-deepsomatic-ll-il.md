@@ -8,7 +8,7 @@
   approved release, final workflow state and actual training index.
 - [x] Publish a cache-only Reference control list and a donor-balanced
   diagnostic recount of omitted alleles.
-- [ ] Verify the EvoSomatic candidate and model input state for
+- [x] Verify the EvoSomatic candidate and model input state for
   the shortlisted omitted artifact candidates using the existing
   optimization worktree. Record paired low-support positives.
 - [ ] Compare the cache-only exposure control with a qualified
@@ -17,3 +17,5 @@
   and benchmark territories first.
 
 [Audit and preparation decision](../v3.5-workflow-deepsomatic-reuse.md).
+
+[Omitted-control pilot](../v3.5-omitted-control-results.md). The fitting comparison awaits a qualified supplement.

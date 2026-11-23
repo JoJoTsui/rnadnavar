@@ -461,3 +461,13 @@ uses exact paired alleles and preserves the original LL/IL scopes.
 [Integrated evidence and plan](v3.5-deepsomatic-native-and-archive-review.md) ·
 [Completed LL/IL comparison and reuse ticket](tickets/25-reuse-completed-deepsomatic-ll-il.md) ·
 [Workflow intermediate reuse](v3.5-workflow-deepsomatic-reuse.md).
+
+### Targeted omitted-control pilot
+
+Nine same-specimen count matches were found. Five kept comparable
+ALT and normal evidence in prepared EvoSomatic inputs. The frozen
+checkpoint called Reference on all five omitted rows and Somatic
+on all five matched approved positives. Retain these as diagnostics
+and continue to gate omitted-label admission. Prioritize omissions
+the model misclassifies under controlled observed inputs for any
+further review. [Targeted results](v3.5-omitted-control-results.md).
