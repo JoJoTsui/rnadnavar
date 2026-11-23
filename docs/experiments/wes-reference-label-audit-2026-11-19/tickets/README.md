@@ -39,6 +39,7 @@ execute on the study inputs.
 | [29 Replay paired native WES scores](29-replay-paired-native-wes-scores.md) | 23, 24, 28 | Complete. [Protected recall and proxy results](../v3.5-paired-scoring-results.md). |
 | [30 Test template concordance and normal evidence](30-test-template-normal-concordance.md) | 29 | Complete. [Exploratory recall and opportunity results](../v3.5-template-normal-results.md). |
 | [31 Prepare the hard-negative review packet](31-prepare-hard-negative-review-packet.md) | Source comparison | Complete. [Wider workflow sample and review queue](../v3.5-supplement-review-results.md). |
+| [32 Match six hard omissions to weak Somatic controls](32-match-hard-omissions-to-weak-somatic-controls.md) | 31 | Complete. [Matching and evidence review](../v3.5-hard-control-match-results.md). |
 
 ## Implementation handoff
 

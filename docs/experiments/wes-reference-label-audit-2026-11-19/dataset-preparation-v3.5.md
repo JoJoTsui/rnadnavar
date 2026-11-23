@@ -600,3 +600,13 @@ now has six unresolved alleles across three donors. Only three specimen
 and depth cells in the probe had comparable cached Somatic controls.
 The reviewed supplement remains a versioned evidence packet with zero
 new supervised labels. [Results and queue](v3.5-supplement-review-results.md).
+
+### Full weak-Somatic matching result
+
+The full cache scan found one exact approved weak-Somatic match for
+six hard workflow omissions. Dropping the chromosome constraint
+within each aliquot yielded the same pair. Other eligible normal DNA
+donors showed exact ALT recurrence at five loci. No case resolved to
+a supervised label. Keep the versioned omission packet available for
+dataset preparation and hold the matched-supplement fit.
+[Matching and evidence review](v3.5-hard-control-match-results.md).
