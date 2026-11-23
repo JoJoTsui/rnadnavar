@@ -471,3 +471,13 @@ on all five matched approved positives. Retain these as diagnostics
 and continue to gate omitted-label admission. Prioritize omissions
 the model misclassifies under controlled observed inputs for any
 further review. [Targeted results](v3.5-omitted-control-results.md).
+
+### Frozen omission review
+
+All 40 remaining count-eligible omissions were scored. Four of the
+26 model-input-comparable rows were called Somatic. One shows
+opposing ALT and REF observations in every ALT-bearing template.
+The four remain unresolved. The matched-supplement preflight holds.
+An approved-cache-only exposure comparison is a separate
+experimental scope awaiting a decision.
+[Hard-control review](v3.5-hard-omission-review-results.md).
