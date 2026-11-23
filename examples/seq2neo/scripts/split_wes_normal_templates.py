@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pysam
 
@@ -30,13 +31,30 @@ def split_templates(library, source, destinations):
     if len(paths) != len(HALVES) or any(os.path.lexists(p) for p in destinations.values()):
         raise ValueError("half destinations must be distinct and fresh")
     counts = dict.fromkeys(HALVES, 0)
-    with ExitStack() as stack:
-        input_bam = stack.enter_context(pysam.AlignmentFile(str(source), "rb"))
-        halves = {half: stack.enter_context(pysam.AlignmentFile(
-            str(p), "wb", template=input_bam)) for half, p in destinations.items()}
-        for record in input_bam.fetch(until_eof=True):
-            rg = record.get_tag("RG") if record.has_tag("RG") else None
-            half = template_half(library, rg, record.query_name)
-            halves[half].write(record)
-            counts[half] += 1
+    with ExitStack() as staging:
+        staged = {
+            half: Path(staging.enter_context(TemporaryDirectory(
+                prefix=".template-half-", dir=Path(path).parent))) / "half.bam"
+            for half, path in destinations.items()
+        }
+        with ExitStack() as handles:
+            input_bam = handles.enter_context(pysam.AlignmentFile(str(source), "rb"))
+            halves = {half: handles.enter_context(pysam.AlignmentFile(
+                str(p), "wb", template=input_bam)) for half, p in staged.items()}
+            for record in input_bam.fetch(until_eof=True):
+                rg = record.get_tag("RG") if record.has_tag("RG") else None
+                half = template_half(library, rg, record.query_name)
+                halves[half].write(record)
+                counts[half] += 1
+        published = []
+        try:
+            for half, path in destinations.items():
+                os.link(staged[half], path)
+                published.append(half)
+        except OSError:
+            for half in published:
+                path = Path(destinations[half])
+                if path.exists() and path.samefile(staged[half]):
+                    path.unlink()
+            raise
     return counts

@@ -40,9 +40,25 @@ def test_bam_halves_preserve_all_records_and_template_membership(tmp_path):
         with pysam.AlignmentFile(str(p), "rb") as handle:
             rows = list(handle.fetch(until_eof=True))
         assert len(rows) == counts[arm]
+        assert [r.reference_start for r in rows] == sorted(r.reference_start for r in rows)
         records.update(r.to_string() for r in rows)
         names[arm] = {r.query_name for r in rows}
     assert records == Counter(source_rows)
     assert names["A"].isdisjoint(names["B"])
     with pytest.raises(ValueError, match="fresh"):
         split_templates("LL", src, {"A": src, "B": tmp_path / "other.bam"})
+
+def test_invalid_record_keeps_outputs_fresh_for_retry(tmp_path):
+    header = pysam.AlignmentHeader.from_references(["chr1"], [50])
+    src = tmp_path / "source.bam"
+    with pysam.AlignmentFile(str(src), "wb", header=header) as handle:
+        for name in ("present", "*"):
+            row = pysam.AlignedSegment(header)
+            row.query_name = name
+            row.flag = 4
+            row.query_sequence = "AAAAA"
+            handle.write(row)
+    dest = {half: tmp_path / f"{half}.bam" for half in ("A", "B")}
+    with pytest.raises(ValueError, match="query name"):
+        split_templates("LL", src, dest)
+    assert not any(p.exists() for p in dest.values())
