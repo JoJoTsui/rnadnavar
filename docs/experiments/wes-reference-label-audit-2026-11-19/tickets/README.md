@@ -25,6 +25,7 @@ execute on the study inputs.
 | [15 Audit full FD residuals](15-audit-full-fd-alt2-residuals.md) | 14 | Complete. [Normal and tumor read evidence](../v3.5-seqc2-fd-residual-results.md). |
 | [16 Measure cross-library FD tumor recurrence](16-measure-cross-library-fd-tumor-recurrence.md) | 15 | Complete. [Pilot decision and release implications](../v3.5-fd-pilot-decision.md). |
 | [17 Compare WES context on fixed FD calls](17-compare-wes-context-on-fixed-fd-calls.md) | 16 | Complete. [Fixed comparison and next pilot decision](../v3.5-fd-wes-context-results.md). |
+| [18 Freeze LL score and replay IL and FD](18-freeze-ll-score-and-replay-il-fd.md) | 17 | Complete. [Replay and recall diagnosis](../v3.5-ll-score-replay-results.md). |
 
 ## Implementation handoff
 

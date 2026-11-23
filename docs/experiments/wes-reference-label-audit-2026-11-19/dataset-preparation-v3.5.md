@@ -18,6 +18,8 @@
 
 **Fixed WES context result.** The added rule removed 7.1% and 6.6% of residual proxies and lost one HighConf call in each mode. It did not pass the prespecified screen. All 53 corrected-ALT2 HighConf alleles reached discovery in both modes, and most misses were already classified as Reference. Prioritize score calibration feasibility and low-support representation diagnostics. Keep the current frozen head and official release gates. [Context results and score audit](v3.5-fd-wes-context-results.md).
 
+**LL-frozen score replay.** The rule retained all called truth but reduced FD residual corrected-ALT2 proxies by 1.8% in DNA and 4.8% in DNA+RNA. The conditional IL DNA panel saw no change. Most existing FD truth misses were confidently scored Reference. Keep the frozen head, prioritize low-support representation and training exposure, and retain the official execution hold. [Replay and missed-truth result](v3.5-ll-score-replay-results.md).
+
 Supersedes v3.4 as the working design. v3.4 remains the base specification for
 all sections not changed here.
 

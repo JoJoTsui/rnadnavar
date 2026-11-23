@@ -2,8 +2,10 @@
 
 **Blocked by** [17](17-compare-wes-context-on-fixed-fd-calls.md), complete.
 
-**Status** ready-for-agent
+**Status** complete
 
-- [ ] Bind archived predictions, read evidence and incumbent calls.
-- [ ] Implement the [fit and apply CLI](../v3.5-ll-score-replay-spec.md).
-- [ ] Freeze one LL policy, reconcile the IL and FD replay and record the next decision.
+- [x] Bind archived predictions, read evidence and incumbent calls.
+- [x] Implement the [fit and apply CLI](../v3.5-ll-score-replay-spec.md).
+- [x] Freeze one LL policy, reconcile the IL and FD replay and record the next decision.
+
+[Measured results and pilot decision](../v3.5-ll-score-replay-results.md).
