@@ -1,0 +1,10 @@
+# 31. Prepare the omitted hard-negative review packet
+
+**Blocked by** the [source comparison](../v3.5-hard-negative-dataset-comparison.md).
+
+- [ ] Implement and review the bound donor/depth selector.
+- [ ] Trace a wider workflow VCF pool against approval and cache.
+- [ ] Prepare and score the selected omissions through the optimization
+  worktree and publish evidence and attrition for label review.
+
+[Spec](../v3.5-supplement-review-spec.md).
