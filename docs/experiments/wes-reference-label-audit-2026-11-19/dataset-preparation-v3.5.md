@@ -806,3 +806,17 @@ retention anchors were available. Keep the preparation method for
 technical regression, preserve the separate paired outcomes, and
 leave the supervised fit and derived-read admission held.
 [Encoder-aware technical results](v3.5-encoder-aware-thinning-results.md).
+
+### Fixed-depth technical recall
+
+Four untouched LL/IL HighConf anchors reproduced their baseline
+Somatic calls. Whole-template depth-only thinning retained all four
+at model DP 35. Replacing excess ALT groups with REF groups at the
+same depth and unchanged normal retained one of four at model ALT
+two. Keep the four pairs as technical regressions. The same-donor
+result adds evidence for protecting real low-support positives and
+leaves the FP mechanism and natural recall to the natural evidence
+panels. Preserve eligible approved-cache controls and keep unresolved
+RefCall and NoConsensus nominations outside supervision. The natural
+matching and admission constraints continue to hold the official fit.
+[Exact-depth paired outcomes](v3.5-matched-depth-alt-attenuation-results.md).
