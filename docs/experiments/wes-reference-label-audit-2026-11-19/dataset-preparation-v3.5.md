@@ -621,3 +621,13 @@ to plan a frozen recall check with paired templates and a native model
 recount. Preserve the current labels and the supervised fit hold.
 [Accession audit](v3.5-library-provenance.md) ·
 [Feasibility results](v3.5-library-thinning-results.md).
+
+### Frozen within-library recall stress test
+
+On 12 fixed HighConf keys per library, all nine conditioned occurrences
+with model-visible ALT two reached scoring and were classified Reference.
+Six became Reference from unchanged Somatic while matching the tumor and
+normal depth and ALT criteria. Use the paired evidence as an exploratory
+technical recall safeguard against erasing weak true positives. The
+six cohort omissions remain unlabeled and the supervised fit stays held.
+[Frozen recall stress test](v3.5-within-library-recall-stress-results.md).

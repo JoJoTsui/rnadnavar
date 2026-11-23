@@ -41,6 +41,7 @@ execute on the study inputs.
 | [31 Prepare the hard-negative review packet](31-prepare-hard-negative-review-packet.md) | Source comparison | Complete. [Wider workflow sample and review queue](../v3.5-supplement-review-results.md). |
 | [32 Match six hard omissions to weak Somatic controls](32-match-hard-omissions-to-weak-somatic-controls.md) | 31 | Complete. [Matching and evidence review](../v3.5-hard-control-match-results.md). |
 | [33 Measure within-library weak-positive opportunity](33-measure-within-library-weak-positive-opportunity.md) | 32 | Complete. [Read recount, opportunity and decision](../v3.5-library-thinning-results.md). |
+| [34 Run the frozen within-library recall stress test](34-run-within-library-frozen-recall-stress.md) | 33 | Complete. [Frozen scores and paired decision](../v3.5-within-library-recall-stress-results.md). |
 
 ## Implementation handoff
 
