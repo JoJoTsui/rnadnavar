@@ -11,7 +11,7 @@ def test_support_requires_both_depth_bands_and_observed_normal():
     row = {"tumor_depth": 29, "tumor_alt": 2, "normal_depth": 39, "normal_alt": 0, "normal_present": True}
     assert support_stratum(row) == ("20_29", "20_39")
     assert support_stratum({**row, "tumor_depth": 30, "normal_depth": 40}) == ("30_39", "40_plus")
-    for field, value in (("normal_present", False), ("normal_alt", 1), ("tumor_alt", 3),
+    for field, value in (("normal_present", False), ("normal_present", "false"), ("normal_alt", 1), ("tumor_alt", 3),
                          ("tumor_depth", 40), ("normal_depth", 19)):
         assert support_stratum({**row, field: value}) is None
 

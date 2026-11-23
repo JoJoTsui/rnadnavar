@@ -9,18 +9,13 @@ from audit_wes_hard_control_matches import (
 
 def support_stratum(row):
     """Return the supported stratum for a row, or None when unsupported."""
-    if not row.get("normal_present", False):
+    if row.get("normal_present") is not True:
         return None
 
     if ineligibility(row):
         return None
 
-    tumor = tumor_band(row["tumor_depth"])
-    normal = normal_band(row["normal_depth"])
-    if tumor is None or normal is None:
-        return None
-
-    return (tumor, normal)
+    return tumor_band(row["tumor_depth"]), normal_band(row["normal_depth"])
 
 
 def overlap_counts(left, right):
