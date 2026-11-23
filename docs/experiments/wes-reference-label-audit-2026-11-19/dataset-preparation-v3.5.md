@@ -529,3 +529,15 @@ support and discordant tumor templates were more frequent in the proxy
 group. Use these signals to motivate a matched diagnostic before any new
 intervention. Official training and release remain held.
 [Paired scoring results](v3.5-paired-scoring-results.md).
+
+
+### Template concordance and covered normal evidence
+
+The frozen joint rule passed the technical recall gate on LL DNA, LL
+DNA+RNA and IL DNA, removing 5/852, 3/802 and 1/6 corrected ALT2 FP
+proxies with zero HighConf losses. The two signals were jointly
+observable on only 160 and 121 LL baseline proxies. Keep the rule as
+an exploratory diagnostic and preserve the official fit and release
+holds. Diagnose the remaining score disagreement by evidence
+availability before choosing another intervention.
+[Results](v3.5-template-normal-results.md).
