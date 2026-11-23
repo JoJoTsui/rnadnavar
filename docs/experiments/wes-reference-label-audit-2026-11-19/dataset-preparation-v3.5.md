@@ -541,3 +541,50 @@ an exploratory diagnostic and preserve the official fit and release
 holds. Diagnose the remaining score disagreement by evidence
 availability before choosing another intervention.
 [Results](v3.5-template-normal-results.md).
+
+### Priority for the next training dataset
+
+The fixed-score template replay measured post-processing. The next v3.5
+deliverable is a versioned training supplement from workflow intermediates.
+The hypothesis is that exclusion rules left the training index short of
+low-support negative variants that resemble WES false positives. At two
+source ALT observations, the 5% Reference-admission ceiling requires source
+depth of at least 40. The inventory found 4,377,699 source RefCall rows at
+depth 20–39 without approved labels. Among the 11-alias exact archive probe,
+8,408 RefCall rows ended as NoConsensus and had no training-index row.
+These counts establish a gap in selected source strata. Biological class
+and coverage of individual error mechanisms still need examination.
+[Workflow intermediate inventory](v3.5-workflow-deepsomatic-reuse.md).
+
+1. Join source RefCall and workflow NoConsensus by specimen alias and
+   exact normalized GRCh38 allele. Bind biological donor identity for
+   split checks. Compare evidence strata with approved labels and the
+   physical EvoSomatic training index. Start with source ALT two and
+   depth 20–39, then check why each row was omitted and retain
+   evidence from the other callers and modalities.
+2. Recover a donor-balanced sample of uncovered strata. Use archived
+   LL/IL error characteristics to select strata and cohort samples
+   to supply training candidates. Prepare and score candidates with
+   the frozen EvoSomatic checkpoint to verify nomination, model-visible
+   evidence, and hardness. Use high Somatic scores to prioritize review
+   and retain a score-independent audit sample.
+3. Use RefCall, NoConsensus and archive class zero for nomination.
+   Admit a supervised label only where the source and read evidence
+   support it. Preserve verified Germline separately from Reference
+   and keep unresolved or contradictory cases unlabeled. Start from
+   the four existing high-scoring omissions and broaden the review
+   across donors and evidence strata.
+4. Stage admitted labels and compatible exact feature rows in a separate,
+   checksummed supplement. Regenerate only selected missing features.
+   Measure yield and attrition by donor, depth, model support and error
+   mechanism, and preserve comparably weak true-positive controls and
+   donor split boundaries. A future fit can isolate the supplement
+   through matched exposure and a frozen recall gate.
+
+The initial 40-row screen yielded 26 model-comparable omissions and
+four Somatic argmax candidates. Those four remain unresolved. The approved
+cache pilot replaced two unique Reference rows and kept omitted variants
+outside fitting. That result applies to the tested resampling dose.
+Training remains held while the supplement is prepared and qualified.
+[Hard omissions](v3.5-hard-omission-review-results.md) ·
+[Approved-cache pilot](v3.5-approved-exposure-results.md).
