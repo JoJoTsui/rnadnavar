@@ -640,3 +640,14 @@ replacements changed no decision relative to the continuation control.
 Use the paired continuation and both recall and FP outcomes for the next
 qualified dataset intervention. The official fit remains held.
 [Paired replay](v3.5-approved-exposure-recall-results.md).
+
+### Germline omission scouts
+
+The archive-conditioned and workflow-first depth scouts found 91 supported
+Germline nominees absent from the frozen logical training cache. All 18
+prespecified replay examples were called Germline. Use the wider workflow
+as the nomination frame and the archive to audit its selection. Prioritize
+actual model errors in the covered-normal-zero artifact stratum before
+expanding Germline exposure. No new labels or fit were authorized.
+[Archive scout](v3.5-germline-omission-scout-results.md) ·
+[Workflow-first depth scout](v3.5-workflow-depth-germline-scout-results.md).
