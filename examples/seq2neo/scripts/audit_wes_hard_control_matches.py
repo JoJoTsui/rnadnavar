@@ -51,7 +51,6 @@ import audit_wes_alt2_cohort_low_support as cohort  # noqa: E402
 digest = cohort.digest
 read_bound = cohort.read_bound
 unique_fields = cohort.unique_fields
-parse_identity = cohort.parse_identity
 
 SCHEMA = "wes_alt2_hard_control_matches.v1"
 REFERENCE = "GRCh38"
@@ -76,6 +75,13 @@ INELIGIBLE_REASONS = {
     "normal_alt_not_zero": "the model normal ALT count is not zero",
     "normal_depth_below_20": "the normal depth is below twenty",
 }
+
+
+def parse_identity(value, role):
+    """Validate an identity without allowing padded aliases across split gates."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ValueError(f"expected an unpadded nonempty {role} identity")
+    return value
 
 
 def parse_key(raw_key):
@@ -348,6 +354,8 @@ def build(args):
             "pairing": "within each common stratum the targets and the controls are "
                        "sorted by exact key and paired in order until one side is "
                        "exhausted",
+            "available_controls": "eligible stratum pool before allocating pairs",
+            "coordinate_validation": "the producer verifies GRCh38 bounds and reference bases",
             "control_reuse": "a matched positive is used at most once per view",
             "ordering": "chromosome number, then position, then REF, then ALT",
             "views": list(VIEWS),

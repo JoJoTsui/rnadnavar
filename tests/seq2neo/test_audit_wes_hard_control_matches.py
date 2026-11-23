@@ -403,3 +403,26 @@ def test_non_canonical_chromosome_is_rejected(tmp_path):
 def test_non_grch38_reference_is_rejected(tmp_path):
     ledger = write_ledger(tmp_path / "ledger.json", [row()], reference="hg19")
     assert "GRCh38" in failure(tmp_path, ledger)
+
+
+@pytest.mark.parametrize(("sample_id","donor","reserved"), [
+    ("S1","D_reserved ",RESERVED),
+    ("  ","D1",RESERVED),
+    ("S1","D1",("D_reserved ",)),
+])
+def test_padded_identity_cannot_pass_split_gate(tmp_path,sample_id,donor,reserved):
+    ledger = write_ledger(tmp_path / "ledger.json", [row(sample_id=sample_id,donor=donor)], reserved=reserved)
+    assert "identity" in failure(tmp_path,ledger)
+
+
+@pytest.mark.parametrize(("target_t","control_t","target_n","control_n","pairs"), [
+    (20,29,20,39,1), (29,30,20,39,0), (30,39,40,40,1),
+    (30,40,40,40,0), (29,29,39,40,0), (20,20,19,20,0),
+])
+def test_depth_band_boundaries(tmp_path,target_t,control_t,target_n,control_n,pairs):
+    ledger = write_ledger(tmp_path / "ledger.json",
+                          [row(tumor_depth=target_t,normal_depth=target_n)],
+                          [row(key=("chr2",150,"A","G"),tumor_depth=control_t,normal_depth=control_n)])
+    result = invoke(tmp_path,ledger)
+    assert result.returncode == 0, result.stderr
+    assert load_report(tmp_path)["views"]["exact"]["counts"]["pairs"] == pairs
