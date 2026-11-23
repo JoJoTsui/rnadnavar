@@ -56,6 +56,7 @@ execute on the study inputs.
 | [46 Bind unresolved omissions to a review-only dataset handoff](46-bind-unresolved-omissions-to-dataset-exclusion.md) | 44, 45 | Complete. [Exact label and cache exclusion](../v3.5-review-only-handoff-results.md). |
 | [47 Audit approved shallow exposure capacity](47-audit-approved-shallow-exposure-capacity.md) | 21, 28, 44, 46 | Complete. [Native and loader preflight](../v3.5-approved-shallow-exposure-preflight-results.md). |
 | [48 Expand approved positive anchors](48-expand-approved-positive-anchors.md) | 21, 44, 47 | Complete. [Depth census and native reconciliation](../v3.5-approved-anchor-expansion-results.md). |
+| [49 Test whole-template thinning on three approved anchors](49-test-approved-whole-template-thinning.md) | 34, 47, 48 | Complete. [Matched technical outcomes](../v3.5-cohort-template-thinning-results.md). |
 
 ## Implementation handoff
 

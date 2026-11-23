@@ -770,3 +770,16 @@ potential whole-template thinning controls. Keep this prospective
 technical experiment separate from natural approved model inputs
 and retain the fit hold.
 [Anchor expansion and technical prescreen](v3.5-approved-anchor-expansion-results.md).
+
+### Three-donor technical thinning
+
+The fixed 32-template draw produced target model support in one
+donor's random and conditioned arms. Both were Reference, as were
+all unchanged approved anchors. The matched donor has 24 native
+Reference comparators in the corresponding support band. This is
+a technical panel of baseline misses, with no opportunity to
+estimate retention of previously recovered positives. Use a
+prespecified baseline-called stratum and score-blind realized
+support check for any further recall intervention. Keep the
+derived reads outside supervision and hold the fit.
+[Technical thinning results](v3.5-cohort-template-thinning-results.md).
