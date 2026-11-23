@@ -41,12 +41,13 @@ reasons of every panel. Rows whose required signal is unresolved are kept.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import platform
 import tempfile
 from pathlib import Path
+
+from audit_wes_alt2_cohort_low_support import digest, read_bound, unique_fields
 
 SCHEMA = "wes_alt2_template_normal_audit.v1"
 REFERENCE = "GRCh38"
@@ -74,30 +75,6 @@ NEGATIVE = "negative"
 UNRESOLVED = "unresolved"
 UNAVAILABLE = "unavailable"
 OUT_OF_SCOPE = "out_of_scope"
-
-
-def digest(payload):
-    """Return the SHA-256 hex digest of one byte payload."""
-    return hashlib.sha256(payload).hexdigest()
-
-
-def read_bound(path, expected):
-    """Read one bound input and verify its declared SHA-256."""
-    payload = Path(path).read_bytes()
-    sha256 = digest(payload)
-    if sha256 != expected:
-        raise ValueError(f"checksum mismatch for {path}")
-    return payload, {"path": str(path), "size": len(payload), "sha256": sha256}
-
-
-def unique_fields(pairs):
-    """Reject a repeated JSON field name."""
-    result = {}
-    for name, value in pairs:
-        if name in result:
-            raise ValueError(f"duplicate JSON field {name!r}")
-        result[name] = value
-    return result
 
 
 def parse_key(raw_key):
@@ -211,21 +188,13 @@ def parse_panel(raw):
     """Validate one panel object and return its canonical form."""
     if not isinstance(raw, dict):
         raise ValueError("expected panel objects")
-    name = raw.get("panel")
+    library, mode = raw.get("panel"), raw.get("mode")
+    name = f"{library}/{mode}"
     if name not in PANELS:
         raise ValueError(f"expected a panel in {list(PANELS)}, found {name!r}")
     rows = raw.get("rows")
     if not isinstance(rows, list) or not rows:
         raise ValueError(f"{name}: expected a nonempty row list")
-    donor = raw.get("donor", name.split("/")[0])
-    if not isinstance(donor, str) or not donor:
-        raise ValueError(f"{name}: expected a nonempty donor identity")
-    tumor_source = raw.get("tumor_source", name)
-    normal_source = raw.get("normal_source", donor)
-    for label, value in (("tumor_source", tumor_source),
-                         ("normal_source", normal_source)):
-        if not isinstance(value, str) or not value:
-            raise ValueError(f"{name}: expected a nonempty {label}")
     parsed, keys = [], set()
     for raw_row in rows:
         row = parse_row(raw_row)
@@ -235,9 +204,6 @@ def parse_panel(raw):
         parsed.append(row)
     return {
         "panel": name,
-        "donor": donor,
-        "tumor_source": tumor_source,
-        "normal_source": normal_source,
         "rows": parsed,
     }
 
@@ -267,55 +233,22 @@ def parse_ledger(payload):
 
 
 def check_agreement(panels):
-    """Require shared donor truth and shared evidence to agree."""
-    by_donor = {}
-    for panel in panels:
-        by_donor.setdefault(panel["donor"], []).append(panel)
-    for donor, group in sorted(by_donor.items()):
-        if len(group) < 2:
-            continue
-        first = group[0]
-        keys = {row["key"] for row in first["rows"]}
-        for panel in group[1:]:
-            other = {row["key"] for row in panel["rows"]}
-            if keys != other:
-                raise ValueError(
-                    f"{donor}: panels {first['panel']} and {panel['panel']} do "
-                    "not agree on the exact allele keys"
-                )
-            for panel_row, other_row in zip(
-                sorted(first["rows"], key=lambda row: row["key"]),
-                sorted(panel["rows"], key=lambda row: row["key"]),
-            ):
-                for field in ("highconf", "other_truth", "corrected_alt2"):
-                    if panel_row[field] != other_row[field]:
-                        raise ValueError(
-                            f"{donor}: panels {first['panel']} and "
-                            f"{panel['panel']} disagree on {field} at "
-                            f"{list(panel_row['key'])}"
-                        )
-    for field, source in (("normal", "normal_source"), ("tumor", "tumor_source")):
-        by_source = {}
-        for panel in panels:
-            by_source.setdefault(panel[source], []).append(panel)
-        for name, group in sorted(by_source.items()):
-            if len(group) < 2:
-                continue
-            for index, panel in enumerate(group):
-                for other in group[index + 1:]:
-                    other_rows = {row["key"]: row for row in other["rows"]}
-                    for row in panel["rows"]:
-                        peer = other_rows.get(row["key"])
-                        if peer is None or not row["in_scope"]:
-                            continue
-                        if row[field] is None or peer[field] is None:
-                            continue
-                        if row[field] != peer[field]:
-                            raise ValueError(
-                                f"{name}: shared {field} evidence disagrees at "
-                                f"{list(row['key'])} between {panel['panel']} and "
-                                f"{other['panel']}"
-                            )
+    """Require both LL modes to share the same site, truth and available evidence."""
+    by_name = {panel["panel"]: {row["key"]: row for row in panel["rows"]}
+               for panel in panels}
+    left, right = by_name["LL/dna"], by_name["LL/dna_rna"]
+    if left.keys() != right.keys():
+        raise ValueError("LL modes do not agree on the exact allele keys")
+    for key, row in left.items():
+        other = right[key]
+        for field in ("highconf", "other_truth", "corrected_alt2"):
+            if row[field] != other[field]:
+                raise ValueError(f"LL modes disagree on {field} at {list(key)}")
+        if row["in_scope"] and other["in_scope"]:
+            for role in ("normal", "tumor"):
+                if row[role] != other[role]:
+                    raise ValueError(f"LL modes: shared {role} evidence disagrees "
+                                     f"at {list(key)}")
 
 
 def row_groups(row):
@@ -351,7 +284,7 @@ def normal_state(normal):
         return UNAVAILABLE
     if normal["usable_templates"] < MIN_NORMAL_TEMPLATES:
         return UNRESOLVED
-    if normal["alt_templates"] >= 1 and normal["conflicting_templates"] == 0:
+    if normal["alt_templates"] > normal["conflicting_templates"]:
         return POSITIVE
     return NEGATIVE
 
@@ -405,7 +338,7 @@ def gate_for(arm, panel_rows, removed):
     if not proxies:
         reasons.append("no_baseline_corrected_alt2_fp_proxy")
         status = "inconclusive"
-    if proxies and not removed_proxies:
+    if protected and proxies and not removed_proxies:
         reasons.append("no_fp_proxy_removed")
         status = "unfavorable"
     if losses:
@@ -431,12 +364,9 @@ def build_panels(panels):
         rows = panel["rows"]
         panel_body = {
             "panel": panel["panel"],
-            "donor": panel["donor"],
-            "tumor_source": panel["tumor_source"],
-            "normal_source": panel["normal_source"],
             "rows": [],
             "groups": {
-                group: {"rows": 0, "states": {arm: {} for arm in ARMS}}
+                group: {"rows": 0, "baseline_calls": 0, "states": {arm: {} for arm in ARMS}}
                 for group in GROUPS
             },
             "arms": {},
@@ -472,6 +402,7 @@ def build_panels(panels):
             )
             for group in groups:
                 panel_body["groups"][group]["rows"] += 1
+                panel_body["groups"][group]["baseline_calls"] += row["baseline_pass"]
                 for arm in ARMS:
                     counts = panel_body["groups"][group]["states"][arm]
                     counts[states[arm]] = counts.get(states[arm], 0) + 1
@@ -531,6 +462,7 @@ def build(args):
     panel_bodies = build_panels(panels)
     implementation = digest(Path(__file__).read_bytes())
     review = Path(__file__).with_name("review_wes_alt2_templates.py")
+    helper = Path(__file__).with_name("audit_wes_alt2_cohort_low_support.py")
     return {
         "schema": SCHEMA,
         "reference": REFERENCE,
@@ -548,6 +480,7 @@ def build(args):
         "implementation": {
             "script_sha256": implementation,
             "template_review_script_sha256": digest(review.read_bytes()),
+            "helper_sha256": digest(helper.read_bytes()),
         },
         "runtime": {"python": platform.python_version()},
         "policy": {
@@ -559,8 +492,7 @@ def build(args):
             "tumor_evidence_fields": list(TUMOR_FIELDS),
             "normal_evidence_fields": list(NORMAL_FIELDS),
             "normal_signal": "normal usable templates at or above the depth "
-                             "floor with at least one ALT-bearing template and "
-                             "no conflicting template",
+                             "floor with at least one unconflicted ALT-bearing template",
             "tumor_signal": "at least one discordant ALT-bearing mate pair, "
                             "unresolved when no ALT-bearing template has both "
                             "mate ordinals observed",

@@ -71,9 +71,9 @@ def row_of(spec):
 
 def ledger_bytes(panels=None):
     panels = panels if panels is not None else [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     return json.dumps({"reference": "GRCh38", "panels": panels},
                       indent=2, sort_keys=True).encode("utf-8")
@@ -166,11 +166,11 @@ def test_reports_signals_removed_keys_and_gate(tmp_path):
 
 def test_protected_highconf_loss_is_reported_exactly(tmp_path):
     panels = [
-        {"panel": "LL/dna", "rows": [
+        {"panel": "LL", "mode": "dna", "rows": [
             row_of(spec) for spec in ROWS.items()
         ]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     rows = panels[0]["rows"]
     for row in rows:
@@ -202,9 +202,9 @@ def test_rejects_invalid_counts_and_evidence_scope(tmp_path):
         "discordant_alt_mate_templates": 2,
     }
     panels = [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     panels[0]["rows"][0]["tumor"] = broken
     path, sha = write_ledger(tmp_path, ledger_bytes(panels))
@@ -223,16 +223,16 @@ def test_rejects_invalid_counts_and_evidence_scope(tmp_path):
 
 def test_rejects_missing_panels_conflicting_truth_and_bad_booleans(tmp_path):
     path, sha = write_ledger(tmp_path, ledger_bytes([
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
     ]))
     result = invoke(tmp_path, path, sha)
     assert result.returncode == 2
     assert "expected exactly the panels" in result.stderr
 
     panels = [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     panels[0]["rows"][0]["highconf"] = True
     panels[0]["rows"][0]["other_truth"] = True
@@ -250,9 +250,9 @@ def test_rejects_missing_panels_conflicting_truth_and_bad_booleans(tmp_path):
 
 def test_rejects_ll_panels_that_disagree_on_keys_truth_or_shared_evidence(tmp_path):
     panels = [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     panels[1]["rows"] = panels[1]["rows"][:-1]
     path, sha = write_ledger(tmp_path, ledger_bytes(panels))
@@ -261,9 +261,9 @@ def test_rejects_ll_panels_that_disagree_on_keys_truth_or_shared_evidence(tmp_pa
     assert "do not agree on the exact allele keys" in result.stderr
 
     panels = [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     panels[1]["rows"][0]["normal"] = {"usable_templates": 25, "alt_templates": 1,
                                       "conflicting_templates": 0}
@@ -308,9 +308,9 @@ def test_keeps_unresolved_rows_in_the_report(tmp_path):
 @pytest.mark.parametrize("missing", ["tumor", "normal"])
 def test_requires_both_evidence_objects(tmp_path, missing):
     panels = [
-        {"panel": "LL/dna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "LL/dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
-        {"panel": "IL/dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
+        {"panel": "LL", "mode": "dna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "LL", "mode": "dna_rna", "rows": [row_of(spec) for spec in ROWS.items()]},
+        {"panel": "IL", "mode": "dna", "rows": [row_of(spec) for spec in IL_ROWS.items()]},
     ]
     for row in panels[0]["rows"]:
         row.pop(missing)
@@ -318,3 +318,37 @@ def test_requires_both_evidence_objects(tmp_path, missing):
     result = invoke(tmp_path, path, sha)
     assert result.returncode == 2
     assert f"missing required row field {missing}" in result.stderr
+
+
+def test_normal_signal_requires_one_unconflicted_template_at_coverage_floor(tmp_path):
+    ledger = json.loads(ledger_bytes())
+    for panel in ledger["panels"][:2]:
+        first = panel["rows"][0]
+        first["normal"] = {
+            "usable_templates": 20, "alt_templates": 2, "conflicting_templates": 1
+        }
+    path, sha = write_ledger(tmp_path, json.dumps(ledger).encode())
+    result = invoke(tmp_path, path, sha)
+    assert result.returncode == 0, result.stderr
+    rows = report_of(tmp_path)["panels"]["LL/dna"]["rows"]
+    assert rows[0]["signals"]["normal"] == "positive"
+
+
+def test_shared_ll_tumor_evidence_cannot_differ_or_be_missing(tmp_path):
+    ledger = json.loads(ledger_bytes())
+    ledger["panels"][1]["rows"][0]["tumor"] = None
+    path, sha = write_ledger(tmp_path, json.dumps(ledger).encode())
+    result = invoke(tmp_path, path, sha)
+    assert result.returncode == 2
+    assert "shared tumor evidence disagrees" in result.stderr
+
+
+def test_no_baseline_protected_calls_is_inconclusive(tmp_path):
+    ledger = json.loads(ledger_bytes())
+    for row in ledger["panels"][2]["rows"]:
+        row.update(baseline_pass=False, tumor=None, normal=None)
+    path, sha = write_ledger(tmp_path, json.dumps(ledger).encode())
+    result = invoke(tmp_path, path, sha)
+    assert result.returncode == 0, result.stderr
+    body = report_of(tmp_path)["panels"]["IL/dna"]
+    assert body["arms"]["primary"]["gate"]["status"] == "inconclusive"

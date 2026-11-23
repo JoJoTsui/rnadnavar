@@ -98,3 +98,15 @@ def test_opt_in_reports_missing_mate_opportunity(tmp_path):
     assert measured["status"] == "no_usable_base"
     assert measured["dual_mate_alt_templates"] == ""
     assert measured["discordant_alt_mate_templates"] == ""
+
+
+def test_opposite_mate_conflict_when_both_ordinals_also_have_alt(tmp_path):
+    path = write_bam(tmp_path, [
+        ("t1", 99, SITE, SITE, ALT),
+        ("t1", 147, SITE, SITE, ALT),
+        ("t1", 147, SITE, SITE, "A"),
+    ])
+    with pysam.AlignmentFile(str(path), "rb") as bam:
+        measured = collect(bam, CHROM, SITE, ALT, include_mate_opportunity=True)
+    assert measured["dual_mate_alt_templates"] == 1
+    assert measured["discordant_alt_mate_templates"] == 1

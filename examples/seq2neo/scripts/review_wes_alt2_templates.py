@@ -262,8 +262,11 @@ def collect(bam, chrom, locus, alt, *, include_mate_opportunity=False):
             alt_ordinals = {row[1] for row in supporting} & {0x40, 0x80}
             if len(ordinals) == 2:
                 dual_mate += 1
-                if len(alt_ordinals) == 1:
-                    discordant_mate += 1
+                contrary_ordinals = {row[1] for row in observations if row[0] != alt}
+                discordant_mate += (
+                    (0x40 in alt_ordinals and 0x80 in contrary_ordinals)
+                    or (0x80 in alt_ordinals and 0x40 in contrary_ordinals)
+                )
     result = {
         "status": "alt_observed" if count else "zero_alt",
         "usable_depth": sum(map(len, templates.values())),
