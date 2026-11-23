@@ -22,6 +22,16 @@ def row(sample_id="S1", patient_id="P1", key=("chr2", 100, "A", "G"), **override
     return record
 
 
+def stage_row(stage, sample_id="S1", patient_id="P1", key=("chr2", 100, "A", "G"),
+               **overrides):
+    """Return one non-scored row, whose measurements are all null."""
+    record = {"sample_id": sample_id, "patient_id": patient_id, "key": list(key),
+              "stage": stage, "tumor_alt": None, "normal_depth": None,
+              "normal_alt": None, "prediction": None}
+    record.update(overrides)
+    return record
+
+
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -120,11 +130,9 @@ def test_attrition_reports_every_stage_loss_in_sequence(tmp_path):
     ledger = write_ledger(
         tmp_path / "ledger.json",
         [row(key=("chr2", 100, "A", "G")),
-         row(key=("chr2", 101, "A", "G"), stage="not_nominated", prediction=None,
-             tumor_alt=None, normal_depth=None, normal_alt=None),
-         row(key=("chr2", 102, "A", "G"), stage="not_prepared", prediction=None),
-         row(key=("chr2", 103, "A", "G"), stage="not_prepared", prediction=None,
-             normal_depth=None, normal_alt=None)])
+         stage_row("not_nominated", key=("chr2", 101, "A", "G")),
+         stage_row("not_prepared", key=("chr2", 102, "A", "G")),
+         stage_row("not_prepared", key=("chr2", 103, "A", "G"))])
     result = invoke(tmp_path, ledger)
     assert result.returncode == 0, result.stderr
     report = load_report(tmp_path)
@@ -141,13 +149,17 @@ def test_attrition_reports_every_stage_loss_in_sequence(tmp_path):
 
     steps = {step["step"]: step for step in attrition["steps"]}
     assert [step["step"] for step in attrition["steps"]] == [
-        "nomination", "preparation", "scoring", "normal_evidence", "class_screening"]
+        "nomination", "preparation", "scoring", "normal_evidence", "tumor_alt_gate",
+        "class_screening"]
     assert steps["nomination"]["input"] == 4
     assert steps["nomination"]["passed"] == 3
     assert steps["preparation"]["input"] == 3
     assert steps["preparation"]["passed"] == 1
     assert steps["scoring"]["passed"] == 1
     assert steps["normal_evidence"]["passed"] == 1
+    assert steps["tumor_alt_gate"]["input"] == 1
+    assert steps["tumor_alt_gate"]["failed"] == 0
+    assert steps["tumor_alt_gate"]["passed"] == 1
     assert steps["class_screening"]["review_candidates"] == 1
     assert steps["class_screening"]["measured_negatives"] == 0
 
@@ -305,8 +317,90 @@ def test_scored_row_without_prediction_is_rejected(tmp_path):
 
 def test_non_scored_row_with_prediction_is_rejected(tmp_path):
     ledger = write_ledger(tmp_path / "ledger.json",
-                          [row(stage="not_prepared", prediction="Somatic")])
+                          [stage_row("not_prepared", prediction="Somatic")])
     assert "prediction" in failure(tmp_path, ledger)
+
+
+def test_non_scored_row_with_a_measurement_is_rejected(tmp_path):
+    ledger = write_ledger(tmp_path / "ledger.json",
+                          [stage_row("not_prepared", tumor_alt=2)])
+    assert "tumor_alt" in failure(tmp_path, ledger)
+
+    ledger = write_ledger(tmp_path / "ledger.json",
+                          [stage_row("not_nominated", normal_depth=30, normal_alt=0)])
+    assert "normal" in failure(tmp_path, ledger)
+
+    ledger = write_ledger(tmp_path / "ledger.json",
+                          [stage_row("not_prepared", normal_alt=3)])
+    assert "normal_alt" in failure(tmp_path, ledger)
+
+
+def test_tumor_alt_gate_rejects_every_count_but_exactly_two(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [row(key=("chr2", 100, "A", "G"), tumor_alt=2),
+         row(key=("chr2", 101, "A", "G"), tumor_alt=1),
+         row(key=("chr2", 102, "A", "G"), tumor_alt=3),
+         row(key=("chr2", 103, "A", "G"), tumor_alt=0)])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    gate = report["attrition"]["tumor_alt_gate"]
+    assert gate["input"] == 4
+    assert gate["failed"] == 3
+    assert gate["passed"] == 1
+    outcomes = {tuple(item["key"]): item["outcome"] for item in report["row_outcomes"]}
+    assert outcomes[("chr2", 100, "A", "G")] == "review_candidate"
+    assert outcomes[("chr2", 101, "A", "G")] == "tumor_alt_not_two"
+    assert outcomes[("chr2", 102, "A", "G")] == "tumor_alt_not_two"
+    assert outcomes[("chr2", 103, "A", "G")] == "tumor_alt_not_two"
+    assert len(report["review_candidates"]) == 1
+
+
+def test_a_row_that_fails_a_gate_is_not_a_measured_negative(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [row(key=("chr2", 100, "A", "G"), prediction="Reference", tumor_alt=3),
+         row(key=("chr2", 101, "A", "G"), prediction="Reference", normal_depth=10),
+         row(key=("chr2", 102, "A", "G"), prediction="Germline")])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    assert report["attrition"]["measured_negatives"] == 1
+    totals = report["attrition"]["class_totals"]
+    assert totals["eligible"] == {"Reference": 0, "Germline": 1, "Somatic": 0}
+    assert totals["ineligible"] == {"Reference": 2, "Germline": 0, "Somatic": 0}
+    assert totals["scored"] == {"Reference": 2, "Germline": 1, "Somatic": 0}
+    assert report["attrition"]["eligible_scored_rows"] == 1
+    assert report["attrition"]["ineligible_scored_rows"] == 2
+
+
+def test_class_step_accounting_is_exact(tmp_path):
+    ledger = write_ledger(
+        tmp_path / "ledger.json",
+        [row(key=("chr2", 100, "A", "G")),
+         row(key=("chr2", 101, "A", "G"), prediction="Reference"),
+         row(key=("chr2", 102, "A", "G"), prediction="Germline"),
+         row(key=("chr2", 103, "A", "G"), tumor_alt=5),
+         row(key=("chr2", 104, "A", "G"), normal_depth=0, normal_alt=0),
+         stage_row("not_nominated", key=("chr2", 105, "A", "G")),
+         stage_row("not_prepared", key=("chr2", 106, "A", "G"))])
+    result = invoke(tmp_path, ledger)
+    assert result.returncode == 0, result.stderr
+    report = load_report(tmp_path)
+
+    steps = report["attrition"]["steps"]
+    for previous, current in zip(steps, steps[1:]):
+        assert current["input"] == previous["passed"]
+    assert steps[-1]["review_candidates"] + steps[-1]["measured_negatives"] == \
+        steps[-1]["input"]
+    assert steps[3]["failed"] == 1
+    assert steps[4]["failed"] == 1
+    assert steps[4]["passed"] == 3
+    assert report["attrition"]["measured_negatives"] == 2
+    assert len(report["review_candidates"]) == 1
 
 
 def test_non_primary_chromosome_is_rejected(tmp_path):

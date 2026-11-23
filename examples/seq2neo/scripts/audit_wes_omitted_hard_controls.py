@@ -28,19 +28,23 @@ appear only once. Counts are integers: a boolean is not a count. The normal
 depth and ALT count are either both null or both nonnegative integers, the
 normal ALT count may not exceed the depth, and a depth of zero with an ALT
 count of zero is a measured shallow normal rather than an unavailable
-normal. A non-scored row carries all three measurements and a null
-prediction. A scored row carries a nonnegative tumor ALT count and one
-supported prediction.
+normal. A non-scored row carries null measurements and a null prediction,
+so a measurement on a row that never reached the frozen model is rejected
+rather than counted. A scored row carries a nonnegative tumor ALT count and
+one supported prediction.
 
 The screening attrition is sequential and complete. Nomination and
 preparation failures are reported separately. Among scored rows the normal
 evidence is checked first, and an unavailable normal, a low normal and an
-observed normal ALT count are reported as separate losses. The class totals
-of the scored rows are reported conditional on that eligibility. A scored
-Somatic row with a tumor ALT count of exactly two, a normal ALT count of
-zero and a normal depth of at least twenty enters the review queue
-`review_candidates` as an exact review key. Every other scored row is a
-measured negative screening outcome.
+observed normal ALT count are reported as separate losses. The tumor ALT
+count is then gated separately: only a tumor ALT count of exactly two
+passes that gate. The class totals of the scored rows are reported
+conditional on both gates, and the raw class totals of every scored row are
+preserved alongside them. A scored Somatic row that passes both gates
+enters the review queue `review_candidates` as an exact review key. Every
+other row that passes both gates is a measured negative screening outcome;
+a row that fails either gate is a measured loss and is never a measured
+negative.
 
 The report publishes the bound input hash, the bound checkpoint digest, the
 exact per-row outcomes, the deterministic review queue and the full
@@ -49,70 +53,39 @@ negative and authorizes no training.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import platform
+import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import audit_wes_alt2_cohort_low_support as cohort  # noqa: E402
+
+digest = cohort.digest
+read_bound = cohort.read_bound
+parse_identity = cohort.parse_identity
+unique_fields = cohort.unique_fields
 
 SCHEMA = "wes_alt2_omitted_hard_controls.v1"
 REFERENCE = "GRCh38"
 TRAIN_CHROMOSOMES = tuple(f"chr{index}" for index in range(2, 21))
 STAGES = ("not_nominated", "not_prepared", "scored")
 PREDICTIONS = ("Reference", "Germline", "Somatic")
-BASES = ("A", "C", "G", "T")
 EXACT_TUMOR_ALT = 2
 MINIMUM_NORMAL_DEPTH = 20
 ROW_FIELDS = ("sample_id", "patient_id", "key", "stage", "tumor_alt",
               "normal_depth", "normal_alt", "prediction")
 
 
-def digest(payload):
-    """Return the SHA-256 hex digest of one byte payload."""
-    return hashlib.sha256(payload).hexdigest()
-
-
-def read_bound(path, expected):
-    """Read one bound input and verify its declared SHA-256."""
-    payload = Path(path).read_bytes()
-    sha256 = digest(payload)
-    if sha256 != expected:
-        raise ValueError(f"checksum mismatch for {path}")
-    return payload, {"path": str(path), "size": len(payload), "sha256": sha256}
-
-
-def unique_fields(pairs):
-    """Reject a repeated JSON field name."""
-    result = {}
-    for name, value in pairs:
-        if name in result:
-            raise ValueError(f"duplicate JSON field {name!r}")
-        result[name] = value
-    return result
-
-
-def parse_identity(value, label):
-    """Validate one sample or patient identity."""
-    if not isinstance(value, str) or not value:
-        raise ValueError(f"expected a nonempty {label} identity")
-    return value
-
-
 def parse_key(raw_key):
-    """Validate one exact four-element allele key on a primary chromosome."""
-    if not isinstance(raw_key, list) or len(raw_key) != 4:
-        raise ValueError(f"expected a four-element allele key, got {raw_key!r}")
-    chrom, position, ref, alt = raw_key
-    if not isinstance(chrom, str) or not chrom:
-        raise ValueError(f"invalid canonical SNV {raw_key!r}")
-    if type(position) is not int or position < 1:
-        raise ValueError(f"invalid canonical SNV {raw_key!r}")
-    if ref not in BASES or alt not in BASES or ref == alt:
-        raise ValueError(f"invalid canonical SNV {raw_key!r}")
-    if chrom not in TRAIN_CHROMOSOMES:
-        raise ValueError(f"chromosome {chrom} is not a primary train chromosome")
-    return (chrom, position, ref, alt)
+    """Validate an exact allele key on a primary chromosome."""
+    key = cohort.parse_key(raw_key, "hard omission")
+    if key[0] not in TRAIN_CHROMOSOMES:
+        raise ValueError(f"chromosome {key[0]} is not a primary train chromosome")
+    return key
 
 
 def parse_count(value, label, key, *, required=False):
@@ -186,6 +159,11 @@ def parse_ledger(payload):
             raise ValueError(f"expected a null prediction for the {stage} row "
                              f"{sample_id} at {list(key)}")
 
+        if not scored:
+            for field in ("tumor_alt", "normal_depth", "normal_alt"):
+                if raw[field] is not None:
+                    raise ValueError(f"expected a null {field} for the {stage} row "
+                                     f"{sample_id} at {list(key)}")
         tumor_alt = parse_count(raw["tumor_alt"], "tumor_alt", list(key), required=scored)
         normal_depth = parse_count(raw["normal_depth"], "normal_depth", list(key))
         normal_alt = parse_count(raw["normal_alt"], "normal_alt", list(key))
@@ -214,10 +192,10 @@ def screen_row(record):
         return "low_normal"
     if record["normal_alt"] != 0:
         return "normal_alt_observed"
+    if record["tumor_alt"] != EXACT_TUMOR_ALT:
+        return "tumor_alt_not_two"
     if record["prediction"] == "Somatic":
-        if record["tumor_alt"] == EXACT_TUMOR_ALT:
-            return "review_candidate"
-        return "somatic_excluded_by_tumor_alt"
+        return "review_candidate"
     return "measured_negative"
 
 
@@ -229,25 +207,35 @@ def summarize(records):
     preparation_passed = nomination_passed - preparation_failed
     scored = [record for record in records if record["stage"] == "scored"]
 
-    unavailable = sum(1 for record in scored if record["normal_depth"] is None)
-    low = sum(1 for record in scored
-              if record["normal_depth"] is not None
-              and record["normal_depth"] < MINIMUM_NORMAL_DEPTH)
-    alt_observed = sum(1 for record in scored
-                       if record["normal_depth"] is not None
-                       and record["normal_depth"] >= MINIMUM_NORMAL_DEPTH
-                       and record["normal_alt"] != 0)
-    eligible = [record for record in scored
-                if record["normal_depth"] is not None
-                and record["normal_depth"] >= MINIMUM_NORMAL_DEPTH
-                and record["normal_alt"] == 0]
-    ineligible = [record for record in scored if record not in eligible]
-
-    def class_totals(rows):
-        totals = {name: 0 for name in PREDICTIONS}
-        for record in rows:
-            totals[record["prediction"]] += 1
-        return totals
+    class_totals_scored = {name: 0 for name in PREDICTIONS}
+    class_totals_eligible = {name: 0 for name in PREDICTIONS}
+    class_totals_ineligible = {name: 0 for name in PREDICTIONS}
+    unavailable = low = alt_observed = tumor_alt_failed = 0
+    normal_passed = 0
+    eligible = []
+    for record in scored:
+        prediction = record["prediction"]
+        class_totals_scored[prediction] += 1
+        if record["normal_depth"] is None:
+            unavailable += 1
+            class_totals_ineligible[prediction] += 1
+            continue
+        if record["normal_depth"] < MINIMUM_NORMAL_DEPTH:
+            low += 1
+            class_totals_ineligible[prediction] += 1
+            continue
+        if record["normal_alt"] != 0:
+            alt_observed += 1
+            class_totals_ineligible[prediction] += 1
+            continue
+        normal_passed += 1
+        if record["tumor_alt"] != EXACT_TUMOR_ALT:
+            tumor_alt_failed += 1
+            class_totals_ineligible[prediction] += 1
+            continue
+        eligible.append(record)
+        class_totals_eligible[prediction] += 1
+    ineligible_count = len(scored) - len(eligible)
 
     outcomes, candidates = [], []
     for record in sorted(records, key=lambda item: (item["sample_id"], item["key"])):
@@ -278,8 +266,6 @@ def summarize(records):
     candidates.sort(key=lambda item: (item["sample_id"], item["key"]))
 
     measured_negatives = sum(1 for item in outcomes if item["outcome"] == "measured_negative")
-    excluded_by_tumor_alt = sum(1 for item in outcomes
-                                if item["outcome"] == "somatic_excluded_by_tumor_alt")
 
     attrition = {
         "total_rows": len(records),
@@ -290,13 +276,21 @@ def summarize(records):
             "unavailable": unavailable,
             "low": low,
             "alt_observed": alt_observed,
+            "passed": normal_passed,
             "eligible": len(eligible),
         },
+        "tumor_alt_gate": {
+            "input": normal_passed,
+            "failed": tumor_alt_failed,
+            "passed": len(eligible),
+            "exact_tumor_alt": EXACT_TUMOR_ALT,
+        },
         "eligible_scored_rows": len(eligible),
-        "class_totals": {"eligible": class_totals(eligible),
-                         "ineligible": class_totals(ineligible)},
+        "ineligible_scored_rows": ineligible_count,
+        "class_totals": {"scored": class_totals_scored,
+                         "eligible": class_totals_eligible,
+                         "ineligible": class_totals_ineligible},
         "measured_negatives": measured_negatives,
-        "somatic_excluded_by_tumor_alt": excluded_by_tumor_alt,
         "review_candidates": len(candidates),
         "steps": [
             {"step": "nomination", "input": len(records),
@@ -305,7 +299,9 @@ def summarize(records):
              "failed": preparation_failed, "passed": preparation_passed},
             {"step": "scoring", "input": preparation_passed, "passed": len(scored)},
             {"step": "normal_evidence", "input": len(scored),
-             "failed": unavailable + low + alt_observed, "passed": len(eligible)},
+             "failed": unavailable + low + alt_observed, "passed": normal_passed},
+            {"step": "tumor_alt_gate", "input": normal_passed,
+             "failed": tumor_alt_failed, "passed": len(eligible)},
             {"step": "class_screening", "input": len(eligible),
              "review_candidates": len(candidates),
              "measured_negatives": measured_negatives},
@@ -359,7 +355,10 @@ def build(args):
                  "mutation, no negative admission, no independent truth claim",
         "inputs": {"ledger": binding},
         "checkpoint": {"checkpoint_sha256": checkpoint},
-        "implementation": {"script_sha256": digest(Path(__file__).read_bytes())},
+        "implementation": {
+            "script_sha256": digest(Path(__file__).read_bytes()),
+            "shared_helper_sha256": digest(Path(cohort.__file__).read_bytes()),
+        },
         "runtime": {"python": platform.python_version()},
         "policy": {
             "primary_train_chromosomes": list(TRAIN_CHROMOSOMES),
@@ -367,12 +366,20 @@ def build(args):
             "predictions": list(PREDICTIONS),
             "exact_tumor_alt": EXACT_TUMOR_ALT,
             "minimum_normal_depth": MINIMUM_NORMAL_DEPTH,
+            "gates": ["normal_evidence", "tumor_alt_gate"],
             "review_rule": "scored Somatic with tumor ALT exactly two, normal ALT zero "
                            "and normal depth at least twenty",
+            "class_totals": "eligible and ineligible class totals are conditional on both "
+                            "gates; the raw class totals of every scored row are preserved",
+            "measured_negative": "a non-Somatic scored row that passes both gates; a row "
+                                 "that fails either gate is a measured loss",
             "missing_evidence": "an unavailable normal is a measured loss, not a negative",
             "zero_normal": "a depth of zero with an ALT count of zero is a measured "
                            "shallow normal and stays ineligible",
-            "non_somatic_scored_row": "a measured negative screening outcome",
+            "non_somatic_scored_row": "a measured negative screening outcome when it "
+                                      "passes both gates",
+            "non_scored_row": "a non-scored row carries null measurements and a null "
+                              "prediction",
             "negative_admission": "outside this CLI; affirmative evidence and a qualified "
                                   "supplement are required",
         },
