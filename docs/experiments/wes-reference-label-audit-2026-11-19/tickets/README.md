@@ -139,3 +139,5 @@ Ticket 84 is complete. The [balanced shallow-normal pilot](../v3.5-balanced-shal
 Ticket 85 is complete. The [shared support audit](../v3.5-shared-shallow-support-results.md) released 18 verified retained-ALT Germline views for model testing.
 
 Ticket 86 is complete. The [retained-ALT donor expansion](../v3.5-retained-alt-donor-expansion-results.md) released 39 verified test views and covers all three held folds across distinct tumor support cells.
+
+Ticket 87 is complete. The [low-support model-test panel](../v3.5-low-tumor-support-overlap-results.md) covers five donors and all three held folds in the same low-tumor-support cell.
