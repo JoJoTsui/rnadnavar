@@ -149,3 +149,5 @@ Ticket 89 is complete. The [symmetric paired fit](../v3.5-symmetric-donor-fit-re
 Ticket 90 is complete. The [native fragment-input pilot](../v3.5-native-fragment-input-pilot-results.md) released verified sidecars and kept the frozen model after the paired protection failure.
 
 Ticket 91 is complete. The [geometry contrast bank](../v3.5-native-geometry-contrast-results.md) released 278 model-test views and a matched 128-view opt-in weak-label subset.
+
+Ticket 92 is complete. The [matched geometry fit](../v3.5-matched-geometry-projection-fit-results.md) left held calls unchanged and kept the frozen checkpoint after a protected stress loss.
