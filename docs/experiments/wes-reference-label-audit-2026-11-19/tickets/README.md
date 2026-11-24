@@ -153,3 +153,5 @@ Ticket 91 is complete. The [geometry contrast bank](../v3.5-native-geometry-cont
 Ticket 92 is complete. The [matched geometry fit](../v3.5-matched-geometry-projection-fit-results.md) left held calls unchanged and kept the frozen checkpoint after a protected stress loss.
 
 Ticket 93 is complete. The [split-normal replay](../v3.5-normal-split-controls-results.md) released 378 views across five donors and found zero controls in the strict RefCall ALT2 support stratum.
+
+Ticket 94 is complete. The [complementary-label pilot](../v3.5-complementary-normal-fit-results.md) released opt-in controls across four donors, reproduced the technical gains after isolating support screening, and retained the frozen checkpoint after the protected stress failure.
