@@ -70,6 +70,7 @@ execute on the study inputs.
 | [60 Verify novel omission evidence](60-census-novel-omission-evidence.md) | 59 | Complete. [Multi-donor diagnostic and training decision](../v3.5-novel-omission-census-results.md). |
 | [61 Trace distinct-template residual errors](61-distinct-template-residual-diagnostic.md) | 60 | Complete. [100-row model-test manifest and decision](../v3.5-distinct-template-omission-results.md). |
 | [62 Test fragment-aware inputs](62-fragment-representation-paired-test.md) | 61 | Complete. [Paired model-test results](../v3.5-fragment-representation-results.md). |
+| [63 Fit the additive fragment adapter](63-additive-fragment-adapter.md) | 62 | Complete. [Matched fit, benchmark, and decision](../v3.5-additive-fragment-adapter-results.md). |
 
 ## Implementation handoff
 
