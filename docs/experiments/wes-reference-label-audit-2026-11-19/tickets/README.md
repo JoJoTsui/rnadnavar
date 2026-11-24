@@ -145,3 +145,5 @@ Ticket 87 is complete. The [low-support model-test panel](../v3.5-low-tumor-supp
 Ticket 88 is complete. The [symmetric training bank](../v3.5-symmetric-training-bank-results.md) released 31 exact weak-label pairs across four donors for opt-in use.
 
 Ticket 89 is complete. The [symmetric paired fit](../v3.5-symmetric-donor-fit-results.md) reduced held Germline miscalls but failed one protected stress observation.
+
+Ticket 90 is complete. The [native fragment-input pilot](../v3.5-native-fragment-input-pilot-results.md) released verified sidecars and kept the frozen model after the paired protection failure.
