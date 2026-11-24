@@ -127,3 +127,5 @@ decision without launching scoring. The current
 [confirmation record](../confirmation-2026-11-21/confirmation.md) is held.
 
 Ticket 80 is complete. The [protected SEQC2 recall check](../v3.5-normal-evidence-protected-exposure-results.md) found six protected Somatic-to-Germline flips in the stress views. Keep the locked branch out of the model-testing path.
+
+Ticket 81 is complete. The [weak Reference final-layer ablation](../v3.5-weak-reference-ablation-results.md) changed zero exploratory cohort calls and retained every baseline Somatic call in the protected panel.
