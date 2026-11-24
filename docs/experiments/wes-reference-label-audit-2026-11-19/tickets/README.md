@@ -131,3 +131,5 @@ Ticket 80 is complete. The [protected SEQC2 recall check](../v3.5-normal-evidenc
 Ticket 81 is complete. The [weak Reference final-layer ablation](../v3.5-weak-reference-ablation-results.md) changed zero exploratory cohort calls and retained every baseline Somatic call in the protected panel.
 
 Ticket 82 is complete. The [normal-null replay](../v3.5-normal-null-pilot-results.md) published 126 native test features and admitted zero training targets.
+
+Ticket 83 is complete. The [shallow-normal Germline supplement](../v3.5-shallow-germline-supplement-results.md) includes 141 opt-in weak views. All three trial heads failed the frozen protected recall gate.
