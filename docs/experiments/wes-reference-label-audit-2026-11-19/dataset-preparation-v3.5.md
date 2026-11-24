@@ -896,3 +896,15 @@ labels and physical feature cache were reused. This provides a
 start for a broad ALT2 exposure test. The official new-label
 supplement and formal patient-level fit remain held.
 [Trainable subset and launch guide](v3.5-approved-alt2-supplement-results.md).
+
+### Larger approved ALT2 training reservoir and small paired fit
+
+The training reservoir includes 611 approved Reference rows
+with covered, model-normal ALT zero across eight donors. It
+includes 53 shallow-model-tumor-depth rows across six donors.
+The separate 12-pair approved exposure test completed both
+matched continuations and LL/IL evaluations. It did not
+establish a reduction in FP proxies versus the frozen
+checkpoint at preserved recall. Keep the official new-label
+admission and fit held.
+[Training input and paired results](v3.5-approved-training-pool-and-exposure-test.md).
