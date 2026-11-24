@@ -78,6 +78,7 @@ execute on the study inputs.
 | [68 Mask unlabeled supervision](68-mask-supplement-supervision.md) | 67 | Complete. [Native gradient checks and training boundary](../v3.5-masked-supervision-results.md). |
 | [69 Verify optimizer-window parity](69-supplement-optimizer-parity.md) | 68 | Complete. [Native output and AdamW parity](../v3.5-supplement-optimizer-results.md). |
 | [70 Audit LL and IL protected retention](70-paired-retention-gate.md) | 69 | Complete. [Paired assessment](../v3.5-paired-retention-gate-results.md). |
+| [71 Check technical transfer across donors](71-technical-donor-transfer.md) | 70 | Complete. [Donor folds and launch record](../v3.5-technical-donor-transfer-results.md). |
 
 ## Implementation handoff
 
