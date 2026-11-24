@@ -81,6 +81,7 @@ execute on the study inputs.
 | [71 Check technical transfer across donors](71-technical-donor-transfer.md) | 70 | Complete. [Donor folds and launch record](../v3.5-technical-donor-transfer-results.md). |
 | [72 Package weak Reference controls](72-weak-reference-control-pilot.md) | 61, 71 | Complete. [Weak targets and model smoke](../v3.5-weak-reference-pilot-results.md). |
 | [73 Expand the cohort ALT2 model-test set](73-expand-distinct-template-test.md) | 61, 67, 72 | Complete. [249-row model-test handoff](../v3.5-distinct-template-expansion-results.md). |
+| [74 Qualify cohort model disagreements](74-hard-disagreement-qualification.md) | 72, 73 | Complete. [74 model-test packets and admission outcomes](../v3.5-hard-disagreement-qualification-results.md). |
 
 ## Implementation handoff
 

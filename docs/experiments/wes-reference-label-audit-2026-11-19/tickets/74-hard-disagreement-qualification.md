@@ -2,6 +2,8 @@
 
 **Blocked by** tickets 72 and 73 and the completed 10k cohort replay.
 
-- [ ] Freeze the checksum-bound donor-balanced review set.
-- [ ] Reconcile DNA and RNA evidence, the frozen scores, and weak-label gates.
-- [ ] Publish model-test features and report overlap with positive controls.
+- [x] Freeze the checksum-bound donor-balanced review set.
+- [x] Reconcile DNA and RNA evidence, the frozen scores, and weak-label gates.
+- [x] Publish model-test features and report overlap with positive controls.
+
+[Spec](../v3.5-hard-disagreement-qualification-spec.md) · [Results](../v3.5-hard-disagreement-qualification-results.md).
