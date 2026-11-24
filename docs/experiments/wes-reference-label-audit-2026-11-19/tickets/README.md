@@ -75,6 +75,7 @@ execute on the study inputs.
 | [65 Test auxiliary fragment reliability](65-aux-fragment-reliability.md) | 64 | Complete. [Technical fit and held testing](../v3.5-aux-fragment-reliability-results.md). |
 | [66 Add exact fragment encoder inputs](66-exact-fragment-encoder.md) | 65 | Complete. [Paired replay and multi-sample handoff](../v3.5-exact-fragment-encoder-results.md). |
 | [67 Test batches across donors](67-fragment-multisample.md) | 66 | Complete. [Mixed-donor receipt and training boundary](../v3.5-fragment-multisample-results.md). |
+| [68 Mask unlabeled supervision](68-mask-supplement-supervision.md) | 67 | Complete. [Native gradient checks and training boundary](../v3.5-masked-supervision-results.md). |
 
 ## Implementation handoff
 
