@@ -125,3 +125,5 @@ can freeze a packet and authenticate released training and scoring results.
 The [confirmation recorder](../wes-alt2-confirmation-cli.md) consumes its
 decision without launching scoring. The current
 [confirmation record](../confirmation-2026-11-21/confirmation.md) is held.
+
+Ticket 80 is complete. The [protected SEQC2 recall check](../v3.5-normal-evidence-protected-exposure-results.md) found six protected Somatic-to-Germline flips in the stress views. Keep the locked branch out of the model-testing path.

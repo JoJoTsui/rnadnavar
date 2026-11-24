@@ -2,6 +2,9 @@
 
 **Blocked by** ticket 79, complete.
 
-- [ ] Freeze and bind the full LL/IL truth-region screen.
-- [ ] Create observed-ALT-preserving normal stress inputs and score the locked branch.
-- [ ] Reconcile losses and coverage and record the advancement decision.
+- [x] Freeze and bind the full LL/IL truth-region screen.
+- [x] Create observed-ALT-preserving normal stress inputs and score the locked branch.
+- [x] Reconcile losses and coverage and record the advancement decision.
+
+Result: the locked branch failed the protected recall stress gate.
+[Evidence and decision](../v3.5-normal-evidence-protected-exposure-results.md).
