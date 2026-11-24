@@ -133,3 +133,5 @@ Ticket 81 is complete. The [weak Reference final-layer ablation](../v3.5-weak-re
 Ticket 82 is complete. The [normal-null replay](../v3.5-normal-null-pilot-results.md) published 126 native test features and admitted zero training targets.
 
 Ticket 83 is complete. The [shallow-normal Germline supplement](../v3.5-shallow-germline-supplement-results.md) includes 141 opt-in weak views. All three trial heads failed the frozen protected recall gate.
+
+Ticket 84 is complete. The [balanced shallow-normal pilot](../v3.5-balanced-shallow-normal-results.md) published 142 positive controls. The fitted heads failed the protected recall gate.

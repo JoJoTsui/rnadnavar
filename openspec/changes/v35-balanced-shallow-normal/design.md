@@ -30,3 +30,24 @@ held positives in shared support, and the depth 10–19, one-normal-ALT
 stratum has positives across multiple usable donors. Otherwise
 publish test-only controls and leave the official fit held. SEQC2
 stays evaluation only.
+
+## Observed-ALT bridge qualification
+
+The score-blind census found one donor fold lacks natural positive
+representation in the retained-ALT stratum. Before inspecting model
+scores, extend the derived panel using only mapped tumor and normal
+BAMs with current indexes or indexes independently rebuilt with
+identical bytes. Verify original DNA pre-cap support against the cache.
+Prioritize deeper weak Somatic controls with low normal ALT fraction,
+moderate tumor support and no Germline allele overlap. In a subset of
+normal fragments, retain one already observed ALT-bearing fragment and
+exclude other observed focal ALT fragments. Score only measured
+10–19 normal reads with one ALT, holding tumor tensors and reference
+fixed. Keep natural positives and derived variants separately tagged.
+This tests a controlled scenario rather than natural prevalence.
+
+Keep the locked three donor folds. Advance only if both classes have
+shared cells and each held fold has a positive retained-ALT observation.
+Use equal total weight for the two classes, weight repeated views by
+locus in each class, preserve the teacher anchor objective and the
+20-step schedule. Check all heads against the frozen protected panel.

@@ -2,7 +2,9 @@
 
 **Blocked by** ticket 83, complete.
 
-- [ ] Freeze the historical-positive rule and audit support by donor fold.
-- [ ] Verify the native tester and publish the promotion decision.
+- [x] Freeze the historical-positive rule and audit support by donor fold.
+- [x] Verify the native tester and publish the promotion decision.
 
 [Design](../../../../openspec/changes/v35-balanced-shallow-normal/design.md).
+
+[Dataset and decision](../v3.5-balanced-shallow-normal-results.md).
