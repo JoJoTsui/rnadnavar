@@ -11,7 +11,7 @@ observed fragment identities and reciprocal pair geometry with the
 existing MQ/BQ20 extractor. Require identical native pre-cap counts
 and exact high-quality usable/ALT counts. Hold the normal tensors,
 normal pre-cap depth 10–19 and ALT one, RNA absence and reference fixed.
-Only tumor ALT anchor geometry changes. Both configurations remain
+The observed ALT anchor alignments and their geometry change together. Both configurations remain
 technical observations from the same source allele.
 
 Publish all verified within-allele pairs for model testing. For
