@@ -84,6 +84,7 @@ execute on the study inputs.
 | [74 Qualify cohort model disagreements](74-hard-disagreement-qualification.md) | 72, 73 | Complete. [74 model-test packets and admission outcomes](../v3.5-hard-disagreement-qualification-results.md). |
 | [75 Recheck priority indexes and normals](75-distinct-fragment-provenance.md) | 74 | Complete. [Index-rechecked priority handoff](../v3.5-distinct-fragment-provenance-results.md). |
 | [76 Publish the exploratory supplement](76-release-exploratory-supplement.md) | 72–75 | Complete. [Consolidated model-test release](../v3.5-exploratory-release-results.md). |
+| [77 Audit Germline disagreements](77-audit-germline-disagreements.md) | 74, 76 | Complete. [Separate normal-support audit](../v3.5-germline-disagreement-audit-results.md). |
 
 ## Implementation handoff
 
