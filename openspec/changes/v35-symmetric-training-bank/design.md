@@ -27,3 +27,16 @@ weak labels and separate default ignore targets. Preserve mismatch
 and exclusion ledgers. Verify packed collation and finite training
 loss/backpropagation in the optimization checkout without changing
 weights. No model fit, SEQC2, FD or HG008 in this packaging task.
+
+## Alignment-count-aware secondary draw
+
+Preserve the completed 12-normal-fragment bank. On the same frozen
+source frame, try a separate symmetric normal draw with ten focal
+fragments and an anchor contributing exactly one native ALT
+alignment. Use the same seed and rank the non-ALT fragments by hash.
+If the selected fragments would contribute more than 19 accepted
+normal alignments, choose the lowest alignment counts first with hash
+ties. Retain the existing tumor draw and realized native support
+gates. This change uses the primary source-support failures, with no
+holdout labels or predictions in its choices. Package the recipes
+separately because their source alleles and support draws can overlap.
