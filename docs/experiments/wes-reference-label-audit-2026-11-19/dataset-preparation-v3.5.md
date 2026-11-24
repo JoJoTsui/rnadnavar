@@ -843,3 +843,14 @@ optimization worktree, with substantial RNA support imbalance.
 The available cohort cannot support the proposed patient-separated
 transfer comparison. Keep the exact-depth design and fit hold.
 [Broader-depth transfer results](v3.5-broader-depth-transfer-results.md).
+
+### RNA conflict at the transfer control
+
+The six model RNA ALT observations on the same-band Reference
+came from six reciprocal REF/ALT mate pairs, with zero ALT-only
+templates. Existing targeted HISAT2 realignment retained REF
+coverage with zero ALT at the locus. The exact historical
+weak-label release approval reconciled separately from the
+read disagreement. Keep this candidate in review and preserve
+the current fit hold and recall regression panels.
+[RNA evidence and release scope](v3.5-rna-allele-conflict-results.md).
