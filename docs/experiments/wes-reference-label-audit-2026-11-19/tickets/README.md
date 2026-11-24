@@ -77,6 +77,7 @@ execute on the study inputs.
 | [67 Test batches across donors](67-fragment-multisample.md) | 66 | Complete. [Mixed-donor receipt and training boundary](../v3.5-fragment-multisample-results.md). |
 | [68 Mask unlabeled supervision](68-mask-supplement-supervision.md) | 67 | Complete. [Native gradient checks and training boundary](../v3.5-masked-supervision-results.md). |
 | [69 Verify optimizer-window parity](69-supplement-optimizer-parity.md) | 68 | Complete. [Native output and AdamW parity](../v3.5-supplement-optimizer-results.md). |
+| [70 Audit LL and IL protected retention](70-paired-retention-gate.md) | 69 | Complete. [Paired assessment](../v3.5-paired-retention-gate-results.md). |
 
 ## Implementation handoff
 
