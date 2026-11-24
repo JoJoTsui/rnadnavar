@@ -886,3 +886,13 @@ arrays. Freeze them as technical retention controls. IL remains
 DNA-only in the existing archive. The LL controls add no
 patient-independent cohort support. Keep the official fit held.
 [Natural SEQC2 recall opportunities](v3.5-seqc2-rna-recall-opportunity-results.md).
+
+### Approved ALT2 supplement for model testing
+
+A by-reference exploratory package contains 34 released allele
+rows across 12 aliquots and 10 donors. The two donor-grouped
+subsets loaded in the optimization worktree. The original weak
+labels and physical feature cache were reused. This provides a
+start for a broad ALT2 exposure test. The official new-label
+supplement and formal patient-level fit remain held.
+[Trainable subset and launch guide](v3.5-approved-alt2-supplement-results.md).
