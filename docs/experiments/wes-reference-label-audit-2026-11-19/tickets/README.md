@@ -143,3 +143,5 @@ Ticket 86 is complete. The [retained-ALT donor expansion](../v3.5-retained-alt-d
 Ticket 87 is complete. The [low-support model-test panel](../v3.5-low-tumor-support-overlap-results.md) covers five donors and all three held folds in the same low-tumor-support cell.
 
 Ticket 88 is complete. The [symmetric training bank](../v3.5-symmetric-training-bank-results.md) released 31 exact weak-label pairs across four donors for opt-in use.
+
+Ticket 89 is complete. The [symmetric paired fit](../v3.5-symmetric-donor-fit-results.md) reduced held Germline miscalls but failed one protected stress observation.

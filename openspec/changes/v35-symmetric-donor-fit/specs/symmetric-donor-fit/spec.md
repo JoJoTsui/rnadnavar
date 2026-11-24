@@ -18,3 +18,9 @@ SHALL be the intervention.
 
 The trial SHALL report every paired class change on the frozen held
 panels and apply the promotion gate without modifying either panel.
+
+#### Scenario: Apply the protected gate to the matched outputs
+
+- **WHEN** a fitted head loses any baseline Somatic call in the
+  protected panel
+- **THEN** record the paired loss and keep the frozen checkpoint
