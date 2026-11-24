@@ -157,3 +157,5 @@ Ticket 93 is complete. The [split-normal replay](../v3.5-normal-split-controls-r
 Ticket 94 is complete. The [complementary-label pilot](../v3.5-complementary-normal-fit-results.md) released opt-in controls across four donors, reproduced the technical gains after isolating support screening, and retained the frozen checkpoint after the protected stress failure.
 
 Ticket 95 is complete. The [non-held strict RefCall audit](../v3.5-nonheld-strict-refcall-results.md) released 90 model-test features and 22 opt-in easy weak Reference controls following scratch index replay.
+
+Ticket 96 is complete. The [workflow-first expansion](../v3.5-refcall-workflow-expansion-results.md) scored 768 candidates from six donors and released 106 strict features for model tests. The archive and read-evidence gates admitted zero training labels.
