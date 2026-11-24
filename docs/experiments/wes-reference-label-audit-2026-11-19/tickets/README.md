@@ -79,6 +79,7 @@ execute on the study inputs.
 | [69 Verify optimizer-window parity](69-supplement-optimizer-parity.md) | 68 | Complete. [Native output and AdamW parity](../v3.5-supplement-optimizer-results.md). |
 | [70 Audit LL and IL protected retention](70-paired-retention-gate.md) | 69 | Complete. [Paired assessment](../v3.5-paired-retention-gate-results.md). |
 | [71 Check technical transfer across donors](71-technical-donor-transfer.md) | 70 | Complete. [Donor folds and launch record](../v3.5-technical-donor-transfer-results.md). |
+| [72 Package weak Reference controls](72-weak-reference-control-pilot.md) | 61, 71 | Complete. [Weak targets and model smoke](../v3.5-weak-reference-pilot-results.md). |
 
 ## Implementation handoff
 
