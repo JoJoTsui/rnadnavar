@@ -64,6 +64,7 @@ execute on the study inputs.
 | [54 Test broader-depth transfer feasibility](54-test-broader-depth-transfer-feasibility.md) | 52, 53 | Complete. [Transfer preflight and decision](../v3.5-broader-depth-transfer-results.md). |
 | [55 Audit RNA conflict at a transfer control](55-audit-rna-conflict-at-transfer-control.md) | 54 | Complete. [Read and label provenance](../v3.5-rna-allele-conflict-results.md). |
 | [56 Census RNA mate disagreement](56-census-rna-mate-disagreement.md) | 54, 55 | Complete. [Within-library recurrence](../v3.5-rna-mate-discordance-census-results.md). |
+| [57 Audit cross-library RNA recurrence](57-audit-cross-library-rna-recurrence.md) | 56 | Complete. [Cross-library evidence and positive-control gap](../v3.5-rna-cross-library-replication-results.md). |
 
 ## Implementation handoff
 

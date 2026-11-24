@@ -865,3 +865,14 @@ Only two matched weak-positive anchors had usable RNA and neither
 had RNA ALT. Preserve the signals for review and keep cohort-wide
 admission and the official fit held.
 [RNA mate-disagreement census](v3.5-rna-mate-discordance-census-results.md).
+
+### Cross-library RNA recurrence
+
+The read-2 disagreement pattern recurred at 17 Q20 RNA ALT
+Reference loci in three additional donor libraries. All retained
+coverage with zero ALT in targeted realignment. None passed the
+prior corrected DNA gate. The expanded 36-anchor positive
+frame produced no eligible Q20 RNA ALT comparison cells.
+Keep the indicator for label review and preserve the exact-depth
+plan and fit hold.
+[Cross-library read evidence](v3.5-rna-cross-library-replication-results.md).
