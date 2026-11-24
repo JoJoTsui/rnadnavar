@@ -86,6 +86,7 @@ execute on the study inputs.
 | [76 Publish the exploratory supplement](76-release-exploratory-supplement.md) | 72–75 | Complete. [Consolidated model-test release](../v3.5-exploratory-release-results.md). |
 | [77 Audit Germline disagreements](77-audit-germline-disagreements.md) | 74, 76 | Complete. [Separate normal-support audit](../v3.5-germline-disagreement-audit-results.md). |
 | [78 Test normal-depth sensitivity](78-germline-normal-depth-perturbation.md) | 77 | Complete. [Paired normal-read perturbation](../v3.5-germline-normal-thinning-results.md). |
+| [79 Test bounded normal evidence](79-normal-evidence-intervention.md) | 78 | Complete. [Technical benefit and protected exposure](../v3.5-normal-evidence-intervention-results.md). |
 
 ## Implementation handoff
 

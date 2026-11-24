@@ -2,7 +2,9 @@
 
 **Blocked by** ticket 78, complete.
 
-- [ ] Implement the optional input branch and check coefficient-zero parity.
-- [ ] Evaluate improvement on held technical donors.
-- [ ] Audit exposure and losses on fixed LL/IL protected positives.
-- [ ] Publish the result and whether evidence supports advancing it.
+- [x] Implement the optional input branch and check coefficient-zero parity.
+- [x] Evaluate improvement on held technical donors.
+- [x] Audit exposure and losses on fixed LL/IL protected positives.
+- [x] Publish the result and whether evidence supports advancing it.
+
+[Spec](../v3.5-normal-evidence-intervention-spec.md) · [Results](../v3.5-normal-evidence-intervention-results.md).
