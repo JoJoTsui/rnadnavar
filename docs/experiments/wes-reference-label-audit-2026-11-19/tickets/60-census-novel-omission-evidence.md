@@ -2,8 +2,10 @@
 
 **Blocked by** ticket 59 and the frozen-training overlap review, complete.
 
-- [ ] Bind the complete source-qualified candidate frame to the frozen dataset and independently prove exact exclusions.
-- [ ] Recount source DNA templates and tumor/normal ALT observations across the eligible cohort.
-- [ ] Report power, ambiguity, sample coverage and candidate handoff eligibility.
+- [x] Bind the complete source-qualified candidate frame to the frozen dataset and independently prove exact exclusions.
+- [x] Recount source DNA templates and tumor/normal ALT observations across the eligible cohort.
+- [x] Report power, ambiguity, sample coverage and candidate handoff eligibility.
 
 [Spec](../v3.5-novel-omission-census-spec.md).
+
+[Results](../v3.5-novel-omission-census-results.md).

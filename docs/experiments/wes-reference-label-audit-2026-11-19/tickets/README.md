@@ -67,6 +67,7 @@ execute on the study inputs.
 | [57 Audit cross-library RNA recurrence](57-audit-cross-library-rna-recurrence.md) | 56 | Complete. [Cross-library evidence and positive-control gap](../v3.5-rna-cross-library-replication-results.md). |
 | [58 Audit natural SEQC2 RNA recall](58-audit-seqc2-natural-rna-recall.md) | 52, 57 | Complete. [Frozen two-site retention panel](../v3.5-seqc2-rna-recall-opportunity-results.md). |
 | [59 Package trainable approved ALT2 supplement](59-package-approved-alt2-supplement.md) | 53, 58 | Complete. [Dataset and loader handoff](../v3.5-approved-alt2-supplement-results.md). |
+| [60 Verify novel omission evidence](60-census-novel-omission-evidence.md) | 59 | Complete. [Multi-donor diagnostic and training decision](../v3.5-novel-omission-census-results.md). |
 
 ## Implementation handoff
 
