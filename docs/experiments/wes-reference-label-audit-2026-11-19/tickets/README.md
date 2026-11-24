@@ -155,3 +155,5 @@ Ticket 92 is complete. The [matched geometry fit](../v3.5-matched-geometry-proje
 Ticket 93 is complete. The [split-normal replay](../v3.5-normal-split-controls-results.md) released 378 views across five donors and found zero controls in the strict RefCall ALT2 support stratum.
 
 Ticket 94 is complete. The [complementary-label pilot](../v3.5-complementary-normal-fit-results.md) released opt-in controls across four donors, reproduced the technical gains after isolating support screening, and retained the frozen checkpoint after the protected stress failure.
+
+Ticket 95 is complete. The [non-held strict RefCall audit](../v3.5-nonheld-strict-refcall-results.md) released 90 model-test features and 22 opt-in easy weak Reference controls following scratch index replay.
