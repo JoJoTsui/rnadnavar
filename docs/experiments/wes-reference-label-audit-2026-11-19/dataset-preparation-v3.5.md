@@ -854,3 +854,14 @@ weak-label release approval reconciled separately from the
 read disagreement. Keep this candidate in review and preserve
 the current fit hold and recall regression panels.
 [RNA evidence and release scope](v3.5-rna-allele-conflict-results.md).
+
+### RNA mate-disagreement census
+
+Six of nine RNA ALT-bearing native-eligible References carried
+ALT only on read 2 of reciprocal mixed pairs. All six belonged
+to one donor and one matched anchor. Existing targeted
+realignment had zero ALT in the five loci with retained coverage.
+Only two matched weak-positive anchors had usable RNA and neither
+had RNA ALT. Preserve the signals for review and keep cohort-wide
+admission and the official fit held.
+[RNA mate-disagreement census](v3.5-rna-mate-discordance-census-results.md).

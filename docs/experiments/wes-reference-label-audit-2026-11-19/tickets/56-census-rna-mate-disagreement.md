@@ -2,8 +2,10 @@
 
 **Blocked by** tickets 54 and 55, complete.
 
-- [ ] Bind exact cache evidence and count RNA coverage and ALT exposure.
-- [ ] Recount original RNA templates for native-powered controls and anchors.
-- [ ] Reconcile matched, donor-level and known-case-excluded counts and update the v3.5 decision.
+- [x] Bind exact cache evidence and count RNA coverage and ALT exposure.
+- [x] Recount original RNA templates for native-powered controls and anchors.
+- [x] Reconcile matched, donor-level and known-case-excluded counts and update the v3.5 decision.
 
 [Spec](../v3.5-rna-mate-discordance-census-spec.md).
+
+[Results](../v3.5-rna-mate-discordance-census-results.md).
