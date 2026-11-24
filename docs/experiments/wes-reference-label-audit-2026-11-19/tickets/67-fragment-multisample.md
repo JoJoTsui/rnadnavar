@@ -2,7 +2,9 @@
 
 **Blocked by** ticket 66, complete.
 
-- [ ] Load checksum-bound cohort packets with explicit ignored class targets.
-- [ ] Check exact identity and fragment validity and exercise corrupt input failures.
-- [ ] Run all 100 loci through mixed-donor batches in the optimization runtime.
-- [ ] Publish a reproducible receipt and verify the original artifacts.
+- [x] Load checksum-bound cohort packets with explicit ignored class targets.
+- [x] Check exact identity and fragment validity and exercise corrupt input failures.
+- [x] Run all 100 loci through mixed-donor batches in the optimization runtime.
+- [x] Publish a reproducible receipt and verify the original artifacts.
+
+[Spec](../v3.5-fragment-multisample-spec.md) · [Results](../v3.5-fragment-multisample-results.md).
