@@ -876,3 +876,13 @@ frame produced no eligible Q20 RNA ALT comparison cells.
 Keep the indicator for label review and preserve the exact-depth
 plan and fit hold.
 [Cross-library read evidence](v3.5-rna-cross-library-replication-results.md).
+
+### Natural SEQC2 RNA-supported recall controls
+
+Two LL HighConf alleles met the weak model DNA support frame
+and carried native RNA ALT-only templates. Both were Somatic
+and PASS in both archived LL modes, with matching DNA role
+arrays. Freeze them as technical retention controls. IL remains
+DNA-only in the existing archive. The LL controls add no
+patient-independent cohort support. Keep the official fit held.
+[Natural SEQC2 recall opportunities](v3.5-seqc2-rna-recall-opportunity-results.md).

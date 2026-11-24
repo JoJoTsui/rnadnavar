@@ -65,6 +65,7 @@ execute on the study inputs.
 | [55 Audit RNA conflict at a transfer control](55-audit-rna-conflict-at-transfer-control.md) | 54 | Complete. [Read and label provenance](../v3.5-rna-allele-conflict-results.md). |
 | [56 Census RNA mate disagreement](56-census-rna-mate-disagreement.md) | 54, 55 | Complete. [Within-library recurrence](../v3.5-rna-mate-discordance-census-results.md). |
 | [57 Audit cross-library RNA recurrence](57-audit-cross-library-rna-recurrence.md) | 56 | Complete. [Cross-library evidence and positive-control gap](../v3.5-rna-cross-library-replication-results.md). |
+| [58 Audit natural SEQC2 RNA recall](58-audit-seqc2-natural-rna-recall.md) | 52, 57 | Complete. [Frozen two-site retention panel](../v3.5-seqc2-rna-recall-opportunity-results.md). |
 
 ## Implementation handoff
 
