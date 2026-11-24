@@ -73,6 +73,7 @@ execute on the study inputs.
 | [63 Fit the additive fragment adapter](63-additive-fragment-adapter.md) | 62 | Complete. [Matched fit, benchmark, and decision](../v3.5-additive-fragment-adapter-results.md). |
 | [64 Search approved hard fragments](64-approved-hard-fragment-search.md) | 63 | Complete. [Broader label evidence and model-test packet](../v3.5-approved-hard-fragment-search-results.md). |
 | [65 Test auxiliary fragment reliability](65-aux-fragment-reliability.md) | 64 | Complete. [Technical fit and held testing](../v3.5-aux-fragment-reliability-results.md). |
+| [66 Add exact fragment encoder inputs](66-exact-fragment-encoder.md) | 65 | Complete. [Paired replay and multi-sample handoff](../v3.5-exact-fragment-encoder-results.md). |
 
 ## Implementation handoff
 
