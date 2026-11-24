@@ -71,6 +71,7 @@ execute on the study inputs.
 | [61 Trace distinct-template residual errors](61-distinct-template-residual-diagnostic.md) | 60 | Complete. [100-row model-test manifest and decision](../v3.5-distinct-template-omission-results.md). |
 | [62 Test fragment-aware inputs](62-fragment-representation-paired-test.md) | 61 | Complete. [Paired model-test results](../v3.5-fragment-representation-results.md). |
 | [63 Fit the additive fragment adapter](63-additive-fragment-adapter.md) | 62 | Complete. [Matched fit, benchmark, and decision](../v3.5-additive-fragment-adapter-results.md). |
+| [64 Search approved hard fragments](64-approved-hard-fragment-search.md) | 63 | Complete. [Broader label evidence and model-test packet](../v3.5-approved-hard-fragment-search-results.md). |
 
 ## Implementation handoff
 
