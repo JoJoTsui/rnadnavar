@@ -58,6 +58,23 @@ def bind_groups(roster, linkage):
     return aliases, by_alias
 
 
+def bind_canonical(samples, aliases, groups):
+    """Require precisely one selected sequence view for every official fit group."""
+    expected = {group for alias, group in groups.items() if aliases[alias]["pilot_role"] == FIT}
+    selected = {}
+    if samples["reference"] != "GRCh38":
+        raise ValueError("canonical roster reference differs")
+    for row in samples["samples"]:
+        alias = row["canonical_alias"]
+        group = tuple(row["source_group"])
+        if groups.get(alias) != group or group not in expected or group in selected:
+            raise ValueError(f"invalid canonical sample: {alias}")
+        selected[group] = alias
+    if selected.keys() != expected:
+        raise ValueError("canonical roster does not cover the complete fit pool")
+    return selected
+
+
 def choose_rows(rows):
     """Choose a stable representative of each unblocked, consistently labeled identity."""
     by_identity = defaultdict(list)
@@ -133,13 +150,13 @@ def frozen_matches(cache_path, cache, wanted, receipts):
     return matches
 
 
-def classify(rows, aliases, groups, matches):
+def classify(rows, aliases, groups, matches, canonical):
     keyed = []
     proposals = defaultdict(set)
     for row in rows:
         alias, allele = row["sample_id"], snv_key(row["key"])
         group = groups[alias]
-        blocked = aliases[alias]["pilot_role"] != FIT or bool(matches.get((group, allele)))
+        blocked = canonical.get(group) != alias or bool(matches.get((group, allele)))
         target = row["weak_target"]
         keyed.append(((group, allele), row["row_id"], target, blocked))
         if target is not None:
@@ -150,7 +167,12 @@ def classify(rows, aliases, groups, matches):
         hits = sorted(matches.get((group, allele), ()))
         reason = "no_qualified_target" if weak is None else decisions[row_id]
         if blocked:
-            reason = "frozen_overlap" if hits else "evaluation_only"
+            if hits:
+                reason = "frozen_overlap"
+            elif aliases[row["sample_id"]]["pilot_role"] != FIT:
+                reason = "evaluation_only"
+            else:
+                reason = "noncanonical_sample"
         ledger.append({
             "row_id": row_id, "sample_id": row["sample_id"], "key": allele, "source_group": group,
             "outcome": reason, "frozen_hits": hits, "proposed_weak_target": weak,
@@ -186,6 +208,8 @@ def main():
     parser = ArgumentParser(description=__doc__)
     for field in ("inputs", "roster", "linkage", "cache", "output"):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--canonical-roster", type=Path, required=True)
+    parser.add_argument("--canonical-roster-sha256", required=True)
     parser.add_argument("--inputs-sha256", required=True, help="SHA-256 of the trusted, qualified intake")
     parser.add_argument("--linkage-sha256", required=True)
     parser.add_argument("--cache-sha256", required=True)
@@ -200,6 +224,7 @@ def main():
     roster = load_json(roster_path, receipts, linkage["source_sha256"][str(roster_path)])
     cache = load_json(cache_path, receipts, args.cache_sha256)
     aliases, groups = bind_groups(roster, linkage)
+    canonical = bind_canonical(load_json(args.canonical_roster, receipts, args.canonical_roster_sha256), aliases, groups)
     payload = load_json(inputs_path, receipts, args.inputs_sha256)
     if payload["reference"] != "GRCh38":
         raise ValueError("unsupported reference")
@@ -219,9 +244,9 @@ def main():
                                   or not row["feature_array_prefix"]):
             raise ValueError("invalid opt-in target or feature binding")
     checks = frozen_matches(cache_path, cache, wanted, receipts)
-    ledger, selected = classify(rows, aliases, groups, checks)
+    ledger, selected = classify(rows, aliases, groups, checks, canonical)
     verify_features(selected, receipts)
-    atomic_json(args.output, {"schema": "source_safe_weak_snv_supplement_v1", "reference": "GRCh38",
+    atomic_json(args.output, {"schema": "source_safe_weak_snv_supplement_v2", "reference": "GRCh38",
                               "python": sys.version.split()[0], "numpy": np.__version__,
                               "source_sha256": receipts, "ledger": ledger, "records": selected,
                               "counts": dict(Counter(row["outcome"] for row in ledger)),
