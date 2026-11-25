@@ -1,5 +1,7 @@
 # Dataset preparation v3.5
 
+Use the [supplement preparation rules](v3.5-supplement-preparation-rules.md) for the current cohort acquisition, admission, and evaluation workflow. This document retains the original design and pilot history.
+
 **Status: Design revision 2 (2026-11-21). Pilot tooling integrated. Study execution held.**
 
 **Current checkpoint.** The split-aware screen excludes both training aliases of reserved patient 3812. Adding `PRJNA298330_3978` brings the measured yield to 89,091 primary rows across five eligible aliases. Under the proposed 20k / 10k ceilings, the two highest-yield aliases supply 93.3% of measured capped rows. Two cross-accession ALT2 leads fell below the primary VAF band. The sixth screen admitted zero labels. G1 and training remain held pending admission and runtime evidence. SEQC2 model and read-evidence diagnostics inform the benchmark hypotheses. [Sixth-sample results](/t9k/mnt/.codex/artifacts/wes-alt2/v35-sixth-screen-VBhfa6GA/sixth-screen-results.md) · [Earlier split-aware projection](/t9k/mnt/.codex/artifacts/wes-alt2/v35-split-balance-8gi829tS/projection.json).
