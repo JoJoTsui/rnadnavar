@@ -41,13 +41,22 @@ def read_benchmark(path):
     modes = document["modes"]
     if not isinstance(modes, dict) or not set(modes) <= set(MODES):
         raise ValueError("benchmark modes must use DNA or DNA+RNA")
-    for kinds in modes.values():
+    totals = document["fp_totals"]
+    if not isinstance(totals, dict) or totals.keys() != modes.keys():
+        raise ValueError("fp_totals must name the same arms as modes")
+    for mode, kinds in modes.items():
         if not isinstance(kinds, dict) or not set(kinds) <= set(KINDS):
             raise ValueError("unsupported benchmark variant kind")
-        for strata in kinds.values():
+        mode_totals = totals[mode]
+        if not isinstance(mode_totals, dict) or mode_totals.keys() != kinds.keys():
+            raise ValueError(f"fp_totals for {mode} must name the same kinds as modes")
+        for kind, strata in kinds.items():
             if not isinstance(strata, dict) or not all(
                     text(cell) and type(count) is int and count > 0 for cell, count in strata.items()):
                 raise ValueError("benchmark cell counts must be positive integers")
+            expected = mode_totals[kind]
+            if type(expected) is not int or expected <= 0 or sum(strata.values()) != expected:
+                raise ValueError(f"FP mass mismatch for {mode}/{kind}")
     return fit, modes, hashlib.sha256(raw).hexdigest()
 
 
@@ -181,6 +190,11 @@ def main():
         arms, missing = coverage(modes, variants, groups, args.min_eligible_rows, args.min_groups)
         passed = rows["rejected"] == 0 and all(all(a["checks"].values()) for a in arms.values())
         result = None if missing else "pass" if passed else "fail"
+        profile_cells = {(kind, cell) for kinds in modes.values() for kind, strata in kinds.items() for cell in strata}
+        out_of_profile = [
+            {"kind": kind, "cell": cell, "rows": count, "groups": len(groups[kind, cell])}
+            for (kind, cell), count in sorted(variants.items()) if (kind, cell) not in profile_cells
+        ]
         report = {
             "analysis_only": True, "label": "ANALYSIS ONLY",
             "disclaimer": "Coverage measurement does not authorize release.",
@@ -190,6 +204,7 @@ def main():
             "inputs": {"benchmark_json": {"sha256": benchmark_sha}, "eligible_jsonl": {"sha256": ledger_sha}},
             "rows": {"admitted": rows["admitted"], "rejected": rows["rejected"], "excluded_by_reason": dict(excluded)},
             "holdout": {"excluded_rows": excluded["holdout_chromosome"]},
+            "qualified_out_of_profile": out_of_profile,
             "arms": arms,
         }
         write_report(args.output_json, report)

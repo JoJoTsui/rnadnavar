@@ -84,6 +84,7 @@ def benchmark(
             arm: {kind: dict(cells) for kind in kinds}
             for arm in arms
         },
+        "fp_totals": {arm: {kind: sum(cells.values()) for kind in kinds} for arm in arms},
         "canonical_fit": dict(FIT if fit is None else fit),
     }
 
@@ -262,6 +263,22 @@ class VerifierCliTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn("one sample per linked group", proc.stderr)
         self.assertIsNone(report)
+
+    def test_missing_fp_mass_fails_input(self):
+        profile = benchmark()
+        del profile["modes"]["DNA"]["SNV"]["unassessable"]
+        proc, report = self.run_cli(profile, self.full_pass_rows())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("FP mass mismatch", proc.stderr)
+        self.assertIsNone(report)
+
+    def test_admitted_cell_outside_profile_is_reported(self):
+        extra = row(cell="rare_valid_cell", pos=9000)
+        proc, report = self.run_cli(benchmark(), self.full_pass_rows() + [extra])
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(report["qualified_out_of_profile"], [
+            {"kind": "SNV", "cell": "rare_valid_cell", "rows": 1, "groups": 1}
+        ])
 
     def test_report_is_written_atomically_as_valid_json(self):
         proc, report = self.run_cli(benchmark(), self.full_pass_rows())
