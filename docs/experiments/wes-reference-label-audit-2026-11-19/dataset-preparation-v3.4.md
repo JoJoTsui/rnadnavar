@@ -1,12 +1,24 @@
 # Dataset preparation v3.4
 
-**Status: WORKING DESIGN (2026-11-19). Implementation held.**
+**Status: SUPERSEDED by [v3.5](dataset-preparation-v3.5.md) (2026-11-20).**
+Retained as the base specification. Implementation held.
 No dataset build, candidate generation, feature rebuild, training, prediction or
 benchmark evaluation is authorized by this document. The first execution —
 including the diagnostics below — requires a separate explicit operator release
-and a frozen `diagnostic_policy.json`. The 58-sample full build additionally
-requires review of the diagnostics, all-project representation, a frozen
-`selection_policy.json`, and release of full-train-pool candidate generation.
+and a frozen `diagnostic_policy.json`.
+
+**Revision 2 decisions (2026-11-20):**
+
+- Candidate generation is permitted for **1–3 trial samples only**. It is
+  **forbidden for the 58-sample pool**.
+- The first stage is a **lighter sample trial**: run 1–3 samples, compute the
+  statistics, and review whether the plan needs an update or should proceed.
+- The trial results are used to **extrapolate** candidate coverage and reference
+  selection to the full dataset. The full build, if approved, is
+  **input-stratified**, not candidate-matched; candidate coverage is an
+  extrapolated estimate, not an exact full-pool join.
+- The 58-sample full build is a later, separate decision and does not require
+  full-pool candidate generation.
 
 **Supersedes:** [`dataset-preparation-v3.3_trial.md`](dataset-preparation-v3.3_trial.md)
 as the working design. v3.3_trial and
@@ -24,17 +36,21 @@ records.
 ## 1. What this trial is
 
 Build a reusable native-DeepSomatic-RefCall **Reference weak-label superset**
-and three explicitly named Reference-only selection views for the **58
-train-pool samples** of the cohort63 release:
+and a **1–3 sample trial** that estimates candidate coverage and selection
+statistics. The trial is the only place where production candidate generation
+is permitted.
 
-1. **`candidate_matched` (primary):** native eligibility, EvoSomatic `precap`
-   strata, conservative ambiguity vetoes, and exact membership in the full
-   58-sample production-candidate stream.
-2. **`input_stratified` (ablation):** the same rules without the production
-   candidate-membership requirement.
-3. **`native_stratified` (ablation):** native DeepSomatic ALT/VAF/DP strata
-   instead of `precap` tumor strata, with the same conservative ambiguity
-   vetoes and without the production candidate-membership requirement.
+The trial produces three views for the trial samples only:
+
+1. **`candidate_matched_trial`:** native eligibility, EvoSomatic `precap`
+   strata, conservative ambiguity vetoes, and exact membership in the trial
+   samples' production-candidate stream. This is **trial evidence**, not a
+   full-build view.
+2. **`input_stratified`:** the same rules without the production
+   candidate-membership requirement. This is the candidate for the full-build
+   primary view.
+3. **`native_stratified`:** native DeepSomatic ALT/VAF/DP strata instead of
+   `precap` tumor strata. Ablation.
 
 The approved Somatic, Germline and Reference anchors are unchanged. The
 existing three-class dataset stays **as-is**; a selected view is merged with it
@@ -45,22 +61,31 @@ selected row is a **fixed, integer, weight-1 Reference training label**. It is
 not a soft label and is not independently verified biological truth.
 
 The trial does not run mapping, variant calling or RNA realignment. Production
-candidate generation is required for the primary view: three samples for P0.1,
-then all 58 train-pool samples for the full primary build. Candidate absence is
+candidate generation is permitted **only** for the 1–3 trial samples. It is
+forbidden for the 58-sample pool. The trial estimates candidate coverage by
+sample, project and stratum; the full build applies that extrapolation to the
+input-stratified selection and declares it as extrapolated. Candidate absence is
 never interpreted as Reference evidence.
+
+The full-build reference variants are therefore selected by the **trial-validated
+input-stratified policy** applied to all 58 samples. The trial's
+candidate-matched rows calibrate the expected candidate coverage and its
+uncertainty; they do not constitute a per-sample candidate join for the full
+pool.
 
 ### 1.1 Operator decisions carried into this trial
 
 | Item | Decision |
 |---|---|
-| Candidate universe | Exact production-candidate membership is required for the primary full-build view. Native-only and input-stratified views remain ablations and cannot inherit a candidate-matched claim. |
+| Candidate universe | Production candidate generation is permitted for **1–3 trial samples only** and is forbidden for the 58-sample pool. The trial's candidate-matched view is trial evidence. The full-build primary is input-stratified; candidate coverage is extrapolated and declared, never claimed as exact full-pool membership. |
+| Trial staging | Lighter first trial: run 1–3 samples, compute the statistics, review whether the plan needs an update, then decide whether to proceed to the full input-stratified build. No training is authorized by the trial. |
 | Exposure analysis | Start on the three named diagnostic samples. Compute exact Stage-A exposure on the full selected keys after the full build; hard-mining exposure before training is simulation only. |
-| Integration | Supplement-only; existing three-class dataset as-is; merge later into a new versioned root. The primary merge uses the candidate-matched view. |
+| Integration | Supplement-only; existing three-class dataset as-is; merge later into a new versioned root. The primary merge uses the **input-stratified** view. The candidate-matched view is trial evidence and is not merged as a full dataset. |
 | Benchmark | SEQC2 and HG008 are the **final benchmark**; the five reserved samples are **developmental**. State HG008's WGS / 5-SNV / no-RNA scope. |
 | Label semantics | `workflow_derived_fixed_weak_label`; current consumer supervision is hard Reference with `label_weight=1`. A true sample-weight mechanism is a separate model-repository change. |
 | gnomAD | Germline-conflict veto, not a label source. Primary `GNOMAD_AF > 0.001` excludes; missing resource state is never AF=0. |
 | Normal evidence | Any observed normal ALT>0 excludes. Primary selection requires normal DP≥20 with ALT=0; DP≥30 is supportive, 20–29 weak. DP<20 is a separate sensitivity population, not silently pooled into the primary view. |
-| RNA evidence | RNA ALT=0, zero depth and no RNA are not Reference evidence. QC-passed allele-matched RNA ALT>0 is ambiguous and excluded from all three released views; it is not automatically Somatic. |
+| RNA evidence | RNA ALT=0, zero depth and no RNA are not Reference evidence. QC-passed allele-matched RNA ALT>0 is ambiguous and excluded from all three views; it is not automatically Somatic. |
 | Low-VAF objective | Declare before the full build whether ALT2/low-VAF sensitivity must be preserved. If required, a matched positive/unlabeled preservation arm is required regardless of supplement exposure. |
 | EvoSomatic | Use `/t9k/mnt/WorkSpace/data/ngs/zhanlingmin/EvoSomatic_Continuous` read-only, commit `99025ef2dd279c007c91b21a9baebea3377d1f9e`, for `precap` and feature construction. |
 
@@ -83,7 +108,7 @@ never interpreted as Reference evidence.
 | Reference FASTA/FAI | `/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/bio_db/references/Homo_sapiens/GATK/GRCh38/Sequence/WholeGenomeFasta/Homo_sapiens_assembly38.fasta` and its index |
 | EvoSomatic evidence/feature code | `/t9k/mnt/WorkSpace/data/ngs/zhanlingmin/EvoSomatic_Continuous` at `99025ef…`; record imported module paths and source hashes |
 | Model consumer | `/t9k/mnt/hdd/work/Vax/models/EvoSomatic`; record commit, imported reader paths and cache-schema compatibility |
-| Production candidate generator | Exact code checkout, commit, container/environment, config and reference bindings; required before P0.1 |
+| Production candidate generator | Exact code checkout, commit, container/environment, config and reference bindings; required **only for the 1–3 trial samples**. Forbidden for the 58-sample pool. |
 | Training/planner recipe | Exact config, code commit, batch counts, seeds and hard-mining settings; required before P0.2 |
 | Round-4 development TP/FP evidence | Exact paths and hashes; required only for the scoped P0.3 known-positive diagnostic |
 | gnomAD resource | Exact path, version, contig convention and field matching the release's `GNOMAD_AF`; required before P0.3 and full selection |
@@ -144,7 +169,7 @@ ACGT with `len(REF)=len(ALT)=1`, REF!=ALT, no symbolic, spanning, multiallelic,
 MNV, complex or indel allele. Excluded non-SNV records are counted explicitly;
 they are not silently discarded.
 
-Native caller ALT scope is ALT2 only. The candidate-matched and
+Native caller ALT scope is ALT2 only. The trial candidate-matched and
 input-stratified views additionally require `precap` ALT2; the native-stratified
 ablation may contain `precap` ALT0/1/2/3 and never counts those rows as
 `precap` ALT2 coverage. Native ALT0/1/3 and native/precap ALT>=4 are outside
@@ -175,21 +200,24 @@ it must not be simulated silently by duplication.
 
 ## 4. Output contract
 
-Create a new immutable final root and a separate staging root. Refuse to
-overwrite a non-empty final root. Publish by atomic rename only after all files,
-counts and hashes validate; retain failed staging output separately for
-diagnosis.
+Create a new immutable final root and a separate staging root. The **trial**
+publishes to a trial root containing the 1–3 samples and the trial views; the
+**full build**, if approved, publishes to a separate root containing the
+58-sample input-stratified and native-stratified views. Refuse to overwrite a
+non-empty final root. Publish by atomic rename only after all files, counts and
+hashes validate; retain failed staging output separately for diagnosis.
 
 Required files:
 
 | File | Content |
 |---|---|
-| `resolved_input_manifest.json` | Exact 58-sample input bindings, sample/project/modality identity and input hashes |
+| `resolved_input_manifest.json` | Exact trial-sample bindings (1–3) and, for the full build, the 58-sample bindings; sample/project/modality identity and input hashes |
 | `diagnostic_policy.json` | Pre-diagnostic candidate/planner bindings, project-extension rule, audit sample sizes, decision rules and tolerances |
 | `native_refcall_superset.tsv.gz` | All native-eligible SNV rows, evidence, candidate state and per-view selection dispositions |
-| `reference_negatives.tsv.gz` | Primary candidate-matched training rows, one row per canonical allele |
-| `reference_negatives_input_stratified.tsv.gz` | Input-stratified ablation rows |
+| `reference_negatives_trial.tsv.gz` | Trial candidate-matched rows only (1–3 samples), one row per canonical allele |
+| `reference_negatives_input_stratified.tsv.gz` | Full-build primary candidate: input-stratified rows, no candidate-membership requirement |
 | `reference_negatives_native_stratified.tsv.gz` | Native-stratified ablation rows |
+| `candidate_coverage_extrapolation.json` | Trial candidate-coverage estimates by sample/project/stratum, uncertainty, and the extrapolation rule applied to the full build |
 | `excluded_ambiguous.tsv.gz` | Native and post-native exclusions with one primary disposition and all secondary flags |
 | `selection_policy.json` | Evidence namespaces, exact bands/caps, candidate rule, normal/RNA/gnomAD/COSMIC rules, split-before-cap order, hash salt and policy version |
 | `diagnostics_manifest.json` | P0.1–P0.4 output paths/hashes, diagnostic scope and project representation |
@@ -247,9 +275,6 @@ selected in more than one view; no single cross-view `selected` flag is used.
 status=experimental_weak_label_supplement
 label_semantics=workflow_derived_fixed_weak_label
 training_label_weight=1
-primary_training_view=candidate_matched
-candidate_matched=true                         # primary file only after full exact join
-candidate_match_scope=full_train_pool_58_exact_allele
 benchmark_informed=true
 confirmation_eligible=false
 stage_a_exposure_share=<computed or null>
@@ -257,11 +282,25 @@ hard_mining_exposure_share=null               # until realized training visits e
 exposure_scope=<pilot_estimate|full_planner|realized_training>
 merge_point=<vcf|cache|loader|undecided>
 training_ready=false
+
+# trial handoff
+primary_training_view=candidate_matched_trial
+candidate_matched=true
+candidate_match_scope=trial_samples_1_3_exact_allele
+candidate_extrapolated=false
+
+# full-build handoff
+primary_training_view=input_stratified
+candidate_matched=false
+candidate_extrapolated=true
+candidate_match_scope_full=not_measured_full_pool
 ```
 
-The ablation handoffs use `candidate_matched=false` and name their actual view.
-`training_ready` changes only through a separate downstream release; publication
-of the supplement does not authorize training.
+The trial handoff uses `candidate_matched=true`; the full-build handoff uses
+`candidate_matched=false` and `candidate_extrapolated=true`. The
+native-stratified ablation uses `candidate_matched=false` and names its actual
+view. `training_ready` changes only through a separate downstream release;
+publication of the supplement does not authorize training.
 
 ---
 
@@ -329,7 +368,7 @@ superset.
 - otherwise `native_other`.
 
 It owns the native-stratified ablation only. It is not substituted for the
-`precap` strata used by the primary and input-stratified views.
+`precap` strata used by the trial candidate-matched and input-stratified views.
 
 ---
 
@@ -414,19 +453,25 @@ full run. No post-full mask or threshold editing is permitted.
 
 ## 7. Stage C — candidate membership and selection views
 
-### 7.1 Production candidate membership
+### 7.1 Trial candidate membership (1–3 samples only)
 
-Run the frozen in-house DNA+RNA candidate generator with the exact production
-windows/read filters and candidate policy. The initial binding is the frozen
-`tumor_supported` superset: SNV ALT>=2, VAF>=0, MQ>=10, BQ>=10 and
-`max_normal_vaf=1.0`; the actual config and code hash are authoritative.
+Run the frozen in-house DNA+RNA candidate generator **only for the 1–3 trial
+samples** with the exact production windows/read filters and candidate policy.
+The initial binding is the frozen `tumor_supported` superset: SNV ALT>=2,
+VAF>=0, MQ>=10, BQ>=10 and `max_normal_vaf=1.0`; the actual config and code hash
+are authoritative.
+
+Candidate generation for the 58-sample pool is **forbidden**. The trial
+estimates candidate coverage by sample, project and stratum; the full build uses
+the input-stratified view and the extrapolation in
+`candidate_coverage_extrapolation.json`.
 
 Join candidates by exact external canonical allele. Retain position-only and
 different-ALT overlap only as separate diagnostics. DeepSomatic TFRecord or
 DeepSomatic training-mode candidates are not substitutes for the production
 stream.
 
-Candidate membership selects among independently native-eligible rows. A
+Trial candidate membership selects among independently native-eligible rows. A
 production candidate absent from the native RefCall pool remains unlabeled; its
 absence from RefCall is not a negative label.
 
@@ -450,7 +495,7 @@ capping. chr1/chr21/chr22 and outside-split rows never consume a training cap.
 
 ### 7.3 View-specific strata
 
-The primary candidate-matched and input-stratified views use:
+The trial candidate-matched and input-stratified views use:
 
 | Stratum | Evidence | ALT | VAF | DP | Starting cap/sample/view |
 |---|---|---:|---:|---:|---:|
@@ -469,9 +514,11 @@ input-evidence selection; these rows never count toward `precap` ALT2 coverage.
 It retains the `precap_td_alt < 4` protection and all normal/RNA/gnomAD/COSMIC
 vetoes.
 
-The primary view additionally requires exact production-candidate membership.
-The input and native views do not; their candidate-matched fraction is measured
-and reported rather than assumed.
+The trial candidate-matched view additionally requires exact
+production-candidate membership for the trial samples. The input-stratified view
+does not; its candidate-matched fraction is measured on the trial samples and
+extrapolated to the full build. The native-stratified view does not require
+candidate membership.
 
 ### 7.4 Ranking and caps
 
@@ -545,10 +592,13 @@ post-cap coverage, error-stratified coverage, yield and label risk. A large
 candidate fraction does not prove utility, and a small fraction does not prove
 lack of utility.
 
-The primary full build requires the full 58-sample exact candidate join. If that
-join is not released or cannot be completed, only non-primary exploratory views
-may be published with `candidate_matched=false` and `training_ready=false`; the
-primary build is incomplete.
+The full build does not require a 58-sample candidate join. The trial estimates
+candidate coverage on 1–3 samples; the full build applies the extrapolation in
+`candidate_coverage_extrapolation.json` to the input-stratified selection and
+reports the estimate and its uncertainty. A 58-sample candidate generation is
+**forbidden**. If the trial cannot produce a defensible coverage estimate, the
+full build is limited to exploratory `candidate_extrapolated=false` views with
+`training_ready=false`.
 
 ### 8.2 P0.2 — exposure and optimizer-schedule arithmetic
 
@@ -632,12 +682,35 @@ On the diagnostic samples:
 
 No full merge is approved until this dry run passes.
 
+### 8.5 Trial review gate (G0.5)
+
+After P0.1–P0.4, review:
+
+- candidate coverage and its uncertainty by sample/project/stratum;
+- the joint attrition funnel (native → SNV/split/BED → candidate → gnomAD →
+  COSMIC → normal DP≥20 → RNA → `precap` ALT2);
+- the label-risk audit and its confidence intervals;
+- the exposure estimate at cap floor/ceiling;
+- the consumer merge dry-run result.
+
+Decide one of:
+
+1. **Update the plan** and repeat the trial (new `diagnostic_policy.json`
+   version; no post-hoc edits).
+2. **Proceed** to the full input-stratified build under G1, with the
+   extrapolated coverage declared.
+3. **Stop** if the trial cannot support a defensible estimate.
+
+No full build or training is authorized by the trial itself.
+
 ---
 
 ## 9. Stage D — merge and consumer qualification
 
-The selected view is merged with the existing three-class dataset only after
-the supplement is published and separately released for merge.
+The full-build input-stratified view is merged with the existing three-class
+dataset only after the supplement is published and separately released for
+merge. The trial candidate-matched rows are trial evidence; they are not merged
+as a full dataset.
 
 | Option | Requirement |
 |---|---|
@@ -679,9 +752,11 @@ Full-run acceptance requires:
 - all required project groups represented in diagnostic review;
 - zero selected/merged approved-anchor or known-positive collisions and zero
   duplicate canonical keys within any selected file;
-- every primary row exactly present in the full 58-sample production-candidate
-  stream, with the primary handoff declaring
-  `candidate_match_scope=full_train_pool_58_exact_allele`;
+- every trial candidate-matched row is exactly present in the 1–3 sample
+  production-candidate stream; the full-build input-stratified handoff declares
+  `candidate_matched=false`, `candidate_extrapolated=true` and
+  `candidate_match_scope_full=not_measured_full_pool`;
+- no candidate generation was run for the 58-sample pool;
 - every selected row passing native eligibility, conservative prerequisites and
   its declared view/stratum;
 - no native ALT0/1/3, no selected `precap` ALT>=4, no non-SNV and no indel;
@@ -693,7 +768,8 @@ Full-run acceptance requires:
 - native, selected, over-cap, post-native excluded and native-ineligible counts
   reconciled by canonical key for each view despite overlapping audit files;
 - full native×`precap`, project, substitution/context, normal/RNA/gnomAD
-  sensitivity and bidirectional candidate-coverage tables present;
+  sensitivity, trial candidate-coverage and extrapolation-uncertainty tables
+  present;
 - selected-row label-risk audit and its confidence intervals present, with the
   predeclared decision recorded;
 - original caller, native, final three-class, BAM/index, BED, FASTA, annotation
@@ -749,14 +825,17 @@ Training and evaluation remain separately held. Before their release, freeze:
 - the positive-preservation arm if ALT2/low-VAF sensitivity is required;
 - all subgroup safety margins and evaluation outputs.
 
-Required arms are:
+The trial does not train. After the trial review, the operator selects the
+training arms. The minimum credible set for the full-build comparison is:
 
 1. approved anchors only, same-recipe control;
-2. native-stratified supplement;
-3. input-stratified supplement;
-4. candidate-matched supplement, primary treatment;
-5. matched positive/unlabeled preservation arm when required by the declared
-   product objective.
+2. input-stratified supplement (full-build primary candidate);
+3. native-stratified supplement (ablation);
+4. optional candidate-matched calibration arm, only if a separate 1–3 sample
+   candidate-matched training run is authorized.
+
+The matched positive/unlabeled preservation arm remains available when required
+by the declared product objective.
 
 Match sample/stratum sizes and optimization schedules where necessary to
 isolate evidence-namespace and candidate-membership effects. Keep normal-tier,
@@ -797,11 +876,19 @@ Requires exact input/resource bindings, candidate/planner code and configs,
 Implementation, including P0.1–P0.4, remains held until this gate is explicitly
 released.
 
+### G0.5 — trial review
+
+Requires P0.1–P0.4 outputs, the joint attrition funnel, the candidate-coverage
+extrapolation and its uncertainty, the label-risk audit, the exposure estimate
+and the consumer dry run. The review decides: update the plan and repeat the
+trial, proceed to the full input-stratified build, or stop.
+
 ### G1 — full-build release
 
-Requires reviewed P0.1–P0.4, all-project representation, the predeclared
-label-risk decision, full candidate-generation release, low-VAF objective and
-positive-preservation decision, exact caps, and frozen `selection_policy.json`.
+Requires the G0.5 decision to proceed, the predeclared label-risk decision, the
+input-stratified caps and selection policy, the low-VAF objective and
+positive-preservation decision, and a frozen `selection_policy.json`. It does
+**not** require 58-sample candidate generation, which is forbidden.
 
 ### G2 — merge release
 
@@ -823,23 +910,27 @@ publication does not release this gate.
 
 1. Exact gnomAD/COSMIC/REDI resources, BAM manifest bindings, candidate
    generator and planner recipes, and round-4 diagnostic inputs.
-2. `diagnostic_policy.json`: audit sample sizes, tolerable measured
-   ambiguity/error, project-extension samples, coverage/yield review rules and
-   exposure targets.
-3. P0.1 candidate-generation and P0.2 simulation budgets; P0.3 review
-   resources; P0.4 merge-dry-run environment.
+2. The 1–3 trial samples (default: 3942, 3812, 4007) and the
+   project-representation check.
+3. `diagnostic_policy.json`: audit sample sizes, tolerable measured
+   ambiguity/error, coverage/yield review rules, exposure targets, trial-review
+   criteria and the extrapolation method/uncertainty.
+4. P0.1 candidate-generation budget for the trial samples only; P0.2 simulation
+   budget; P0.3 review resources; P0.4 merge-dry-run environment.
 
 ### Before G1
 
-1. Exact cap per view/sample/stratum and per-sample/project yield-review action.
-2. Exact sensitivity-view scope (normal DP<20, RNA-supported, gnomAD and COSMIC)
+1. Exact input-stratified caps per sample/stratum and per-sample/project
+   yield-review action.
+2. The candidate-coverage extrapolation rule and its uncertainty, as approved at
+   G0.5.
+3. Exact sensitivity-view scope (normal DP<20, RNA-supported, gnomAD and COSMIC)
    and whether any such additional view is published; the primary policies in
    Sections 6–7 are not reopened.
-3. Whether ALT2/low-VAF sensitivity is required; if yes, the matched
+4. Whether ALT2/low-VAF sensitivity is required; if yes, the matched
    positive/unlabeled preservation source and arm.
-4. Full 58-sample candidate-generation budget and any concrete context mask
-   justified by P0.3.
-5. If exposure is unreachable: small-effect, matched-prior or redesigned arm.
+5. Any concrete context mask justified by P0.3.
+6. If exposure is unreachable: small-effect, matched-prior or redesigned arm.
 
 ### Before G2
 
@@ -861,8 +952,10 @@ publication does not release this gate.
 This document is a comprehensive working design, not an execution
 authorization.
 
-- Implementation — including candidate generation and P0.1–P0.4 — requires an
+- Implementation — including the 1–3 sample trial and P0.1–P0.4 — requires an
   explicit G0 release.
-- The 58-sample full build requires G1 and a frozen `selection_policy.json`.
+- Candidate generation for the 58-sample pool is **forbidden**.
+- The full build requires the G0.5 trial review, G1 and a frozen
+  `selection_policy.json`.
 - Merge requires G2.
 - Training, prediction and benchmark evaluation require G3 and remain held.
