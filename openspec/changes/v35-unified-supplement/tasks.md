@@ -12,3 +12,7 @@
 - [ ] U2c. Complete the paired indel haplotype and frozen-equivalence screen on the staged source intake. Keep ambiguous placement and other local haplotypes explicit.
 - [x] U3a. Replay the existing SEQC2 LL indel predictions at the DeepSomatic recall for each indel kind. Verify equivalent left-aligned representations and run indel-only haplotype sensitivity in the same scoring territory.
 - [ ] U3b. Verify representation against the fixed indel strata and execute the blinded independent label audit once the qualified candidate ledger exists.
+
+- [x] U2b-1. Rebuild indexes for a completed high-yield provisional shallow-normal screen, then reproduce exact raw evidence from the same source BAM bytes.
+- [x] U2c-1. Build an exact CIGAR-aware spanning sequence observer for insertions/deletions. Measure competing sequences and distinguish sequencing absence from template conflict.
+- [x] U3b-1. Check exact competing sequences on matched LL/IL DNA and retain Somatic controls. Publish this as a separate technical sensitivity, with the primary benchmark FP denominators frozen.
