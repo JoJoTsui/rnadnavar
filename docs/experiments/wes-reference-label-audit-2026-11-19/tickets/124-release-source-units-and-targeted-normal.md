@@ -2,7 +2,7 @@
 
 **Depends on** ticket 123.
 
-- [ ] Publish the deduplicated unit mapping with protected leave-out groups.
+- [x] Publish the deduplicated unit mapping with protected leave-out groups.
 - [ ] Measure the available normal evidence for the priority variants.
 - [ ] Record the updated qualification and preparation counts.
 
