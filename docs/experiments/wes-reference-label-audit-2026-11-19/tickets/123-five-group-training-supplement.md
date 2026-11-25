@@ -2,7 +2,7 @@
 
 **Depends on** ticket 122.
 
-- [ ] Inventory actual weak rows and available controls for the five groups.
+- [x] Inventory actual weak rows and available controls for the five groups.
 - [ ] Qualify candidates in each group using read evidence, ordinary emission and frozen novelty.
 - [ ] Expand the per-sample exports, merge the canonical fit dataset and run the paired evaluation.
 
