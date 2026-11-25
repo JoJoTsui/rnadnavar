@@ -14,6 +14,15 @@ The acquisition ledger SHALL report exact SNV support, original emission, indepe
 - **WHEN** the candidate has a matching FP support pattern or a frozen Somatic prediction but its biological class is unresolved
 - **THEN** retain the candidate as masked evidence for follow-up
 
+### Requirement: Match the FP evidence distribution
+
+The acquisition report SHALL cross-tabulate the target groups against normal read coverage and whether ALT is observed, compute the share of archived FP proxies in cells supported by qualified examples, and disclose sample diversity and frozen-model disagreement counts per cell. Treat 95% as the benchmark-weighted preparation target and report subsequent FP reduction separately.
+
+#### Scenario: A support group is present with a different normal-evidence context
+
+- **WHEN** the verified examples occupy a different normal-evidence cell from the benchmark errors
+- **THEN** report the observed coverage gap and direct subsequent acquisition to the uncovered cells
+
 ### Requirement: Assemble a fit-ready canonically grouped release
 
 The merge SHALL select one canonical sample per verified donor or shared sequencing source, exclude matched alleles from all linked frozen partitions, reconcile labels and feature checksums, and retain separate counts of readily classified controls and model disagreements.
