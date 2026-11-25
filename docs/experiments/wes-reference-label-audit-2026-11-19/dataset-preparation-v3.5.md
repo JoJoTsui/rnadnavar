@@ -409,3 +409,7 @@ server dry run passed quota and admission via the direct in-cluster route.
 5. Cohort: 5 samples accepted; 4007 is an outlier low; 4060/4072 high; the
    remaining 49 PRJNA298376 samples are unsampled.
 6. Merge point (G2) and training/evaluation release (G3) remain as in v3.4.
+
+## Source provenance follow-up
+
+See the [duplicate sequencing source audit and frozen dataset treatment](frozen-duplicate-source-treatment.md) for the seven alias pairs with matching deposited reads and the proposed next-release handling.
