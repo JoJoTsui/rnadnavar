@@ -161,3 +161,5 @@ Ticket 95 is complete. The [non-held strict RefCall audit](../v3.5-nonheld-stric
 Ticket 96 is complete. The [workflow-first expansion](../v3.5-refcall-workflow-expansion-results.md) scored 768 candidates from six donors and released 106 strict features for model tests. The archive and read-evidence gates admitted zero training labels.
 
 Ticket 97 is complete. The [native single-fragment benchmark](../v3.5-native-molecule-benchmark-results.md) found a large LL proxy stratum with supported truth overlap. The six-donor cohort packet remains available for model testing.
+
+Ticket 98 is complete. The [support-matched Somatic control views](../v3.5-single-fragment-positive-controls-results.md) add 148 reloaded model-test views across three aliquots and leave the strict hard negatives unresolved.
