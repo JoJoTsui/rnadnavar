@@ -1,0 +1,5 @@
+## Design
+
+Match the DNA role and both mate accessions across the two local samplesheet copies. A common run accession or an agreeing public ReadHash, spot count and base count identifies a shared configured read stream. Record unobservable metadata explicitly. Group transitively across the donor roster and these verified source links. Distinct archive labels and independently processed alignments can represent the same stream. Distinct streams require separate specimen and library provenance to count as technical replication.
+
+Check pilot partitions by alias role. Check chromosome overlap separately using checksum-bound frozen cache indexes. A chromosome split measures within-cohort genomic generalization. A donor-held split uses source-linked groups and requires evaluation donors to be held out from the relevant checkpoint if it is described as independent. Apply the same alias map to supplement novelty checks. Preserve the existing frozen artifacts and mask candidates lacking independent label evidence.
