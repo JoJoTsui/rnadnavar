@@ -33,3 +33,8 @@ The study SHALL freeze the metric profile and the labeling rules before evaluati
 
 - **WHEN** there are enough nominations to fill the working size targets but clinical or native evidence and verification are incomplete
 - **THEN** keep the rows masked and leave the final release blocked
+
+#### Scenario: Model disagreements and truth controls enter review
+
+- **WHEN** confirmed negatives, weak targets, masked nominees, or protected positives are sampled for verification
+- **THEN** use a frozen donor- and evidence-stratified draw with denominators for each lane and all selected positive controls. Keep donor, allele, model score, label, lane and seed in restricted records. The first-pass reviewer sees only a blind ID, variant kind and molecular counts. Treat missing evidence as unavailable. A separate evidence review is required to adjudicate the exact allele.
