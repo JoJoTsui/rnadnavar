@@ -18,6 +18,12 @@ The acquisition ledger SHALL report exact SNV support, original emission, indepe
 
 The acquisition report SHALL cross-tabulate the target groups against normal read coverage and whether ALT is observed, compute the share of archived FP proxies in cells supported by qualified examples, and disclose sample diversity and frozen-model disagreement counts per cell. Treat 95% as the benchmark-weighted preparation target and report subsequent FP reduction separately.
 
+#### Scenario: Archived normal depth is below the reporting boundary
+
+- **WHEN** the native normal read depth is below 20
+- **THEN** keep the result in the benchmark evidence report and evaluate supplement eligibility using the candidate's documented label-evidence route
+- **AND** apply a hard depth requirement only where that route needs a minimum depth to support its inference
+
 #### Scenario: A support group is present with a different normal-evidence context
 
 - **WHEN** the verified examples occupy a different normal-evidence cell from the benchmark errors
