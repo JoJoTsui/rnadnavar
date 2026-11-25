@@ -163,3 +163,5 @@ Ticket 96 is complete. The [workflow-first expansion](../v3.5-refcall-workflow-e
 Ticket 97 is complete. The [native single-fragment benchmark](../v3.5-native-molecule-benchmark-results.md) found a large LL proxy stratum with supported truth overlap. The six-donor cohort packet remains available for model testing.
 
 Ticket 98 is complete. The [support-matched Somatic control views](../v3.5-single-fragment-positive-controls-results.md) add 148 reloaded model-test views across three aliquots and leave the strict hard negatives unresolved.
+
+Ticket 99 is complete. The [paired placement audit](../v3.5-paired-alt-placement-results.md) recovered assay coverage on aligned segments without a paired relocation lead or a training label.
