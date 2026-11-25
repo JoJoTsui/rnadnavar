@@ -1,0 +1,7 @@
+## Design
+
+Enumerate all unique qualifying truth SNVs in the two archived LL model modes at the inclusive thresholds retaining 936 of 1,149 truth SNVs. Prefer the DNA arm when the allele occurs in both. Select four unique controls per truth in that arm, matching the six-way substitution channel and LL normal depth and ALT state. Minimize the sum of absolute tumor and normal depth differences with a deterministic tie breaker. Report the extent of approximate matching.
+
+Recount the focal templates under the existing Q20 policy. For the LL feature comparison, require one pair of agreeing ALT mates and no mixed template. Report complete matched sets separately from raw replay coverage. Nonfocal mismatch fraction counts the union of Q20 positions with a mismatch on either mate over the union of covered Q20 positions. Inspect all 85 exact alleles in the separate IL library, using tumor and matched-normal depth of at least 20 templates per role for the joint observation. Report both the full covered panel and the groups where the truth and at least one control clear both IL coverage floors.
+
+Use replicated tumor and matched-normal support as the evidence to look for in compatible cohort archives. Separate technical replication, germline evidence, RNA evidence and missing coverage. Restrict potentially deployable model features to signals observable in the intended input. Benchmark reads come from a single biological specimen and provide no measure of performance after retraining.
