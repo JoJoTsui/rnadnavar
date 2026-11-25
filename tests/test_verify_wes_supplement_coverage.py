@@ -280,6 +280,28 @@ class VerifierCliTest(unittest.TestCase):
             {"kind": "SNV", "cell": "rare_valid_cell", "rows": 1, "groups": 1}
         ])
 
+    def test_measured_zero_indel_mass_has_no_fraction_and_still_requires_examples(self):
+        profile = benchmark()
+        for arm in profile["modes"]:
+            profile["modes"][arm]["insertion"] = {}
+            profile["fp_totals"][arm]["insertion"] = 0
+        proc, report = self.run_cli(profile, self.full_pass_rows())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        ins = report["arms"]["DNA"]["kinds"]["insertion"]
+        self.assertEqual(ins["fp_denominator"], 0)
+        self.assertIsNone(ins["fp_fraction"])
+        rows = [row for row in self.full_pass_rows() if row["kind"] != "insertion"]
+        proc, report = self.run_cli(profile, rows)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertFalse(report["arms"]["DNA"]["checks"]["covered_insertion_cell"])
+
+    def test_complex_length_change_does_not_count_as_deletion(self):
+        complex_row = row(kind="deletion", pos=9000)
+        complex_row["key"][2:] = ["AAC", "GT"]
+        proc, report = self.run_cli(benchmark(), self.full_pass_rows() + [complex_row])
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertEqual(report["rows"]["excluded_by_reason"]["complex_length_change"], 1)
+
     def test_report_is_written_atomically_as_valid_json(self):
         proc, report = self.run_cli(benchmark(), self.full_pass_rows())
         self.assertEqual(proc.returncode, 0)

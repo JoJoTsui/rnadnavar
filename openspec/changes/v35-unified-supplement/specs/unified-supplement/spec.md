@@ -27,7 +27,7 @@ The evaluation SHALL provide a fail-closed verifier. It reads a frozen benchmark
 
 ### Requirement: Verify negative selection and mandatory indels
 
-Freeze the metric profile and the labeling rules before evaluation. Generate a reproducible donor- and evidence-stratified audit of selected negatives, masked near-misses, and protected somatic controls. Use haplotype-aware equivalence and replay for indels, with insertions and deletions evaluated separately. Report observed disagreements and uncertainty with donor-aware inference and preserve records of all adjudication exclusions. Require 95% FP-weighted representation overall and at least 95% within SNVs and pooled indels in each arm, with verifiable insertion and deletion representation separately. A full gate requires both valid coverage and negative-label audit receipts.
+The study SHALL freeze the metric profile and the labeling rules before evaluation. Generate a reproducible donor- and evidence-stratified audit of selected negatives, masked near-misses, and protected somatic controls. Use haplotype-aware equivalence and replay for indels, with insertions and deletions evaluated separately. Report observed disagreements and uncertainty with donor-aware inference and preserve records of all adjudication exclusions. Require 95% FP-weighted representation overall and at least 95% within SNVs and pooled indels in each arm, with verifiable insertion and deletion representation separately. A full gate requires both valid coverage and negative-label audit receipts.
 
 #### Scenario: Candidate count reaches the planning target
 

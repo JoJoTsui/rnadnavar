@@ -55,7 +55,7 @@ def read_benchmark(path):
                     text(cell) and type(count) is int and count > 0 for cell, count in strata.items()):
                 raise ValueError("benchmark cell counts must be positive integers")
             expected = mode_totals[kind]
-            if type(expected) is not int or expected <= 0 or sum(strata.values()) != expected:
+            if type(expected) is not int or expected < 0 or sum(strata.values()) != expected:
                 raise ValueError(f"FP mass mismatch for {mode}/{kind}")
     return fit, modes, hashlib.sha256(raw).hexdigest()
 
@@ -75,6 +75,8 @@ def exclude(row, fit):
     if len(ref) == len(alt):
         kind = "SNV" if len(ref) == 1 else None
     else:
+        if min(len(ref), len(alt)) != 1:
+            return "complex_length_change"
         kind = "insertion" if len(ref) < len(alt) else "deletion"
     if kind is None or kind != row["kind"] or not text(row["cell"]):
         return "invalid_kind_or_cell"
@@ -125,6 +127,11 @@ def read_ledger(path, fit):
 
 def coverage(modes, variants, groups, min_rows, min_groups):
     arms, missing = {}, []
+    kind_support = {
+        kind: (sum(count for (variant, _), count in variants.items() if variant == kind),
+               len(set().union(*(ids for (variant, _), ids in groups.items() if variant == kind))))
+        for kind in KINDS[1:]
+    }
     for mode in MODES:
         per_kind = {}
         for kind in KINDS:
@@ -140,22 +147,28 @@ def coverage(modes, variants, groups, min_rows, min_groups):
                 }
             den = sum(counts.values())
             num = sum(cell["fp_count"] for cell in cells.values() if cell["covered"])
-            if den == 0:
+            if kind not in modes.get(mode, {}):
                 missing.append(f"modes.{mode}.{kind}")
-            per_kind[kind] = {"fp_denominator": den or None, "fp_numerator": num,
+                den = None
+            per_kind[kind] = {"fp_denominator": den, "fp_numerator": num,
                               "fp_fraction": num / den if den else None, "cells": cells}
         aggregates = {}
         for name, kinds in (("overall", KINDS), ("snv", ("SNV",)), ("indel", KINDS[1:])):
             parts = [per_kind[kind] for kind in kinds]
-            den = sum(p["fp_denominator"] for p in parts) if all(p["fp_denominator"] for p in parts) else None
-            num = sum(p["fp_numerator"] for p in parts) if den else None
+            den = sum(p["fp_denominator"] for p in parts) if all(p["fp_denominator"] is not None for p in parts) else None
+            num = sum(p["fp_numerator"] for p in parts) if den is not None else None
             aggregates[name] = {"fp_denominator": den, "fp_numerator": num,
                                 "fp_fraction": num / den if den else None}
         checks = {f"{name}_fraction": None if m["fp_denominator"] is None else
                   100 * m["fp_numerator"] >= 95 * m["fp_denominator"]
                   for name, m in aggregates.items()}
         for kind in KINDS[1:]:
-            checks[f"covered_{kind}_cell"] = any(c["covered"] for c in per_kind[kind]["cells"].values())
+            stats = per_kind[kind]
+            covered = any(c["covered"] for c in stats["cells"].values())
+            if stats["fp_denominator"] == 0:
+                qualified, donors = kind_support[kind]
+                covered = qualified >= min_rows and donors >= min_groups
+            checks[f"covered_{kind}_cell"] = covered
         arms[mode] = {"kinds": per_kind, **aggregates, "checks": checks}
     return arms, missing
 
