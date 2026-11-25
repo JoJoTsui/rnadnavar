@@ -1,0 +1,5 @@
+## Decisions
+
+Two observations on overlapping mates come from one fragment. Classify exact reciprocal REF and ALT separately from an unobserved mate, a third base, and concordant ALT. Retain clean two-mate opportunity denominators. Correlated input signals from callers or opposing read ends are distinct sources of annotation with shared evidence. [Mutect2 model notes](https://raw.githubusercontent.com/broadinstitute/gatk/master/docs/mutect/mutect.pdf) · [Weak supervision and correlated sources](https://pmc.ncbi.nlm.nih.gov/articles/PMC5951191/).
+
+Keep the existing ALT2 preparation rule intact. For this experimental extension, use the same depth and covered normal profile with model ALT count three or four. Require the strict reciprocal vector in both raw and native extractors, no observed normal ALT including mixed fragments, no observed RNA ALT, rebuilt index verification, and absence in the bound donor's checked cache shards. Missing RNA supplies no evidence. Keep the weak target opt-in. Frozen Somatic calls make these rows useful engineering test cases, with generalization unmeasured in one donor.
