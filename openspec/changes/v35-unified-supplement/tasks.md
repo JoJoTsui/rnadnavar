@@ -20,3 +20,6 @@
 - [x] U3b-2. Freeze a stable stratified masked review queue. Publish an evidence-only first-pass packet. Keep coordinates, donor, model predictions, admission status, protected-control identity, seed, and lane denominators in a restricted key. Reserve a distinct lane for previously admitted supervised negatives. Report that case-specific alignment adjudication requires separate access.
 
 - [ ] U3b-3. Adjudicate sampled exact alleles with an independent reviewer or evidence source. Record conflicts and unavailable evidence explicitly. Verify the final eligible coverage and subtype quotas from the admitted ledger before enabling supervised training. Blocked by U2b and independent candidate-level evidence.
+
+- [x] U3b-4. Reuse the original nomination policy in the automated training admission resolver and replay the conflict and abstention rules against the staged priority cases.
+- [ ] U3b-5. Emit hash-bound verified claims from validated exact-allele evidence routes for each variant kind. Replay on the frozen ledger without changing the pilot baseline. Independent auditing verifies the automated claims on a sample.

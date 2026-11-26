@@ -11,6 +11,11 @@ The build SHALL admit only existing evidence-route-qualified Reference and Germl
 - **WHEN** the variant has a caller RefCall but native evidence leaves a compatible somatic allele
 - **THEN** it remains masked and the report records the reason
 
+#### Scenario: Original and supplemental evidence enter the same policy
+
+- **WHEN** a label resolver evaluates a canonical donor and normalized allele
+- **THEN** reuse the release nomination precedence and keep records in one schema with origin and evidence versions. Retain frozen targets in the paired pilot and record incompatible claims. Automatically emit a supplement target only from a hash-bound, allele-matched verified route after the fit, novelty, feature, and applicable haplotype checks. Mask unsupported or contradictory evidence. Review a predeclared sample of decisions for verification.
+
 ### Requirement: Count and weigh audited evidence
 
 The evaluation SHALL provide a fail-closed verifier. It reads a frozen benchmark FP-stratum profile and an upstream admission ledger, keeps supervised and weak evidence separate, requires donor and row floors for each cell, reports cell mass and missing cells, and blocks the whole-WES result when an SNV, insertion or deletion benchmark denominator is missing in either arm. Compare stratified totals within kind. Report combined coverage as FP-count-weighted, with unknown cells carrying their original FP mass and qualifying zero coverage.
@@ -37,4 +42,4 @@ The study SHALL freeze the metric profile and the labeling rules before evaluati
 #### Scenario: Model disagreements and truth controls enter review
 
 - **WHEN** confirmed negatives, weak targets, masked nominees, or protected positives are sampled for verification
-- **THEN** use a frozen donor- and evidence-stratified draw with denominators for each lane and all selected positive controls. Keep donor, allele, model score, label, lane and seed in restricted records. The first-pass reviewer sees only a blind ID, variant kind and molecular counts. Treat missing evidence as unavailable. A separate evidence review is required to adjudicate the exact allele.
+- **THEN** use a frozen donor- and evidence-stratified draw with denominators for each lane and all selected positive controls. Keep donor, allele, model score, label, lane and seed in restricted records. The first-pass reviewer sees only a blind ID, variant kind and molecular counts. Treat missing evidence as unavailable. Validate exact-allele claims independently of caller nominations and score. Automated evidence routes can admit a case, with blinded review used to validate sampled decisions.
