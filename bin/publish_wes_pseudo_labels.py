@@ -51,7 +51,7 @@ def assign(candidates, teacher):
     )
 
 
-def write_vcf(path, original, table):
+def write_vcf(path, original, table, *, policy=POLICY):
     with pysam.VariantFile(str(original)) as candidate_vcf:
         header = pysam.VariantHeader()
         for contig, definition in candidate_vcf.header.contigs.items():
@@ -68,7 +68,7 @@ def write_vcf(path, original, table):
         for part in frame.iter_slices(8192):
             text = "".join(
                 f"{chrom}\t{pos}\t.\t{ref}\t{alt}\t.\t{target}\t"
-                f"PSEUDO_SOURCE={source};PSEUDO_POLICY={POLICY}\n"
+                f"PSEUDO_SOURCE={source};PSEUDO_POLICY={policy}\n"
                 for chrom, pos, ref, alt, target, source in part.iter_rows()
             )
             stream.write(text.encode())
@@ -77,7 +77,7 @@ def write_vcf(path, original, table):
         written = ((r.chrom, r.pos, r.ref, r.alts[0], next(iter(r.filter)),
                     r.info["PSEUDO_SOURCE"], r.info["PSEUDO_POLICY"])
                    for r in result.fetch())
-        if any(a != (*b, POLICY) for a, b in zip(written, frame.iter_rows(), strict=True)):
+        if any(a != (*b, policy) for a, b in zip(written, frame.iter_rows(), strict=True)):
             raise ValueError("Packed attachment VCF round-trip differs")
 
 
