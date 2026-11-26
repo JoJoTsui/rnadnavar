@@ -2,7 +2,8 @@
 
 This is a 44-sample supplement to the frozen training dataset. The 44
 samples are canonical fit representatives after resolving linked sequencing
-sources. A row is one sample and one normalized GRCh38 allele, keyed by
+sources. The fit roster contains 50 linked source aliases across 44
+disjoint groups and uses one representative per group. A row is one sample and one normalized GRCh38 allele, keyed by
 sample ID, chromosome, one-based position, REF and ALT. The fit supplement
 excludes chr1, chr21 and chr22 under the frozen split. Preserve the original
 training and evaluation data when constructing the supplemented training arm.
@@ -34,6 +35,10 @@ Use the following order on each staged candidate.
 | Explicit native DeepSomatic calls | 2,053,430 | 813,402 | 0 | 2,866,832 |
 | Matched blood-normal genotype | 0 | 912 | 0 | 912 |
 | Total | 2,057,163 | 832,733 | 9 | 2,889,905 |
+
+The released targets comprise 1,844,628 SNVs, 740,803 deletions, and
+304,474 insertions. The Reference subset contains 1,157,767 SNVs,
+668,838 deletions, and 230,558 insertions.
 
 ## FP-pattern representation
 
