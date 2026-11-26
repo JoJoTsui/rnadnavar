@@ -30,3 +30,24 @@ def test_depth_tier_and_native_count_contradiction():
     assert decide(**BASE) == ("Reference", "paired_clean_ref_299")
     assert native_refcall("RefCall:40:2")
     assert not native_refcall("RefCall:39:2")
+
+
+def test_candidate_ledger_preserves_unresolved_and_weak_targets(tmp_path):
+    import polars as pl
+
+    from build_wes_weak_labels import write_ledger
+
+    records = [
+        ("chr2", 10, "A", "G", "SNV", "NoConsensus", "GERMLINE", None, False,
+         "weak_target", "Germline", "native_germline_with_balanced_normal"),
+        ("chr2", 20, "C", "T", "SNV", "NoConsensus", None, None, True,
+         "unresolved", None, "index_provisional"),
+    ]
+    entry = write_ledger(tmp_path, "sample", records)
+    ledger = pl.read_parquet(tmp_path / entry["path"])
+    assert entry["rows"] == 2
+    assert ledger["sample_id"].to_list() == ["sample", "sample"]
+    assert ledger["label_status"].to_list() == ["weak_target", "unresolved"]
+    assert ledger["weak_target"].to_list() == ["Germline", None]
+    with pytest.raises(ValueError, match="Duplicate allele"):
+        write_ledger(tmp_path, "duplicate", records + records[:1])

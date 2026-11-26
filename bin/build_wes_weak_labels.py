@@ -76,6 +76,38 @@ def write_vcf(path, staged_path, rows):
         raise ValueError("Weak VCF roundtrip differs from selected keys and classes")
 
 
+LEDGER_SCHEMA = {
+    "chrom": pl.String, "pos": pl.Int64, "ref": pl.String, "alt": pl.String,
+    "kind": pl.String, "workflow_label": pl.String, "native_caller_filter": pl.String,
+    "native_filter_dp_alt": pl.String, "index_provisional": pl.Boolean,
+    "label_status": pl.String, "weak_target": pl.String, "decision_reason": pl.String,
+}
+
+
+def write_ledger(temporary, sample, records):
+    name = f"{sample}.parquet"
+    table = pl.DataFrame(records, schema=LEDGER_SCHEMA, orient="row")
+    if table.select(KEY).n_unique() != len(records):
+        raise ValueError(f"Duplicate allele in candidate ledger: {sample}")
+    table.with_columns(pl.lit(sample).alias("sample_id")).write_parquet(temporary / name)
+    return {"path": name, "rows": len(table), "sha256": digest(temporary / name)}
+
+
+def reconcile_vcf(bundle, prior, sample, rows):
+    name = f"{sample}.weak.vcf.gz"
+    if not rows:
+        if name in prior["vcf_sha256"]:
+            raise ValueError(f"Previously published labels missing: {sample}")
+        return
+    vcf = checked(bundle / name, prior["vcf_sha256"][name])
+    checked(bundle / (name + ".tbi"), prior["vcf_sha256"][name + ".tbi"])
+    with pysam.VariantFile(str(vcf)) as stream:
+        existing = {((r.chrom, r.pos, r.ref, r.alts[0]), next(iter(r.filter)),
+                     r.info["WEAK_LABEL_ROUTE"]) for r in stream}
+    if len(existing) != len(rows) or existing != set(rows):
+        raise ValueError(f"Candidate ledger differs from published weak labels: {sample}")
+
+
 def collect(args, temporary):
     cohort = read(args.cohort)
     path = checked(args.candidates / "complete.json", cohort["candidate_cohort_sha256"])
@@ -111,6 +143,13 @@ def collect(args, temporary):
         protected[row["sample"]].add((chrom, pos + 1, ref, alt))
     if sum(map(len, protected.values())) != protected_doc["count"]:
         raise ValueError("Duplicate protected archive alleles")
+    bundle = args.ledger_from_pilot
+    prior = read(bundle / "weak-label-receipt.json") if bundle else None
+    if prior and (prior["policy"] != POLICY or prior["inputs_sha256"][str(path)] != digest(path)
+                  or prior["inputs_sha256"][str(args.cohort)] != digest(args.cohort)):
+        raise ValueError("Prior pilot does not bind the same frozen stage and policy")
+    ledger_files = {}
+    native_counts = Counter()
     label_manifest = []
     totals = Counter()
     flow = {}
@@ -137,6 +176,7 @@ def collect(args, temporary):
             if len(proposed) != proposal["proposed"] or proposed.keys() & protected[sample]:
                 raise ValueError(f"Invalid germline proposal set: {sample}")
         rows = []
+        ledger_rows = []
         seen_proposals = set()
         stats = Counter()
         for frame in paired_evidence(args.candidates, sample, checksum, protected[sample],
@@ -155,6 +195,13 @@ def collect(args, temporary):
                                       caller=caller, native_counts=native, normal_ref=normal,
                                       tumor_ref=tumor, germline=allele in proposed)
                 stats[f"{kind}:{label or 'masked'}:{route}"] += 1
+                if bundle:
+                    if label is None:
+                        native_counts[caller or "absent"] += 1
+                    ledger_rows.append((*allele, kind, "Somatic" if archived else workflow,
+                                        caller, native, provisional,
+                                        "weak_target" if label else "unresolved",
+                                        label, route))
                 if label:
                     rows.append((allele, label, route))
                     all_classes[label] += 1
@@ -162,15 +209,36 @@ def collect(args, temporary):
             raise ValueError(f"Sample accounting mismatch: {sample}")
         totals.update(stats)
         flow[sample] = dict(stats)
+        if bundle:
+            reconcile_vcf(bundle, prior, sample, rows)
+            ledger_files[sample] = write_ledger(temporary, sample, ledger_rows)
         if rows:
             name = f"{sample}.weak.vcf.gz"
-            write_vcf(temporary / name, args.candidates / f"{sample}.vcf.gz", rows)
-            label_manifest.append({**source["sample"], "vcf": str(args.output.resolve() / name)})
-            for member in (name, f"{name}.tbi"):
-                files[member] = digest(temporary / member)
+            target = bundle or args.output.resolve()
+            label_manifest.append({**source["sample"], "vcf": str(target / name)})
+            if not bundle:
+                write_vcf(temporary / name, args.candidates / f"{sample}.vcf.gz", rows)
+                for member in (name, f"{name}.tbi"):
+                    files[member] = digest(temporary / member)
     if (sum(totals.values()) != cohort["total_sites"] or all_classes["Somatic"] != protected_doc["count"]
             ):
         raise ValueError("Frozen cohort count or weak classes do not reconcile")
+    if bundle:
+        if (sum(entry["rows"] for entry in ledger_files.values()) != cohort["total_sites"]
+                or dict(all_classes) != prior["by_class"] or dict(totals) != prior["by_kind_and_route"]):
+            raise ValueError("Candidate ledger reconciliation failed")
+        return label_manifest, {
+            "status": "COMPLETE_CANDIDATE_LABEL_LEDGER", "policy": POLICY,
+            "reference": stage["reference"], "coordinate_convention": "1-based VCF position",
+            "rows": cohort["total_sites"], "samples": len(ledger_files),
+            "weak_targets": sum(all_classes.values()), "by_class": all_classes,
+            "unresolved": sum(native_counts.values()),
+            "unresolved_by_native_caller_filter": native_counts,
+            "candidate_manifest_sha256": digest(path), "tensor_receipt_sha256": digest(args.cohort),
+            "prior_weak_receipt_sha256": digest(bundle / "weak-label-receipt.json"),
+            "samples_sha256": prior["samples_sha256"],
+            "sample_ledgers": ledger_files,
+        }
     return label_manifest, {"policy": POLICY, "status": "WEAK_LABELS_FOR_PILOT",
                            "qualified_supervised_labels": 0, "pilot_only": True,
                            "reference": "GRCh38", "reference_sha256": review["reference_sha256"],
@@ -192,6 +260,8 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--protected-sha256", required=True)
     parser.add_argument("--accept-weak-label-pilot", action="store_true", required=True)
+    parser.add_argument("--ledger-from-pilot", type=lambda value: Path(value).resolve(),
+                        help="Export one status per candidate and reconcile to the existing weak pilot")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -199,10 +269,14 @@ def main():
         temporary = Path(directory) / "bundle"
         temporary.mkdir(mode=0o700)
         manifest, receipt = collect(args, temporary)
-        (temporary / "weak-pilot.samples.json").write_text(json.dumps(
-            {"schema_version": 1, "samples": manifest}, indent=2, sort_keys=True) + "\n")
-        receipt["samples_sha256"] = digest(temporary / "weak-pilot.samples.json")
-        (temporary / "weak-label-receipt.json").write_text(json.dumps(
+        if args.ledger_from_pilot:
+            receipt_name = "candidate-label-ledger.json"
+        else:
+            (temporary / "weak-pilot.samples.json").write_text(json.dumps(
+                {"schema_version": 1, "samples": manifest}, indent=2, sort_keys=True) + "\n")
+            receipt["samples_sha256"] = digest(temporary / "weak-pilot.samples.json")
+            receipt_name = "weak-label-receipt.json"
+        (temporary / receipt_name).write_text(json.dumps(
             receipt, indent=2, sort_keys=True) + "\n")
         temporary.rename(args.output)
 

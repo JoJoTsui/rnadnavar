@@ -36,3 +36,9 @@ The Germline route preferentially selects population-annotated balanced heterozy
 ## Tensor attachment
 
 Attached all 22,161 weak labels across 17 sample groups with EvoSomatic optimization revision `3aa8643c`. The packed weak-only cohort reconciles every sample and class against its VCF. Validation and test contain zero sites. One two-label sample used an indexed subset of two files from the previously verified 10,722-file stage. The subset retained the original stage hash and the exact source-group checksums. The standard attachment loader verified and loaded both labels from that subset. The aggregate verifier completed serially after a process-pool startup failure. The weak cohort receipt travels with this artifact. The frozen base was not merged or modified.
+
+## Full candidate label ledger
+
+The ledger contains one row per normalized sample–allele in each of the 44 staged sample groups. Its Parquet columns retain the archived workflow label, native caller FILTER and available counts, evidence-index status, weak target, and decision reason. Unresolved rows have a null weak target. The export reconciles all selected keys, class FILTERs, and routes to the previously published weak VCFs. Per-sample checksums and row counts are recorded in its manifest. The manifest SHA-256 is `54447a57b79a47e83c8ba5a9d7e1e15678f8d0e391894dd8518d05b71ddde5b5`.
+
+Among the 3,799,231 unresolved rows, 813,402 carry raw native GERMLINE, 2,053,430 carry raw native RefCall, and 932,399 lack a selected native caller label. Those source nominations remain visible as evidence. Only the 22,161 admitted weak targets appear in the packed pilot input.
