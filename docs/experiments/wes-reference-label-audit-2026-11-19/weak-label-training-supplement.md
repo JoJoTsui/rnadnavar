@@ -114,3 +114,21 @@ training indexes from those 44 sample stores. Require the cohort
 `validation_receipt.json` to be COMPLETE and the train index to contain
 2,889,905 sites. Require zero rows in both evaluation indexes before
 consuming the cohort as a supplement.
+
+The cohort publication completed with 44 distinct sample stores and
+2,889,905 training rows. Independent readback verified the file digests
+for the train, validation, and test indexes and counted 2,057,163
+Reference, 832,733 Germline and nine Somatic rows in train. The
+evaluation indexes contain zero rows.
+
+Two remote validation partitions were interrupted when the original
+optimization checkout disappeared. The surviving per-sample proofs were
+reconciled by manifest checksum. Remaining checks completed from a
+private archive of the same commit
+`3aa8643c5fd7c41e93fd7d83b11dc981212d23d2`.
+
+| Published artifact | SHA-256 |
+| --- | --- |
+| `cohort_manifest.json` | `4fd0ecc19a1bc9500a5ee5b08bff87e3531f3c716dca49221ca3dedff59f24ed` |
+| `validation_receipt.json` | `a877e4f47f130974067ab86764e923586f9b8efd0ac3156804d8048a24da6b88` |
+| `published-parallel.json` | `ee919015efbc96ec642cf3e126119f370bb48a37cf642f688f85f0bcad5888ca` |
