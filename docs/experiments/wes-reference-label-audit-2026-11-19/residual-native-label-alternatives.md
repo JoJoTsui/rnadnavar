@@ -133,3 +133,87 @@ checksums, and per-sample records.
 | `normal-genotype-pilot/genotypes.tsv` | `d55e379eaf72257a4d7a4ed5530ef3f66b9a262b84f3e03337c741c80c834397` |
 | `blood-normal-genotype.BOYwnbkg/genotypes-normalized.tsv` | `1e37debc5897cd4169bd11fb3a4aed330a5979bba695dfd02104f18f3f379948` |
 | `alternate-dna-callers.json` | `c0bb09fd33af63026fed01692d344785ba692db9572c9c18e61676a4a5f837be` |
+
+## Evidence-based replacement release
+
+Every residual candidate received a disposition. A weak Germline target
+required a passing frozen donor-pair fingerprint, documented peripheral
+blood lymphocytes, existing exact-allele balanced-normal and population
+evidence, and a constrained ALT-bearing genotype at GQ 30 or more and DP
+20 or more. Resolve the normalized one-based GRCh38 allele after
+decomposing the call while preserving missing nonfocal genotypes.
+An exact archive PASS vetoes a Germline assignment pending review. A
+genotype computed from the same reads corroborates read evidence with a
+different algorithm. Both measurements still share sequencing artifacts.
+
+The run verified the pinned reference SHA-256 and normal BAM/index
+provenance. It used bcftools 1.25 with mapping quality 20, base quality 20,
+and the default per-file maximum depth of 250. The prior rule includes
+population AF ≥0.001, so the resulting new labels are enriched for
+population-supported alleles and cannot establish the performance of
+a rare-variant Germline rule.
+
+| Residual disposition | Candidates |
+| --- | ---: |
+| Weak Germline target | 912 |
+| Exact archive PASS awaits tumor/normal adjudication | 8,692 |
+| Conflicting archive PASS and balanced normal evidence | 2 |
+| Balanced normal evidence with undocumented normal tissue | 1,061 |
+| No usable exact target genotype after replay and archive veto | 104 |
+| No qualifying class evidence | 921,628 |
+| Total | 932,399 |
+
+Constrained normal genotyping requested 1,018 candidates across nine
+verified blood-normal samples and returned 913 exact genotypes. The 912
+admitted targets comprise 640 SNVs, 194 deletions, and 78 insertions. The
+attachment manifest contains 2,889,905 targets across 44 samples, including
+the 2,888,993 already accepted and zero targets from the frozen EvoSomatic
+checkpoint. The existing tensor staging is the source of any subsequent
+attachment, and the label VCFs omit the 931,487 unresolved rows.
+
+The full 8,694-candidate archived PASS read cross-check found normal ALT
+support at 148 candidates. Only 28 met the exploratory tumor ALT and
+clean normal REF screen, with 10 based on previously verified indexes.
+None of the three variants with both Mutect2 and Strelka2 PASS met that
+screen. These observations support retaining the PASS queue and
+distinguishing caller agreement from biological validation. No new Somatic
+target was admitted from the queue.
+
+The existing SEQC2 LL/IL controls contained 400 low-VAF control occurrences
+in the below 5% and 5% to below 10% strata, with 32 paired-observable
+occurrences. No occurrence crossed the existing clean REF rule at a 5%
+detection limit. The observable subset is too small and repeats a single
+tumor/normal pair across libraries. It cannot validate a lower
+Reference depth criterion for the production supplement. No new Reference
+target was admitted. Retain a fixed recall floor on the independent
+benchmark comparison and analyze SNVs and indels separately before claiming
+an FP improvement attributable to the training supplement.
+
+The weak-supervision rule has an explicit abstention state. Combining
+several calls from the same library as if they were independent would give
+the errors shared by those calls too much weight. Additional exact-allele
+scoring may expand coverage if validated on controls with adequate callability
+and a held-out donor split. The current host has no pinned runnable
+DeepSomatic environment, and its stock somatic entry point lacks a forced
+allele input. Additional class assignments need new validated evidence or
+an explicit decision to introduce a weaker experimental teacher.
+
+Sources
+
+- [DeepSomatic study and truth construction](https://www.nature.com/articles/s41587-025-02839-x)
+- [Ratner et al., weak supervision with abstention and dependencies](https://pmc.ncbi.nlm.nih.gov/articles/PMC7075849/)
+
+| Verified replacement output | SHA-256 |
+| --- | --- |
+| `evidence-verified/replay.json` | `b8aa4adf8a97fc234b7958b78011f55b935e3acd9d1c754144cc25bb05d1178b` |
+| `labels-verified/replacement-receipt.json` | `fa1e14ce6679dea8687ee33c8b06b6e7d69e9515f9d1866361dcb38e9ed2d60b` |
+| `labels-verified/replacement.samples.json` | `8e31728aed0851ced096368011e2329043c5ac5bc48012bf1ff5b4ee977f2160` |
+| `pass-corroboration.json` | `c35caeb0db90ea14f6bd3502707a5b01a24acda614c9c58bdfcd453844231685` |
+| `attachment-smoke.XCtSlLXw/cohort/validation_receipt.json` | `c424c44aa3e36917e42ecabd90ed614e5a282f67bfab9ad0505663a2f89e7dcd` |
+
+The EvoSomatic optimization worktree at `3aa8643c` passed the sparse
+attachment fixture and validated a real 60-row Germline attachment for
+PRJNA298376_4203. The train index contained exactly 60 Germline rows and
+the valid and test indexes were empty. All 133 published label and
+ledger files matched their checksums. Cohort-wide tensor attachment and
+model retraining were outside this verification.
