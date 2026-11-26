@@ -66,7 +66,7 @@ def role_evidence(role, indel):
             status.alias(f"{role}_status")]
 
 
-def audit_sample(folder, sample, receipt_hash, protected):
+def paired_evidence(folder, sample, receipt_hash, protected, extra_columns=None):
     receipt = read(checked(folder / f"{sample}.json", receipt_hash))
     path = checked(folder / f"{sample}.vcf.gz", receipt["vcf_sha256"])
     keys = []
@@ -87,7 +87,6 @@ def audit_sample(folder, sample, receipt_hash, protected):
         stage = stage.join(guarded.with_columns(pl.lit(True).alias("protected")), on=KEY, how="left")
     else:
         stage = stage.with_columns(pl.lit(False).alias("protected"))
-    counts = {}
     for indel in (False, True):
         shards = receipt["sources_sha256"]
         # Each sample receipt binds one native SNV shard and one indel haplotype shard.
@@ -111,10 +110,17 @@ def audit_sample(folder, sample, receipt_hash, protected):
         relevant = stage.filter(pl.col("kind").is_in(KINDS[1:] if indel else KINDS[:1]))
         paired = relevant.join(evidence.filter(pl.col("sample_id") == sample).select(
             *alleles, *role_evidence("normal", indel), *role_evidence("tumor", indel),
-            provisional.alias("provisional")
+            provisional.alias("provisional"),
+            *(extra_columns(indel) if extra_columns is not None else ()),
         ).collect(), on=KEY, how="inner", validate="1:1")
         if len(paired) != len(relevant) or paired["provisional"].null_count():
             raise ValueError(f"Incomplete exact evidence or index provenance: {sample}")
+        yield paired
+
+
+def audit_sample(folder, sample, receipt_hash, protected):
+    counts = {}
+    for paired in paired_evidence(folder, sample, receipt_hash, protected):
         clean = (~pl.col("protected").fill_null(False)
                  & pl.col("normal").is_not_null() & pl.col("tumor").is_not_null())
         statuses = ("missing_or_invalid", "focal_alt", "other", "ambiguous",
