@@ -17,3 +17,7 @@ Technical replay, a caller FILTER, and an absent ALT observation identify differ
 Check stable zero-ALT depth bounds, invalid counts, exact role and allele matching, distinction between technical and biological evidence, and the expected cohort denominator. Report incomplete assays and unsupported contexts explicitly.
 
 See the [confirmation record](../../../../docs/experiments/wes-reference-label-audit-2026-11-19/three-class-confirmation.md) for results and remaining validation.
+
+## Full experimental assignment
+
+Where independent confirmation is unavailable and full experimental labeling is authorized, W2 may assign a pseudo-target for every staged candidate. Keep original weak targets first, record native-only or teacher-only provenance for additional rows, and bind the frozen class order, model and stage. Training-dose and confidence-masked comparisons require separate evidence of measured model effect. See [full pseudo-label methods](../../../../docs/experiments/wes-reference-label-audit-2026-11-19/full-supplement-pseudo-labels.md).
