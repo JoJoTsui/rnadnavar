@@ -63,6 +63,16 @@ remaining benchmark mass is unassessable under the primary observer.
 The existing secondary competing-haplotype audit describes a way to
 investigate those cases. It does not produce qualified weak negatives.
 
+The same FP-pattern numerators are reached by the **2,057,163 Reference
+labels alone**, with or without provisional-index observations. For that
+sensitivity check, the maximum and sum of the verified and provisional
+group counts gave identical coverage at the three-group floor, so the
+result does not depend on their exact union. This leaves the same indel
+gaps after filtering to Reference only. Under the frozen denominator,
+meeting 95% requires assessable patterns for at least six additional DNA
+insertion FP proxies and two additional DNA+RNA insertion FP proxies.
+Pooled DNA+RNA indels require at least three additional FP proxies.
+
 The one-concordant-fragment SNV pattern with zero normal ALT is present
 with both shallow and covered normals. There are 18,914 Reference
 examples in the 1–19 normal-depth band and 9,339 in the 20-or-more band.
@@ -77,3 +87,6 @@ Coverage report SHA-256
 `e3d289adb7da626779a65ec784afafbcbdce1f9ceaff2eb7c3969bff7ce30c6c`.
 Label manifest SHA-256
 `8e31728aed0851ced096368011e2329043c5ac5bc48012bf1ff5b4ee977f2160`.
+
+Reference-only sensitivity SHA-256
+`6aa36ff23bf5ef5436ab14d177dc5cad794e71624dc6276658764c7f593944e1`.
