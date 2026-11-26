@@ -1,0 +1,79 @@
+# Weak-label WES training supplement
+
+This is a 44-sample supplement to the frozen training dataset. The 44
+samples are canonical fit representatives after resolving linked sequencing
+sources. A row is one sample and one normalized GRCh38 allele, keyed by
+sample ID, chromosome, one-based position, REF and ALT. The fit supplement
+excludes chr1, chr21 and chr22 under the frozen split. Preserve the original
+training and evaluation data when constructing the supplemented training arm.
+
+## Label policy
+
+Use the following order on each staged candidate.
+
+1. Preserve the 22,161 previously accepted workflow-derived weak targets.
+   These include 18,419 Germline, 3,733 Reference, and nine Somatic labels.
+2. For candidates without a retained target, copy explicit native DeepSomatic
+   `GERMLINE` to Germline and explicit `RefCall` to Reference through the
+   exact normalized-allele join. This contributes 813,402 Germline and
+   2,053,430 Reference labels. The native calls in this route are weak targets
+   from the originating model and available sequencing evidence.
+3. For remaining candidates, require a verified same-donor blood normal,
+   prior balanced ALT and population evidence, an exact ALT-bearing
+   constrained genotype with GQ ≥30 and DP ≥20, and no conflicting exact
+   archived PASS assertion. This contributes 912 Germline labels. The
+   [residual methods](residual-native-label-alternatives.md) specify the
+   evidence, checks, and dispositions.
+4. Otherwise leave the target null and retain the tensor in unlabeled staging.
+   This applies to 931,487 candidates. The export contains no target from the
+   frozen EvoSomatic checkpoint.
+
+| Evidence source | Reference | Germline | Somatic | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Retained workflow targets | 3,733 | 18,419 | 9 | 22,161 |
+| Explicit native DeepSomatic calls | 2,053,430 | 813,402 | 0 | 2,866,832 |
+| Matched blood-normal genotype | 0 | 912 | 0 | 912 |
+| Total | 2,057,163 | 832,733 | 9 | 2,889,905 |
+
+## FP-pattern representation
+
+Join the released Reference and Germline labels to the stored paired Q20
+evidence for their exact normalized variants. Assign SNVs to the same
+paired Q20 fragment and normal-evidence cells as the SEQC2 LL benchmark.
+Assign insertions and deletions by the primary spanning-haplotype profile.
+An assessable pattern counts as represented with at least 20 exact
+weak-negative examples across three canonical fit groups. The denominator
+includes every FP proxy in the frozen matched-recall call set. This is a
+representation metric for weak labels. The preregistered v3.5 admission
+metric counts qualified supervised labels and continues to exclude this
+weak-only release.
+
+| SEQC2 LL FP pattern mass | DNA | DNA+RNA |
+| --- | ---: | ---: |
+| All variant kinds | 14,184 / 14,233 (99.66%) | 13,314 / 13,368 (99.60%) |
+| SNVs | 13,416 / 13,432 (99.88%) | 12,608 / 12,622 (99.89%) |
+| Indels | 768 / 801 (95.88%) | 706 / 746 (94.64%) |
+| Insertions | 196 / 212 (92.45%) | 131 / 140 (93.57%) |
+| Deletions | 572 / 589 (97.11%) | 575 / 606 (94.88%) |
+
+Excluding evidence derived with provisional BAM indexes leaves SNV
+representation unchanged and gives 767/801 (95.76%) for DNA indels
+and 705/746 (94.50%) for DNA+RNA indels. In the full weak tally the
+remaining benchmark mass is unassessable under the primary observer.
+The existing secondary competing-haplotype audit describes a way to
+investigate those cases. It does not produce qualified weak negatives.
+
+The one-concordant-fragment SNV pattern with zero normal ALT is present
+with both shallow and covered normals. There are 18,914 Reference
+examples in the 1–19 normal-depth band and 9,339 in the 20-or-more band.
+The depth bands describe the test stratum. They are not a hard admission
+threshold. The measured pattern representation cannot estimate training
+FP reduction. Compare the supplemented model with the frozen-data
+baseline at matched recall and report SNV and indel results separately.
+Retain adequate original Somatic examples in training because the
+supplement is predominantly negative.
+
+Coverage report SHA-256
+`e3d289adb7da626779a65ec784afafbcbdce1f9ceaff2eb7c3969bff7ce30c6c`.
+Label manifest SHA-256
+`8e31728aed0851ced096368011e2329043c5ac5bc48012bf1ff5b4ee977f2160`.
