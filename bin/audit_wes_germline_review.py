@@ -13,13 +13,14 @@ from build_wes_germline_review import bind, read, sha
 from wes_germline_label_evidence import germline_evidence_reason
 
 
-def trusted_read(record):
-    return (not record.flag & 0xF04 and record.is_proper_pair and record.is_paired
-            and not record.mate_is_unmapped and record.mapping_quality >= 20
+def trusted_read(record, paired=True):
+    return (not record.flag & 0xF04
+            and (not paired or (record.is_proper_pair and record.is_paired and not record.mate_is_unmapped))
+            and record.mapping_quality >= 20
             and record.query_sequence and record.query_qualities is not None)
 
 
-def observations(bam, allele, fasta):
+def observations(bam, allele, fasta, *, paired=True):
     chrom, pos, ref, alt = allele
     center = pos - 1
     if len(ref) == len(alt) == 1:
@@ -40,10 +41,10 @@ def observations(bam, allele, fasta):
             raise ValueError("Indel reference mismatch")
         expected_alt = expected_ref[:8] + alt + expected_ref[8 + len(ref):]
         entries = ((record, spanning_query(record, start, end))
-                   for record in bam.fetch(chrom, start, end) if trusted_read(record))
+                   for record in bam.fetch(chrom, start, end) if trusted_read(record, paired))
     templates = defaultdict(list)
     for record, positions in entries:
-        if not positions or not trusted_read(record):
+        if not positions or not trusted_read(record, paired):
             continue
         if min(record.query_qualities[q] for q in positions) < 20:
             continue

@@ -30,7 +30,7 @@ def vaf_band(value):
     return "ge_0.20"
 
 
-def select_controls(paths):
+def select_controls(paths, contains=None):
     strata = defaultdict(dict)
     classes = {}
     for path in paths:
@@ -46,6 +46,8 @@ def select_controls(paths):
                 if row.pos <= 8 or row.chrom not in AUTOSOMES:
                     continue
                 key = (row.chrom, row.pos, row.ref, alt)
+                if contains is not None and not contains(key):
+                    continue
                 cell = kind, vaf_band(row.info.get("TVAF"))
                 if classes.setdefault(key, cell) != cell:
                     raise ValueError(f"Truth allele assigned conflicting strata: {key}")
