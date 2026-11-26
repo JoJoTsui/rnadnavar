@@ -95,3 +95,22 @@ Label manifest SHA-256
 
 Reference-only sensitivity SHA-256
 `6aa36ff23bf5ef5436ab14d177dc5cad794e71624dc6276658764c7f593944e1`.
+
+## Tensor preparation
+
+Attach the label VCFs to the existing unlabeled stages with EvoSomatic
+optimization revision `3aa8643c` in CPU ACP `sample-v1` mode. Attachment
+checks the staged manifest, then reads the existing tensors by exact
+normalized sample and allele. The per-sample builds checked each VCF and
+index digest and reconciled output row and class counts for all 44
+samples. A separate test assembled a 57,897-row real sample after moving
+its cache to durable storage. The aggregate attachment receipt SHA-256 is
+`6b01d50261f86bc5e2acd63c40757d81661bad98527a6e9bfe0dc67f64637564`.
+The fit roster receipt SHA-256 is
+`e95a152c74eca4cf613c7fee8def65e8ecc3a8752d1c464e0214375cd5a8b527`.
+
+The cohort publication validates the durable tensors and builds shared
+training indexes from those 44 sample stores. Require the cohort
+`validation_receipt.json` to be COMPLETE and the train index to contain
+2,889,905 sites. Require zero rows in both evaluation indexes before
+consuming the cohort as a supplement.
