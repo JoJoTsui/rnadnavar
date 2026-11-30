@@ -12,6 +12,14 @@ Nextflow >= 24.10.5 is required. The nf-core template version is 3.3.2.
 
 ## Common Development Commands
 
+### Dataset Preparation
+
+Write each new dataset preparation run to a versioned directory under
+`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar-results/`.
+Set the absolute output path in the launcher or config before starting.
+Use the [training data guide](examples/seq2neo/docs/TRAINING_DATA_GUIDE.md#1-artifacts--authoritative-paths)
+to locate existing releases and verify their checksums.
+
 ### Running Tests
 
 ```bash

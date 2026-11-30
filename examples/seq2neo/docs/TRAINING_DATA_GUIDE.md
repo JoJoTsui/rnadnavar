@@ -28,18 +28,21 @@ provided here (§2.1, §2.3) for a model's loader to consume.
 
 ## 1. Artifacts — authoritative paths
 
-All paths are relative to the release root:
+Store new dataset preparation outputs in a versioned directory under
+`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar-results/`.
+Pass that absolute location through the run's output option or configuration.
+Use a fresh output directory for each new release and keep the run receipt and
+checksums with its outputs.
+
+The approved cohort63 release is stored at:
 
 ```
-examples/seq2neo/output_three_class_v2_20260919/
+/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar-results/examples/seq2neo/output_three_class_v2_20260919/
 ```
 
-which exists under **both** roots (identical content; the SHA-256 pins, not the
-path, are authoritative):
-
-- repo working tree: `/t9k/mnt/hdd/work/Vax/pipeline/rnadnavar/`
-- shared/rsynced root (the `shared_root` recorded in the approval sidecar):
-  `/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar/`
+The approval sidecar records the original path beneath the shared code checkout.
+That path remains a compatibility link. The paths below are relative to the
+release root, and the SHA-256 pins identify the approved artifacts.
 
 | Role | File | Notes |
 |------|------|-------|
@@ -66,7 +69,7 @@ SHA-256 pins (from `RELEASE_APPROVAL.json`):
 hashes must match:
 
 ```bash
-cd examples/seq2neo/output_three_class_v2_20260919/handoff_review_20260921
+cd /t9k/mnt/WorkSpace/data/ngs/xuzhenyu/pipeline/rnadnavar-results/examples/seq2neo/output_three_class_v2_20260919/handoff_review_20260921
 sha256sum -c <<'EOF'
 8e61c3c73b51cbca095b0da26e34f76b5adfe80c594723acaaedf4d740662a6d  cohort63.review.parquet
 05602cf063e96e15d9c4c9485a854446c79d0d8d39c8fc68e9e7bf3664ac4cdc  cohort63.review.tsv
