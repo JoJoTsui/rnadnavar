@@ -10,7 +10,7 @@ training exclusions for the `separated_three_class_v2` handoff.
 | PRJNA298376_4255 | TruthQC-suspect, RefCall-heavy inputs; historical label anomalies | Completed; 545 Somatic, 25,656 Germline, 86,440 Reference | Excluded |
 
 The historical investigation is recorded in
-[RERUN_LABEL_ANOMALY_ANALYSIS.md](../../RERUN_LABEL_ANOMALY_ANALYSIS.md).
+[RERUN_LABEL_ANOMALY_ANALYSIS.md](../../obsolete/dataset_labelling/RERUN_LABEL_ANOMALY_ANALYSIS.md).
 It distinguishes old baseline/version effects from unresolved sample concerns;
 do not assume every historical failure signature still occurs in v2.
 Neither successful v2 completion nor bounded source-caller evidence checks

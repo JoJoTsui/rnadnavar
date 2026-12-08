@@ -20,15 +20,15 @@ and a frozen `diagnostic_policy.json`.
 - The 58-sample full build is a later, separate decision and does not require
   full-pool candidate generation.
 
-**Supersedes:** [`dataset-preparation-v3.3_trial.md`](dataset-preparation-v3.3_trial.md)
+**Supersedes:** [`dataset-preparation-v3.3_trial.md`](../../obsolete/dataset_labelling/experiments_wes-reference-label-audit-2026-11-19/dataset-preparation-v3.3_trial.md)
 as the working design. v3.3_trial and
-[`dataset-preparation-v3.2.md`](dataset-preparation-v3.2.md) remain historical
+[`dataset-preparation-v3.2.md`](../../obsolete/dataset_labelling/experiments_wes-reference-label-audit-2026-11-19/dataset-preparation-v3.2.md) remain historical
 records.
 
 **Parent audit:**
 [`README.md`](/t9k/mnt/hdd/work/Vax/candidate_vcf/docs/experiments/wes-reference-label-audit-2026-11-19/README.md).
 **Prior review:**
-[`dataset-preparation-v3.2-review.md`](dataset-preparation-v3.2-review.md)
+[`dataset-preparation-v3.2-review.md`](../../obsolete/dataset_labelling/experiments_wes-reference-label-audit-2026-11-19/dataset-preparation-v3.2-review.md)
 (revision 2).
 
 ---

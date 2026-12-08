@@ -23,4 +23,11 @@ The nf-core/rnadnavar documentation is split into the following pages:
 - [MAF Filtering Comprehensive Guide](MAF_FILTERING_COMPREHENSIVE_GUIDE.md)
   - Comprehensive guide to MAF filtering functionality and configuration options.
 
+## Dataset and labelling documentation
+
+Current documents for the training dataset and the main + supplementary labelling
+methods are listed in the [obsolete archive index](obsolete/INDEX.md#current-authoritative-documents).
+Obsolete dataset/labelling documents are archived under [`obsolete/`](obsolete/INDEX.md)
+with the reason and the replacement for each; they are kept only for back-tracing.
+
 You can find a lot more documentation about installing, configuring and running nf-core pipelines on the website: [https://nf-co.re](https://nf-co.re)

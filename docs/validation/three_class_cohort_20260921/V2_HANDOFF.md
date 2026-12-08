@@ -51,7 +51,7 @@ is made by this handoff.
 
 All three have completed v2 outputs; none has a new re-admission decision.
 The historical causes and exclusion decision are in
-`docs/RERUN_LABEL_ANOMALY_ANALYSIS.md` and
+`docs/obsolete/dataset_labelling/RERUN_LABEL_ANOMALY_ANALYSIS.md` and
 `examples/seq2neo/docs/data_split_strategy.md`. Current v2 counts are not the
 old count anomaly; successful regeneration and native evidence spot checks do
 not clear possible biological/sample issues. Their rows are absent from both

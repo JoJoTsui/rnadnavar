@@ -42,7 +42,7 @@ Executed command (preparation only):
 .venv/bin/python examples/seq2neo/scripts/run_refined_cohort.py --config examples/seq2neo/config/separated_three_class_v2_cohort.json --plan examples/seqc2/comparison/separated_three_class_v2_20260919/cohort_candidate_preflight.json
 ```
 
-See [the runbook](../../THREE_CLASS_COHORT_RERUN.md) for shared destinations,
+See [the runbook](../../obsolete/dataset_labelling/THREE_CLASS_COHORT_RERUN.md) for shared destinations,
 pilot/full candidate-generation commands, and candidate export commands.
 Biological training approval remains open; the new manifest and Parquet cannot
 automatically designate these candidates as approved truth.

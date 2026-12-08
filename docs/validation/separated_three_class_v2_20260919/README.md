@@ -8,7 +8,7 @@ Consumed VCF/reference/benchmark inputs and validated code passed the recorded h
 BAM pilots record source paths and read filters, not newly computed whole-BAM checksums.
 No cohort was executed.
 
-See [policy](../../SEPARATED_THREE_CLASS_V2.md) and
+See [policy](../../obsolete/dataset_labelling/SEPARATED_THREE_CLASS_V2.md) and
 [loss diagnosis](../three_class_postfix_20260918/RESCUE_LOSS_DIAGNOSIS.md).
 
 ## Somatic results

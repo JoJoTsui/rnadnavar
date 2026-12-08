@@ -59,7 +59,7 @@ therefore coexist without accepting the contradictory negative nomination.
 
 ## Corrective policy and limits
 
-[Separated three-class v2](../../SEPARATED_THREE_CLASS_V2.md) retains the exact
+[Separated three-class v2](../../obsolete/dataset_labelling/SEPARATED_THREE_CLASS_V2.md) retains the exact
 established Somatic allele set separately for DNA consensus, first rescue and
 realignment rescue. It independently adds native DNA negative nominations only
 outside that set. Legacy rescue classes cannot nominate negatives. Annotation

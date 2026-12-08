@@ -10,8 +10,8 @@ the immutable `TRAINING_ELIGIBLE=NO` flags stored inside the VCFs.
 answering questions about the cohort63 release or reproducing it.
 
 **Related documents.** This is the single end-to-end methods reference. The
-policy rationale is in `docs/SEPARATED_THREE_CLASS_V2.md`; the cohort runbook is
-in `docs/THREE_CLASS_COHORT_RERUN.md`; the validation evidence is in
+policy rationale is in `docs/obsolete/dataset_labelling/SEPARATED_THREE_CLASS_V2.md`; the cohort runbook is
+in `docs/obsolete/dataset_labelling/THREE_CLASS_COHORT_RERUN.md`; the validation evidence is in
 `docs/validation/separated_three_class_v2_20260919/` and
 `docs/validation/three_class_cohort_20260921/`; the model-loading guide is
 `examples/seq2neo/docs/TRAINING_DATA_GUIDE.md`.
@@ -131,7 +131,7 @@ This document is not a claim of:
 
 The three excluded samples completed the v2 candidate run but were not
 re-admitted to the release. Their historical anomaly evidence is recorded in
-`docs/RERUN_LABEL_ANOMALY_ANALYSIS.md` and
+`docs/obsolete/dataset_labelling/RERUN_LABEL_ANOMALY_ANALYSIS.md` and
 `docs/validation/three_class_cohort_20260921/SAMPLE_EXCLUSIONS.md`.
 
 ### 2.2 Upstream processing (committed cohort configuration)
@@ -960,8 +960,8 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 prlimit --as=17179869184 -- \
 | Question | Document |
 |---|---|
 | How were labels selected for training? | `examples/seq2neo/docs/TRAINING_DATA_GUIDE.md` |
-| What is the candidate policy? | `docs/SEPARATED_THREE_CLASS_V2.md` |
-| How do I rerun the cohort? | `docs/THREE_CLASS_COHORT_RERUN.md` |
+| What is the candidate policy? | `docs/obsolete/dataset_labelling/SEPARATED_THREE_CLASS_V2.md` |
+| How do I rerun the cohort? | `docs/obsolete/dataset_labelling/THREE_CLASS_COHORT_RERUN.md` |
 | What was validated and how? | `docs/validation/separated_three_class_v2_20260919/README.md` |
 | What is in the 63-sample release? | `docs/validation/three_class_cohort_20260921/COHORT_HANDOFF.md` |
 | What are the code-level consensus/rescue rules? | `docs/consensus_vcf_rules.md`, `docs/rescue_vcf_rules.md` |

@@ -6,7 +6,7 @@ truth and a HG008 indel with mixed germline/somatic context. Candidate nominatio
 must therefore remain separate from biological training approval.
 
 Current evidence implementation: `negative_evidence_gate_v2`, compatible with
-[separated three-class v2](SEPARATED_THREE_CLASS_V2.md). The original combined
+[separated three-class v2](obsolete/dataset_labelling/SEPARATED_THREE_CLASS_V2.md). The original combined
 v1 rescue remains a diagnostic experiment, not the recommended cohort policy.
 
 ## Approved Reference detection-limit requirement

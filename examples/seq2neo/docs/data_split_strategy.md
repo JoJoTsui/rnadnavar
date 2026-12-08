@@ -43,7 +43,7 @@ This partition is materialized by `scripts/build_split_manifest.py` into
 ## Stage 0: Sample Selection (QC Gate) — Before Any Split
 
 Three samples are **excluded** from training and evaluation. The root-cause
-analysis they were gated on has concluded (`docs/RERUN_LABEL_ANOMALY_ANALYSIS.md`):
+analysis they were gated on has concluded (`docs/obsolete/dataset_labelling/RERUN_LABEL_ANOMALY_ANALYSIS.md`):
 4032's diff is a raw-rerun-vs-QC-cleaned artifact, and 4081/4255's clean baselines
 predate the 2026-03-18 germline rule, but all three remain TruthQC-suspect samples
 whose rerun labels are raw (un-QC'd). Decision: **keep excluded**; re-admission

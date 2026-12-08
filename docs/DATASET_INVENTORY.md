@@ -68,7 +68,7 @@ lung 2, ampullary 1, gastric 1, melanoma 1.
 The 3 excluded samples (`PRJNA298330_4032`, `PRJNA298376_4081`,
 `PRJNA298376_4255`) are TruthQC suspects with RefCall-heavy inputs or
 resurrected RNA-only common-AF sites; see
-[`RERUN_LABEL_ANOMALY_ANALYSIS.md`](RERUN_LABEL_ANOMALY_ANALYSIS.md). They are
+[`RERUN_LABEL_ANOMALY_ANALYSIS.md`](obsolete/dataset_labelling/RERUN_LABEL_ANOMALY_ANALYSIS.md). They are
 retained in the manifest but excluded from the release.
 
 ### Data forms on disk
