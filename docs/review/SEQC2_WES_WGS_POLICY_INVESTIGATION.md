@@ -18,7 +18,7 @@ Status: interview and evidence audit, 2026-09-14. No production changes or workf
 4. Historical gated rescue retained every native baseline record. WGS compares raw DNA consensus with final filtered/annotated rescue whose DNA input was already filtered. Stage attrition remains unresolved.
 5. The WGS table omits first rescue and RNA branch controls.
 
-Sources: `docs/SEQC2_CONSENSUS_RESCUE_FINAL_REPORT.md`; `docs/review/SEQC2_OPTIMIZATION_FOLLOWUP.md`; `examples/seqc2/hybrid/comparison/authoritative_medexome_bed_20260910/`; `examples/seqc2/hybrid/comparison/WGS_IL_T_1_vs_WGS_IL_N_1/`.
+Sources: `docs/SEQC2_CONSENSUS_RESCUE_FINAL_REPORT.md`; `docs/obsolete/seqc2_review/SEQC2_OPTIMIZATION_FOLLOWUP.md`; `examples/seqc2/hybrid/comparison/authoritative_medexome_bed_20260910/`; `examples/seqc2/hybrid/comparison/WGS_IL_T_1_vs_WGS_IL_N_1/`.
 
 WGS records TP/FP/FN: DeepSomatic 2168/19/132; consensus 2165/22/135; final rescue 2144/25/156. SNP consensus gains 9 TP and adds 10 FP versus DeepSomatic; indels lose 12 TP and remove 7 FP. These are net counts, not paired allele transitions.
 

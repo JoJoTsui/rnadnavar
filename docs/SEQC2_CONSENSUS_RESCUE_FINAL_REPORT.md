@@ -269,4 +269,4 @@ must remain an explicit acceptance criterion in future rescue tuning.
 - WES-IL and WGS-IL currently lack completed rescue VCF artifacts, so their
   rescue validation is intentionally deferred.
 
-Implementation references: [consensus rules](consensus_vcf_rules.md), [rescue rules](rescue_vcf_rules.md), and [optimization follow-up](review/SEQC2_OPTIMIZATION_FOLLOWUP.md).
+Implementation references: [consensus rules](consensus_vcf_rules.md), [rescue rules](rescue_vcf_rules.md), and [optimization follow-up](obsolete/seqc2_review/SEQC2_OPTIMIZATION_FOLLOWUP.md).

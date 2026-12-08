@@ -1,7 +1,7 @@
 # SEQC2 indel refinement and rescue-template audit
 
 Completed development round after
-[the fixed candidate experiment](SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
+[the fixed candidate experiment](../obsolete/seqc2_review/SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
 No HG008 evidence was read. Production rules, original outputs and caller
 caches remain unchanged. All experiments use existing VCFs; the rescue audit
 only reads existing WES DNA BAMs. No alignment or calling was launched.

@@ -50,7 +50,7 @@ must select without truth membership and apply HC/target intervals at scoring.
 Original inputs, workflow outputs and caller caches remain unchanged.
 The initial audit changed documentation only. The subsequent standalone
 reproduction and candidate experiments are recorded in
-[the current-policy experiment](SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
+[the current-policy experiment](../obsolete/seqc2_review/SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
 Production defaults remain unchanged.
 
 The next [indel refinement and rescue-template audit](SEQC2_INDEL_RESCUE_FOLLOWUP_20260916.md)

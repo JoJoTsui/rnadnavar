@@ -22,4 +22,4 @@ comparator, ties are acceptable, and historical indel retention stays provisiona
 
 This deliberately separates implementation correctness from independent
 biological validation, avoiding the irreversible propagation of an unvalidated
-policy into cohort training labels. See the [validation interview record](../review/SEQC2_UPDATED_POLICY_VALIDATION_INTERVIEW.md).
+policy into cohort training labels. See the [validation interview record](../obsolete/seqc2_review/SEQC2_UPDATED_POLICY_VALIDATION_INTERVIEW.md).

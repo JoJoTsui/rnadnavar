@@ -4,7 +4,7 @@ Date: 2026-09-16
 Branch: `seqc2-consolidated`
 
 For the subsequent matched current-code reproduction and new SEQC2-only
-candidate, see [the current-policy experiment](SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
+candidate, see [the current-policy experiment](../obsolete/seqc2_review/SEQC2_CURRENT_NATIVE_EXPERIMENT_20260916.md).
 The historical metrics below remain preserved as their own policy version.
 
 This record supersedes comparisons that used the unrestricted historical
