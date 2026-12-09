@@ -101,6 +101,28 @@ BaseRecalibrator` and `GATK ApplyBQSR`)
 src="docs/images/rnadnavar_schemav3.png">
 </p>
 
+## Training dataset and labels
+
+The current EvoSomatic training dataset is the QC-gated supplementary release at
+`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/dataset_v4/`:
+the **main** callset is the final labelled rescue VCF and the **supplementary**
+callset comes from the DNA intermediate caller VCFs (mutect2 / deepsomatic /
+strelka) with credibility gates (caller depth, zero-coverage Germline removal,
+fragment support).
+
+| Subset | Samples | Unified records |
+|---|---:|---:|
+| 6 | 6 | 1,048,692 |
+| 12 | 12 | 5,316,468 |
+| 44 | 44 | 12,285,166 |
+| 51 (unique individuals) | 51 | 14,157,363 |
+| 63 | 63 | 15,802,177 |
+
+- Release layout and counts: [`dataset_v4/README.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/dataset_v4/README.md)
+- QC gates and evidence: [`SUPPLEMENT_QC.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/SUPPLEMENT_QC.md)
+- Sample subsets: [`records/2026-12-08-evosomatic-dataset-subsets/README.md`](records/2026-12-08-evosomatic-dataset-subsets/README.md)
+- Obsolete dataset/labelling documentation: [`docs/obsolete/INDEX.md`](docs/obsolete/INDEX.md)
+
 ## Usage
 
 > [!NOTE]
