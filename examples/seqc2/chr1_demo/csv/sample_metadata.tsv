@@ -1,0 +1,4 @@
+sample	status	cell_line	tumor_normal	assay	platform	sra_run	notes
+SEQC2_DNA_N	0	HCC1395BL	normal	WES	Illumina HiSeq 4000	SRR7890851	Same donor as HCC1395 (EBV-transformed B lymphoblast)
+SEQC2_DNA_T	1	HCC1395	tumor	WES	Illumina HiSeq 4000	SRR7890850	Breast carcinoma cell line, 43-year-old female donor
+SEQC2_RNA_T	2	HCC1395	tumor	RNA-seq (poly-A)	Illumina NextSeq 550	SRR9134727	Different aliquot from the DNA WES pair (SEQC2 caveat)

@@ -44,6 +44,14 @@ bash run_wes_ll.sh --outdir /path/to/outdir
 The driver skips the run if the completion artifacts in `config/runner.yaml`
 (execution trace + consensus VCF) are already present in the outdir.
 
+## Demo
+
+[`chr1_demo/`](chr1_demo/) is a small FASTQ-to-final-VCF run on the same
+SEQC2 material: original SRA FASTQs for DNA normal/tumor plus RNA tumor,
+restricted to `chr1:1,000,000-1,500,000`, with a chr1-only FASTA, subset
+annotation resources and the SEQC2 truth VCF. Use it to exercise the complete
+alignment -> calling -> consensus -> rescue -> filtering path quickly.
+
 ## Benchmark
 
 After the pipeline completes, compare consensus + per-caller VCFs against the

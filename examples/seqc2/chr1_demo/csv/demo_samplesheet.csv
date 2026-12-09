@@ -1,0 +1,4 @@
+patient,status,sample,lane,fastq_1,fastq_2
+SEQC2_HCC1395,0,SEQC2_DNA_N,L001,data/fastq/SEQC2_DNA_N_R1.fastq.gz,data/fastq/SEQC2_DNA_N_R2.fastq.gz
+SEQC2_HCC1395,1,SEQC2_DNA_T,L001,data/fastq/SEQC2_DNA_T_R1.fastq.gz,data/fastq/SEQC2_DNA_T_R2.fastq.gz
+SEQC2_HCC1395,2,SEQC2_RNA_T,L001,data/fastq/SEQC2_RNA_T_R1.fastq.gz,data/fastq/SEQC2_RNA_T_R2.fastq.gz

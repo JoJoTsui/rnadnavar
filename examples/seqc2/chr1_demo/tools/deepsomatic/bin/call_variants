@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+exec /t9k/mnt/joey/SHELL/.pixi/bin/micromamba run -n tf python3 -u /t9k/mnt/joey/bio_utilities/deepvariant_opt/deepvariant/bin/call_variants.zip "$@"
