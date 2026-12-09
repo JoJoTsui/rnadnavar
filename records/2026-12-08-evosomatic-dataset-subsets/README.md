@@ -5,6 +5,7 @@ Sample lists used for the EvoSomatic supplementary-dataset QC. The sets nest:
 
 | File | Samples | Meaning |
 |---|---:|---|
+| `6_sample_ids.txt` | 6 | PRJNA298330_3942/_3948/_3978 + PRJNA298376_4060/_4115/_4207 |
 | `12_sample_ids.txt` | 12 | the `merged_12s` training set (subset of the 44) |
 | `44_sample_ids.txt` | 44 | the 44-sample merged cohort used before |
 | `51_sample_ids.txt` | 51 | 44 + one representative of each of the 7 duplicate source groups |
@@ -14,6 +15,7 @@ Counts in `dataset_v4/unified_training_final` (main + credible supplement):
 
 | Subset | Samples | Main | Supplement | Unified |
 |---|---:|---:|---:|---:|
+| 6 | 6 | 901,864 | 146,828 | 1,048,692 |
 | 12 | 12 | 5,014,299 | 302,169 | 5,316,468 |
 | 44 | 44 | 11,212,179 | 1,072,987 | 12,285,166 |
 | 51 | 51 | 12,904,092 | 1,253,271 | 14,157,363 |
