@@ -6,6 +6,11 @@ This is a private retrospective development dataset. Read `INDEX.json` and `data
 
 ## Using the release
 
+The [4060 sensitivity checks](EVOSOMATIC_GC_PILOT.md#historical-sensitivity-checks)
+found a normal-first caller column and a skipped pileup position per block in
+the historical supplement. Treat this release as a frozen baseline. A corrected
+comparison requires the same changes on both training arms.
+
 | Role | Donors | Chromosomes | Rows | Somatic SNVs | Somatic indels |
 |---|---:|---|---:|---:|---:|
 | Train core | 4 | 2–20 | 1,479,684 | 1,106 | 33 |
@@ -35,7 +40,9 @@ Use EvoSomatic_Pileup `60658a8941dd180d3b8a5dcaf027c68a02d4f199` and native extr
 
 G7 removes supplementary Reference sites with at least two ALT fragments. In the accepted training chromosome mask, 221,558 of 409,864 supplementary Reference rows were removed. The two extra 4060 false positives were primary review Reference. On chr19 bases 1–5,000,000 in the 12 training donors, 1,638 rows were removed and 60 met the discovery screen. Nine had normal ALT support. All 60 had at least one older source index. Zero have independent adjudication. The audit summary points to an external private review queue deliberately omitted from the release. Existing observations, reprocessing, aliases and model errors cannot supply a separate assay. Require independently prepared tumor and matched normal DNA, linked specimens and allele-specific independent training-only review with explicit stratum and uncertainty. Review complex alleles as haplotypes. Follow `docs/V4_HARD_NEGATIVES.md`. Never train on a benchmark, an evaluation label or an unresolved site.
 
-The local hepatocellular carcinoma inventory describes 109 complete in-house sample sets with vendor identifiers and no verified public accession. The summary digest is `f587aa64b5a3bc39d58fde329b2f853b636c0efc058782ac70fc9b41a041f31f`. See `docs/DATASET_INVENTORY.md` sections 2–4. The gastric cohort has zero verified DNA-normal, DNA-tumor and RNA-tumor triplets across projects. EGAD00001011302 is controlled. No new donor was admitted. A [BioProject accession](https://www.ncbi.nlm.nih.gov/bioproject/298376) identifies a study and its linked [dbGaP access conditions](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001003.v1.p1) still matter. Verify permissions, donor linkage and exposure before nominating 5–10 new donors. Prioritize an independent calibration cohort and reviewed hard cases. Only expand training on separately allocated donors under a new frozen roster.
+The local hepatocellular carcinoma inventory describes 109 complete in-house sample sets with vendor identifiers and no verified public accession. The summary digest is `f587aa64b5a3bc39d58fde329b2f853b636c0efc058782ac70fc9b41a041f31f`. See `docs/DATASET_INVENTORY.md` sections 2–4. EGAD00001011302 is controlled. A [BioProject accession](https://www.ncbi.nlm.nih.gov/bioproject/298376) identifies a study and its linked [dbGaP access conditions](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001003.v1.p1) still matter.
+
+The release contains no gastric expansion donors. The subsequent [GC pilot](EVOSOMATIC_GC_PILOT.md) resolves the metadata link and limits new work to two separately allocated training candidates. It keeps the v4.1 training, validation and historical test roles fixed.
 
 ### Observed development results
 

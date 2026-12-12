@@ -25,7 +25,7 @@ records the live state and the source of truth to re-read.
 | Dataset | Disease | Source accession | Patients / samples | Modality | FASTQ | BAM | VCF | Size | Status |
 |---|---|---|---|---|---|---|---|---|---:|
 | `seq2neo` | 11 cancer types (colon/CRC/cholangio/pancreatic/rectal/esophageal/bile-duct/lung/gastric/ampullary/melanoma) | PRJNA298310, PRJNA298330, PRJNA298376 | 66 samples, 63 eligible (59 unique patient numbers) | WES (tumor+normal) + tumor RNA-seq | yes (raw, ~4.6 TB) | yes, 189 (DN/DT/RT) | **yes** — per-caller + consensus/rescue label VCFs + parquet | ~10 TB active (22 TB with history) | **Training-approved** (58 train + 5 reserved) |
-| `GC` | Gastric (early-onset, EOGC) | PRJNA505380 (WES), PRJNA508414 (RNA), GSE122401 | 80 patients, 160 WES (80 N/80 T), 160 RNA (80 N/80 T) | WES + RNA-seq | yes (partial: 126 DNA PE runs, 159 RNA PE runs) | yes, 160 BQSR BAM | **no** | ~5.9 TB | Input-ready; blocked by missing DNA↔RNA donor crosswalk |
+| `GC` | Gastric (early-onset, EOGC) | PRJNA505380 (WES), PRJNA508414 (RNA), GSE122401 | 80 patients, 160 WES (80 N/80 T), 160 RNA (80 N/80 T) | WES + RNA-seq | yes (partial: 126 DNA PE runs, 159 RNA PE runs) | yes, 160 BQSR BAM | **no** | ~5.9 TB | 47 linked FASTQ triplets by metadata, two selected for identity checks |
 | `HCC` | Hepatocellular carcinoma (in-house) | vendor order IDs (no public accession) | 112 patients; WES 112 N / 109 T, RNA 112 N / 112 T | WES + lncRNA-seq | yes (544 + 224 pairs) | tumor-only, 77 | **yes** — vendor tumor-only Mutect2 (77) + pipeline VCFs (13 patients) | 4.28 TB analysis-ready (4.7 TB on disk) | 109 eligible patients; 13 with pipeline VCFs |
 | `EGAD00001011302` | NSCLC, nivolumab trial CA209-153 | EGAD00001011302 / EGAP00001003460 | 70 subjects, 200 samples (164 WXS + 36 RNA) | WES + RNA-seq | yes — **download 57.5 %** | no | no | 1.96 TB expected | **Downloading** (226/400 files) |
 | `SEQC2` | Breast cell line HCC1395 / HCC1395BL | SRP162370 (DNA BAMs), PRJNA504037 (RNA) | 8 tumor/normal designs (7 complete) + 3 RNA runs | WGS, WES, FFPE-WES/FFPE-WGS, RNA | yes (3 RNA runs) | yes, 15 | **truth VCF** (sSNV + sINDEL) | 761 GB | Benchmark-ready (FFG pair incomplete) |
@@ -263,7 +263,14 @@ The completed FASTQs were downloaded into the `iseq_neovar_data` and
 None. There are no caller VCFs, consensus VCFs or truth VCFs anywhere under
 `GC/`, and no EnsembleVar run has been executed on this cohort.
 
-### Readiness blocker
+### Cross-project identity
+
+The [two-donor pilot](EVOSOMATIC_GC_PILOT.md) supersedes the July metadata-only
+conclusion below. The GEO supplementary filenames provide the missing link
+between GSM accessions and DNA lab aliases. GEO titles pair the tissues by donor.
+The resulting 80 links yield 47 complete paired-end DN, DT and RT sets by
+filename and size. Only two sets have passed the full FASTQ checksum check.
+Use the frozen allocation and require a sequence identity check before use.
 
 The raw-FASTQ readiness audit
 (`/t9k/mnt/WorkSpace/data/ngs/liuxin/check_gc/gc_program_ready/run_20260729_174503/`)
@@ -273,17 +280,16 @@ reports **0 patients eligible** for the `DN + DT + RT` rule:
   excluded (`11_summary.txt`).
 - DNA and RNA come from two BioProjects whose BioSamples share **no**
   subject/patient identifier (`gc_cross_project_sample_mapping/.../07_summary.txt`:
-  159 subject attributes, 0 shared values), so DNA cannot be joined to RNA.
+  159 subject attributes, 0 shared values), so that audit could not join the projects.
 - The audit's DNA tissue classifier assigned all 126 DNA runs to **DT**; no
   `DN` DNA runs were identified from the ENA alias/title metadata
   (`06_classified_pe_runs.tsv`: 126 DNA→DT, 79 RNA→RN, 80 RNA→RT). Sample
   aliases ending in `N` (e.g. `257N`) were nevertheless classified tumor from
   the experiment-title keyword.
 
-Practical consequence: the **processed BAM tree is the usable entry point**
-(80 correctly-paired N/T BAMs, `--step variant_calling`). A FASTQ→`RT` run needs
-an external donor crosswalk between PRJNA505380 and PRJNA508414 (or the
-lab-ID→`Pat` map used by GSE122401) plus a tissue-label fix.
+The processed BQSR BAM tree supplies an independent check on the mapping
+between raw WES runs and the older donor identifiers. These are additional
+representations of the same donors.
 
 The `GC/RNA` RSEM matrices are expression values, not reads — they cannot enter
 the variant pipeline.
@@ -546,7 +552,7 @@ Entry points for this pipeline:
 | Dataset | `--step mapping` (FASTQ) | `--step variant_calling` (BAM) |
 |---|---|---|
 | seq2neo | ✅ 688 files / 346 runs | ✅ 189 BAM |
-| GC | ✅ DNA + RNA FASTQ (needs donor crosswalk) | ✅ 160 BQSR BAM (recommended) |
+| GC | 47 linked DN + DT + RT sets by metadata | 160 BQSR BAMs for DNA checks |
 | HCC | ✅ 544 + 224 pairs | ❌ no normal BAM |
 | EGAD00001011302 | ⏳ after download | ❌ |
 | SEQC2 | ⚠ RNA only | ✅ paired BAM |
@@ -565,9 +571,8 @@ HG008/CASTLE BAMs are used as-is and p21 FASTQ must be re-aligned to GIABv3.
    state and need a retry after the current queue drains; five partials are
    still being assembled. Do not plan training on it before
    `state-EGAD00001011302/SUCCESS.json` exists.
-2. **GC has no DNA↔RNA donor crosswalk.** The processed BAM tree is usable;
-   the FASTQ tree is not (per the audit). Resolve the PRJNA505380/PRJNA508414 ↔
-   GSE122401 lab-ID mapping before re-aligning.
+2. **GC requires sequence identity checks.** Use the GSE122401 crosswalk and
+   keep the training pilot separate from the reserved calibration and evaluation donors.
 3. **HCC has no normal BAMs and only partial pipeline output** (13 of 109
    eligible patients). Vendor VCFs are tumor-only Mutect2 + panel of normals.
 4. **SEQC2 FFG pair is incomplete** (normal BAM missing, tumor BAM still

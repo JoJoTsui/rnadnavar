@@ -103,6 +103,11 @@ zero. The target does not change the three-class label.
 
 ## Training-slice result on 2026-12-12
 
+These numbers describe the frozen historical gate. A [subsequent recount](EVOSOMATIC_GC_PILOT.md#historical-sensitivity-checks)
+found missing coverage at the first position of each 100 kb pileup block.
+Replaying the archived gate exactly reproduces that omission. Zero reported
+fragments at those positions cannot establish absence of ALT support.
+
 For PRJNA298376_4060 on GRCh38 chr19 bases 1 through 5,000,000, the
 supplement went from 278 to 179 alleles. All 126 Germline labels remained.
 Reference went from 152 to 53. The final union contained all 3,301 primary
