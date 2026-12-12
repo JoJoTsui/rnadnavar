@@ -6,12 +6,15 @@ snapshot=$1
 work=$2
 pin=$3
 mode=${4:-run}
-[[ $mode == run || $mode == preview ]]
+[[ $mode == run || $mode == preprocess || $mode == preview ]]
 pipeline=d58bd52d67a9f4189d2ed9bc9399a30a9cdfd3bea9f003fc1e648b12f8447570
 printf '%s  %s\n' "$pipeline" "$snapshot/pipeline.sha256" | sha256sum --strict -c -
-if [[ $mode == run ]]; then
-    ((JOB_GIB >= 240 && JOB_CPUS >= 38))
-    [[ -s "$OUT/gpu.csv" ]]
+if [[ $mode != preview ]]; then
+    ((JOB_GIB >= 108 && JOB_CPUS >= 38))
+    if [[ $mode == run ]]; then
+        ((JOB_GIB >= 240))
+        [[ -s "$OUT/gpu.csv" ]]
+    fi
     "$PY" -B "$(dirname "$0")/gc_prepare.py" "$work" "$snapshot/roster.json" "$pin" --verify
 fi
 prefix=/t9k/mnt/joey/micromamba
@@ -50,7 +53,7 @@ cat >"$OUT/resources.config" <<EOF
 executor {
     name = 'local'
     cpus = $((JOB_CPUS > 32 ? JOB_CPUS - 2 : JOB_CPUS))
-    memory = $((JOB_GIB >= 240 ? JOB_GIB - 20 : JOB_GIB)).GB
+    memory = $((JOB_GIB >= 240 ? JOB_GIB - 20 : JOB_GIB >= 108 ? JOB_GIB - 12 : JOB_GIB)).GB
 }
 process {
     withName: 'DEEPSOMATIC' {
@@ -68,6 +71,9 @@ else
         if [[ -s .nextflow/history ]]; then opts=(-resume); fi
     else
         printf '%s\n' "$pin" >.production
+    fi
+    if [[ $mode == preprocess ]]; then
+        opts+=(--tools preprocessing --skip_tools multiqc)
     fi
 fi
 nextflow -log "$OUT/nextflow.log" run "$snapshot/pipeline/main.nf" \
