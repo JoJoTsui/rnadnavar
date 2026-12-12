@@ -166,7 +166,7 @@ The VCF realignment workflow uses a modular configuration approach:
 *   **Realignment-Specific Overrides**: `conf/modules/prepare_realignment/vcf_realignment.config` - Overrides publishDir for all processes within `RNA_REALIGNMENT_WORKFLOW` and `SECOND_RESCUE_WORKFLOW` to route outputs to `vcf_realignment/` directory.
 *   **Optimization Config**: `conf/modules/prepare_realignment/optimization.config` - Contains only PREPARE_REALIGNMENT_VCF-specific overrides (HISAT2, SAMTOOLS).
 
-The configuration loading order in [nextflow.config](nextflow.config) ensures proper precedence:
+The configuration loading order in [nextflow.config](../nextflow.config) ensures proper precedence:
 1. Base modules.config (default patterns)
 2. Specific module configs (variant calling, normalization, etc.)
 3. first_round_rescue.config (consolidates first-round rescue outputs)
@@ -207,7 +207,7 @@ nextflow run main.nf --debug_verbose true ...
 
 **Issue: Realignment outputs not in `vcf_realignment/` directory**
 
-1. Verify `vcf_realignment.config` is loaded in [nextflow.config](nextflow.config) after other module configs.
+1. Verify `vcf_realignment.config` is loaded in [nextflow.config](../nextflow.config) after other module configs.
 2. Check resolved configuration with:
    ```bash
    nextflow config -profile <your_profile> | grep -A5 "RNA_REALIGNMENT_WORKFLOW"
@@ -220,9 +220,9 @@ This is expected if using an older configuration. Update to the latest version w
 
 **Issue: `_realign` suffix missing in output files**
 
-1. Verify metadata is propagated correctly in [bam_variant_calling/main.nf](subworkflows/local/bam_variant_calling/main.nf):
+1. Verify metadata is propagated correctly in [bam_variant_calling/main.nf](../subworkflows/local/bam_variant_calling/main.nf):
    - Should use `tumor[1].id` (which contains suffix) instead of `tumor[1].sample`.
-2. Check that GATK preprocessing doesn't reset metadata in [bam_gatk_preprocessing/main.nf](subworkflows/local/bam_gatk_preprocessing/main.nf).
+2. Check that GATK preprocessing doesn't reset metadata in [bam_gatk_preprocessing/main.nf](../subworkflows/local/bam_gatk_preprocessing/main.nf).
 
 **Issue: Second rescue VCF not generated**
 

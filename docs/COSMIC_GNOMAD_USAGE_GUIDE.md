@@ -327,20 +327,19 @@ When `--stats-output` is used, a comprehensive JSON report is generated:
 - Solution: Ensure pysam library is installed: `pip install pysam`
 - Check VCF format compliance
 
-### Validation and Cleanup
+### Check the annotation CLI and classification rules
+
+Run these commands from the repository root with the project environment installed.
+`uv run` supplies `psutil` for this command without changing the shared environment.
 
 ```bash
-# Validate complete integration
-python bin/validate_cosmic_gnomad_integration.py --verbose
-
-# Clean up temporary files and optimize
-python bin/cleanup_and_optimize.py --cleanup --optimize
+uv run --no-sync --with psutil python bin/annotate_cosmic_gnomad.py --help
+.venv/bin/python -m pytest tests/vcf_utils/test_annotation_*.py -q
 ```
 
 ## Support and Documentation
 
-- Requirements: `.kiro/specs/cosmic-gnomad-annotation/requirements.md`
-- Design: `.kiro/specs/cosmic-gnomad-annotation/design.md`
-- Implementation: `.kiro/specs/cosmic-gnomad-annotation/tasks.md`
+- [Annotation module](../modules/local/cosmic_gnomad_annotation/main.nf)
+- [Annotation CLI](../bin/annotate_cosmic_gnomad.py)
 
 For additional support, check the pipeline logs and use verbose mode for detailed diagnostics.

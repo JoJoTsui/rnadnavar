@@ -328,7 +328,7 @@ The annotation script (`bin/annotate_cosmic_gnomad.py`) performs:
 
 ## VCF Filtering
 
-**Location**: `subworkflows/local/vcf_rescue_filter/main.nf`
+**Location**: `subworkflows/local/vcf_rescue_filtering/main.nf`
 
 ### Purpose
 
