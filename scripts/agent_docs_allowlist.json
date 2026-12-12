@@ -1,0 +1,52 @@
+{
+  "_comment": "Keep exceptions narrow and document why the linter cannot check them.",
+  "paths": {
+    "GT/DP/VAF/ALT_COUNT_BY_CALLER": "INFO field names",
+    "dataset_v4/README.md": "Relative to the external v4 release",
+    "nf-core/configs": "External nf-core/configs project",
+    "nf-core/configs/docs": "External nf-core/configs project",
+    "vcf/maf": "Samplesheet column value",
+    ".nextflow/": "Nextflow session directory created at runtime",
+    "work/": "Nextflow work directory created at runtime",
+    "dev_docs/audit/2026-08-28_adversarial_review.md": "Local audit excluded from Git",
+    "dev_docs/implementation/label_qc_design.md": "Local label QC design excluded from Git",
+    "COO8801.shared/": "Relative to an external release directory",
+    "pipeline_info/params_2026-03-18_20-24-15.json": "Relative to a Nextflow run directory",
+    "rescue/": "Runtime output directory",
+    "results/vcf_realignment/": "Runtime output directory",
+    "vcf_realignment/": "Runtime output directory",
+    "specs/": "OpenSpec change artifact directory resolved through the CLI",
+    "config/rerun.yaml": "Relative to examples/seq2neo in runbook commands",
+    "config/rerun_cohort.yaml": "Relative to examples/seq2neo in runbook commands",
+    "scripts/run_reconsensus_rerun.py": "Relative to examples/seq2neo in runbook commands",
+    "scripts/run_reconsensus_cohort.py": "Relative to examples/seq2neo in runbook commands",
+    "data/processed/*": "Relative to examples/seq2neo in runbook commands",
+    "runs/*": "Generated run artifacts",
+    "output_reconsensus/*": "Generated output artifacts",
+    "cleaned_vcf/*": "Generated output glob",
+    "consensus/*": "Generated output glob",
+    "k/n": "Ratio notation in the consensus rules"
+  },
+  "flags": {
+    "--ignore": "pytest flag",
+    "--inexact": "uv sync flag",
+    "--germline-resource": "Mutect2 flag",
+    "--panel-of-normals": "Mutect2 flag",
+    "--normal-sample": "Proposed flag in design document",
+    "--stats-dir": "External downstream consumer script",
+    "--temp-dir": "External tool flag passed through --rna_annotation_args",
+    "--cpu": "External statistics tool",
+    "--step_mapping_": "Markdown emphasis in usage guide",
+    "--change": "OpenSpec CLI",
+    "--json": "OpenSpec JSON output",
+    "--no-sync": "uv run flag",
+    "--with": "uv run flag",
+    "--check-ref": "bcftools norm flag",
+    "--multiallelics": "bcftools norm flag"
+  },
+  "links": {},
+  "skip_path_check": {
+    "docs/output.md": "Describes the runtime output tree",
+    "docs/DATASET_INVENTORY.md": "Inventory of external dataset storage"
+  }
+}
