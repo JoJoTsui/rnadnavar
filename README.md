@@ -121,6 +121,7 @@ fragment support).
 - Release layout and counts: [`dataset_v4/README.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/dataset_v4/README.md)
 - QC gates and evidence: [`SUPPLEMENT_QC.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/SUPPLEMENT_QC.md)
 - Sample subsets: [`records/2026-12-08-evosomatic-dataset-subsets/README.md`](records/2026-12-08-evosomatic-dataset-subsets/README.md)
+- [Audit v4 supplementary hard negatives](docs/V4_HARD_NEGATIVES.md) before considering a separate binary training supplement.
 - Obsolete dataset/labelling documentation: [`docs/obsolete/INDEX.md`](docs/obsolete/INDEX.md)
 
 ## Usage
