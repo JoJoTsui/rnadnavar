@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# One two-patient run. All task inputs come from the frozen private launch bundle.
+set -euo pipefail
+umask 077
+snapshot=$1
+work=$2
+pin=$3
+mode=${4:-run}
+[[ $mode == run || $mode == preview ]]
+pipeline=d58bd52d67a9f4189d2ed9bc9399a30a9cdfd3bea9f003fc1e648b12f8447570
+printf '%s  %s\n' "$pipeline" "$snapshot/pipeline.sha256" | sha256sum --strict -c -
+if [[ $mode == run ]]; then
+    ((JOB_GIB >= 240 && JOB_CPUS >= 38))
+    [[ -s "$OUT/gpu.csv" ]]
+    "$PY" -B "$(dirname "$0")/gc_prepare.py" "$work" "$snapshot/roster.json" "$pin" --verify
+fi
+prefix=/t9k/mnt/joey/micromamba
+export MAMBA_ROOT_PREFIX="$prefix"
+export PATH="$prefix/envs/nextflow/bin:/t9k/mnt/joey/SHELL/.pixi/envs/micromamba/bin:/usr/bin:/bin:$PATH"
+export HOME="$work/home" NXF_HOME="$work/nxf"
+export NXF_PLUGINS_DIR="$NXF_HOME/plugins" NXF_CONDA_CACHEDIR="$work/envs"
+export NXF_CONDA_USEMAMBA=true NXF_OFFLINE=true CONDA_OFFLINE=true
+export NXF_OPTS="-Xmx5g -XX:ActiveProcessorCount=$JOB_CPUS"
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+mkdir -p "$HOME" "$NXF_PLUGINS_DIR" "$NXF_CONDA_CACHEDIR" "$work/driver"
+# All links are private. Never modify the shared environment caches.
+for f in /t9k/mnt/joey/nf_conda_envs/env-*; do
+    [[ -d $f && -f $f/conda-meta/history ]] || continue
+    link="$NXF_CONDA_CACHEDIR/${f##*/}"
+    [[ -e $link ]] || ln -s "$f" "$link"
+done
+plugin=nf-schema-2.4.2
+[[ -d $NXF_PLUGINS_DIR/$plugin ]] || ln -s "/t9k/mnt/joey/SHELL/.nextflow/plugins/$plugin" "$NXF_PLUGINS_DIR/$plugin"
+[[ -d $NXF_PLUGINS_DIR/$plugin/lib ]]
+cd "$work/driver"
+df -h . /tmp
+command -v java nextflow micromamba conda mamba parallel
+java -version
+nextflow -version
+micromamba --version
+caller="$work/launch/deepvariant/bin/deepsomatic/run_deepsomatic"
+[[ -x $caller && -r $snapshot/pipeline/main.nf ]]
+printf '%s  %s\n' "$pin" "$work/launch/SHA256SUMS" | sha256sum --strict -c -
+(cd "$work/launch" && sha256sum --quiet --strict -c SHA256SUMS)
+(cd "$snapshot/pipeline" && sha256sum --quiet --strict -c "$snapshot/pipeline.sha256")
+"$caller" --version
+# Preserve all 18 caller shards. Schedule only one DeepSomatic task per GPU.
+cat >"$OUT/resources.config" <<EOF
+executor {
+    name = 'local'
+    cpus = $((JOB_CPUS > 32 ? JOB_CPUS - 2 : JOB_CPUS))
+    memory = $((JOB_GIB >= 240 ? JOB_GIB - 20 : JOB_GIB)).GB
+}
+process {
+    withName: 'DEEPSOMATIC' {
+        memory = 216.GB
+        maxForks = 1
+    }
+}
+EOF
+opts=()
+if [[ $mode == preview ]]; then
+    opts=(-preview)
+else
+    if [[ -e .production ]]; then
+        [[ $(<.production) == "$pin" ]]
+        if [[ -s .nextflow/history ]]; then opts=(-resume); fi
+    else
+        printf '%s\n' "$pin" >.production
+    fi
+fi
+nextflow -log "$OUT/nextflow.log" run "$snapshot/pipeline/main.nf" \
+    -c "$snapshot/pipeline/examples/seq2neo/seq2neo.shared.config" -c "$OUT/resources.config" \
+    --input "$work/launch/samples.csv" --outdir "$work/output" \
+    --deepsomatic_bin_path "$caller" -offline -with-conda -work-dir "$work/work" \
+    -ansi-log false "${opts[@]}" >"$OUT/console.log" 2>&1
