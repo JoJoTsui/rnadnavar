@@ -1,0 +1,216 @@
+"""Exercise the pilot handoff and, with the pinned archive, the original v4 commands."""
+
+import importlib
+import os
+import shutil
+from pathlib import Path
+
+import pysam
+import pytest
+
+
+@pytest.fixture
+def stage(monkeypatch):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).parents[1] / "scripts/evosomatic_v41")
+    )
+    return importlib.import_module("gc_handoff")
+
+
+def test_reject_dna_only_and_changed_mapped_sources(stage, tmp_path):
+    people = ["GC01", "GC02"]
+    checks = {
+        k: {"matched": True, "comparisons": 37}
+        for k in ("rna", "tumor", "original_normal")
+    }
+    screen = {
+        "scope": "dna_only",
+        "passed": True,
+        "roster": stage.ROSTER,
+        "reference": stage.REFERENCE,
+        "panel": stage.PANEL,
+        "base": stage.DATASET,
+        "controls": 36,
+        "control_identity": True,
+        "files": {},
+        "checks": dict.fromkeys(people, checks),
+    }
+    with pytest.raises(ValueError, match="unverified"):
+        stage.checked_rows(tmp_path, people, screen)
+    screen["scope"] = "matched_triplet"
+    for sample in people:
+        row = stage.sources(tmp_path, sample)
+        for field, value in row.items():
+            if field in ("sample_id", "base_output_dir"):
+                continue
+            path = Path(value)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(value)
+        screen["files"][sample] = {
+            "sources": {
+                a: stage.digest(stage.mapped(tmp_path, sample, a)) for a in stage.SUFFIX
+            }
+        }
+    result = stage.checked_rows(tmp_path, people, screen)
+    assert len(result) == 2
+    assert "GC02RT_realign_vs_GC02DN" in result[1]["caller_rna_mutect2"]
+    assert "GC01DT_vs_GC01DN" in result[0]["caller_dna_strelka"]
+    stage.mapped(tmp_path, "GC01", "rna").write_text("tampered")
+    with pytest.raises(ValueError, match="alignment changed"):
+        stage.checked_rows(tmp_path, people, screen)
+
+
+def test_g7_recount_limits_changes_to_block_starts(stage):
+    recount = importlib.import_module("gc_recount")
+    keys = [
+        ((chrom, pos, "A", "T"), "Reference")
+        for chrom, pos in [("chr1", 1), ("chr2", 8), ("chr2", 100007), ("chr2", 100008)]
+    ]
+    old = dict.fromkeys(keys, (0, 0, 0, 0))
+    new = dict.fromkeys(keys, (2, 0, 2, 0))
+    new[keys[2]] = old[keys[2]]
+    result = recount.compare(old, new, set(old))
+    assert result["all"]["newly_excluded_snv"] == 3
+    assert result["train"]["newly_excluded_snv"] == 2
+    new[keys[2]] = (1, 0, 1, 0)
+    with pytest.raises(ValueError, match="away from block start"):
+        recount.compare(old, new, set(old))
+
+
+def vcf(path, content):
+    path.write_text(
+        "##fileformat=VCFv4.2\n##contig=<ID=chr2,length=100>\n"
+        "##contig=<ID=chr10,length=100>\n" + content
+    )
+    target = Path(pysam.tabix_index(str(path), preset="vcf", keep_original=True))
+    return target
+
+
+@pytest.mark.skipif(not shutil.which("bcftools"), reason="needs bcftools query")
+def test_primary_keeps_labels_and_excludes_unresolved_and_vetoed(stage, tmp_path):
+    pytest.importorskip("pyarrow")
+    labels = importlib.import_module("gc_labels")
+    info = "THREE_CLASS_POLICY=separated_three_class_v2"
+    source = vcf(
+        tmp_path / "primary.vcf",
+        '##INFO=<ID=THREE_CLASS_POLICY,Number=1,Type=String,Description="policy">\n'
+        '##INFO=<ID=DNA_VERIFICATION,Number=1,Type=String,Description="verification">\n'
+        '##FILTER=<ID=Germline,Description="G">\n'
+        '##FILTER=<ID=Somatic,Description="S">\n##FILTER=<ID=Reference,Description="R">\n'
+        '##FILTER=<ID=NoConsensus,Description="unresolved">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        f"chr2\t1\t.\tA\tT\t.\tSomatic\t{info}\n"
+        f"chr2\t3\t.\tA\tC\t.\tReference\t{info}\n"
+        f"chr2\t5\t.\tA\tC\t.\tNoConsensus\t{info}\n"
+        f"chr2\t6\t.\tA\tC\t.\tSomatic\t{info};DNA_VERIFICATION=rejected\n",
+    )
+    check = {
+        "final": source,
+        "sha256": stage.digest(source),
+        "records": 4,
+        "counts": {"Somatic": 2, "Reference": 1, "NoConsensus": 1},
+    }
+    stats = labels.primary("GC01", check, tmp_path)
+    assert stats["kept"] == {"Somatic": 1, "Reference": 1}
+    assert stats["unresolved"] == 1 and stats["excluded"] == {
+        "dna_verification_conflict": 1
+    }
+    with pysam.VariantFile(tmp_path / "GC01.review.vcf.gz") as f:
+        assert [(r.pos, list(r.filter), r.info["TRAINING_ELIGIBLE"]) for r in f] == [
+            (1, ["Somatic"], "NO"),
+            (3, ["Reference"], "NO"),
+        ]
+
+
+def alignment(path, reads):
+    header = {
+        "HD": {"VN": "1.6", "SO": "coordinate"},
+        "SQ": [{"SN": "chr2", "LN": 100}, {"SN": "chr10", "LN": 100}],
+    }
+    with pysam.AlignmentFile(path, "wb", header=header) as f:
+        for name in reads:
+            r = pysam.AlignedSegment()
+            r.query_name = name
+            r.query_sequence = "AAAAATAAAA"
+            r.flag = 0
+            r.reference_id = 0
+            r.reference_start = 0
+            r.mapping_quality = 60
+            r.cigarstring = "10M"
+            r.query_qualities = pysam.qualitystring_to_array("I" * 10)
+            f.write(r)
+    pysam.index(str(path))
+    return str(path)
+
+
+@pytest.mark.skipif(
+    "GC_ARCHIVE" not in os.environ, reason="requires six pinned v4 components"
+)
+def test_archived_supplement_through_indexed_union(stage, tmp_path, monkeypatch):
+    monkeypatch.setenv("JOB_CPUS", "1")
+    labels = importlib.import_module("gc_labels")
+    fasta = tmp_path / "ref.fa"
+    fasta.write_text(">chr2\n" + "A" * 100 + "\n>chr10\n" + "A" * 100 + "\n")
+    pysam.faidx(str(fasta))
+    out = tmp_path / "review"
+    (out / "main").mkdir(parents=True)
+    rows = []
+    for sample in labels.SAMPLES:
+        vcf(
+            out / "main" / (sample + ".review.vcf"),
+            '##FILTER=<ID=Somatic,Description="S">\n'
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\nchr2\t3\t.\tA\tC\t.\tSomatic\t.\n",
+        )
+        row = {
+            "sample_id": sample,
+            "bam_dn": alignment(tmp_path / (sample + "DN.bam"), ["N"]),
+            "bam_dt": alignment(tmp_path / (sample + "DT.bam"), ["A", "B"]),
+        }
+        for caller in stage.CALLERS:
+            records = (
+                "chr2\t3\t.\tA\tC\t.\tRefCall\t.\tAD:DP\t18,2:20\n"
+                "chr2\t4\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t17,2:19\n"
+                "chr2\t5\t.\tA\tT\t.\tPASS\t.\tAD:DP\t16,3:19\n"
+                "chr2\t6\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t18,2:20\n"
+                "chr2\t7\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t18,2:20\n"
+                "chr2\t8\t.\tA\tT\t.\tGERMLINE\t.\tAD:DP\t9,10:19\n"
+                "chr2\t30\t.\tA\tT\t.\tGERMLINE\t.\tAD:DP\t9,10:19\n"
+            )
+            samples = {
+                "deepsomatic": sample + "DT",
+                "mutect2": sample + "DN\t" + sample + "DT",
+                "strelka": "NORMAL\tTUMOR",
+            }[caller]
+            if caller != "deepsomatic":
+                records = records.replace("AD:DP\t", "AD:DP\t20,0:20\t")
+            row["caller_dna_" + caller] = str(
+                vcf(
+                    tmp_path / (sample + caller + ".vcf"),
+                    '##FILTER=<ID=RefCall,Description="R">\n##FILTER=<ID=GERMLINE,Description="G">\n'
+                    '##FORMAT=<ID=AD,Number=R,Type=Integer,Description="allele depth">\n'
+                    '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="depth">\n'
+                    f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{samples}\n"
+                    + records,
+                )
+            )
+        rows.append(row)
+    result = labels.supplement(Path(os.environ["GC_ARCHIVE"]), rows, out, fasta)
+    for sample in labels.SAMPLES:
+        assert result[sample] == {
+            "full": 4,
+            "sampled": 4,
+            "zero_normal": 1,
+            "before_g7": 3,
+            "excluded_multi_fragment": 1,
+            "final": 2,
+            "reference_non_snv_unresolved": 0,
+            "independent_negatives": 0,
+        }
+        with pysam.VariantFile(
+            out / "review_union" / (sample + ".unified.vcf.gz")
+        ) as f:
+            assert [(r.pos, list(r.filter)) for r in f.fetch("chr2")] == [
+                (3, ["Somatic"]),
+                (7, ["Reference"]),
+                (8, ["Germline"]),
+            ]
