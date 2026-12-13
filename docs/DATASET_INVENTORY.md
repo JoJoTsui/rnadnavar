@@ -260,8 +260,10 @@ The completed FASTQs were downloaded into the `iseq_neovar_data` and
 
 ### VCFs
 
-None. There are no caller VCFs, consensus VCFs or truth VCFs anywhere under
-`GC/`, and no EnsembleVar run has been executed on this cohort.
+The original `GC/` tree has no caller, consensus or truth VCFs.
+The [two-donor pilot](EVOSOMATIC_GC_PILOT.md) keeps its new calls under
+`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_gc_two_20261213/`.
+These files supply candidate evidence only.
 
 ### Cross-project identity
 

@@ -47,11 +47,12 @@ git -C "$W" archive 6a1aac0c660605f2e43e8f12be65007be618cea2 scripts/{select_sup
 rsync -a -- "$cache/pipeline.sha256" "$cache/v4.sha256" "$G/"
 "$ENV_PY" -B "$S/gc_roster.py" --dna "$cache/PRJNA505380.metadata.tsv" --rna "$cache/PRJNA508414.metadata.tsv" --publisher "$cache" --rsem "$B/data/GC/RNA" --wes-fastq "$B/data/iseq_neovar_data/fastq_files/DNA" --rna-fastq /t9k/mnt/WorkSpace/data/ngs/zhanlingmin/Data/GC/fastq_files/RNA --out "$G/roster.json"
 cmp "$G/roster.json" "$cache/roster.json"
-mkdir "$G/driver-v2"
-(cd "$S" && sha256sum gc_flow.sh gc_prepare.py gc_inputs.py selection.py) >"$G/driver-v2/SHA256SUMS"
-rsync -a -- "$S"/{gc_flow.sh,gc_prepare.py,gc_inputs.py,selection.py} "$G/driver-v2/"
-(cd "$G/driver-v2" && sha256sum --strict --quiet -c SHA256SUMS)
-flow="$G/driver-v2/gc_flow.sh"
+mkdir "$G/driver-v4"
+(cd "$S" && sha256sum gc_flow.sh gc_prepare.py gc_inputs.py selection.py gc_quarantine.py) >"$G/driver-v4/SHA256SUMS"
+rsync -a -- "$S"/{gc_flow.sh,gc_prepare.py,gc_inputs.py,selection.py,gc_quarantine.py} "$G/driver-v4/"
+(cd "$G/driver-v4" && sha256sum --strict --quiet -c SHA256SUMS)
+"$ENV_PY" -B "$G/driver-v4/gc_quarantine.py" stage "$G/pipeline" "$G/pilot"
+flow="$G/driver-v4/gc_flow.sh"
 panel=(--roster "$G/roster.json" --base "$D/dataset_v4_1" --reference "$REF" --native "$X/ctbuild-1212-1025.native" --panel "$X/ctpanel-1212-1005/panel.tsv")
 bash "$S/submit.sh" "gc-input-$id" "$G" 6 10 0 "$ENV_PY" -B "$S/gc_inputs.py" "$G/roster.json" "$GCW/raw"
 bash "$S/submit.sh" "gc-dna-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --processed-wes "$B/data/GC/WES" --out "$GCW/dna-check"
@@ -64,7 +65,8 @@ Use the fresh worker's printed SHA-256 of `inputs.json` as `raw_pin`. Its elapse
 bash "$S/submit.sh" "gc-pre-$id" "$G" 4 12 0 bash "$flow" "$G" "$GCW" "$launch_pin" preview
 bash "$S/submit.sh" "gc-rna-$id" "$G" 8 15 0 bash "$S/gc_rna_screen.sh" "$G/roster.json" "$GCW" "$launch_pin" "$B/bio_db/hisat2/Homo_sapiens_assembly38" "${panel[@]:2}"
 bash "$S/submit.sh" "gc-map-$id" "$G" 52 108 0 bash "$flow" "$G" "$GCW" "$launch_pin" preprocess
-bash "$S/submit.sh" "gc-match-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --aligned "$GCW" --out "$GCW/triplets"
+ln -s "$GCW/dna-check" "$GCW/isolate/dna-check"
+bash "$S/submit.sh" "gc-match-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --aligned "$GCW/isolate" --out "$GCW/triplets"
 bash "$S/submit.sh" "gc-flow-$id" "$G" 52 192 1 bash "$flow" "$G" "$GCW" "$launch_pin" run
 ```
 
@@ -78,6 +80,14 @@ The first CPU worker finished 84 tasks but a live edit to its shell wrapper caus
 
 Require all new mapped read groups and GRCh38 chr2 indexes. Check the tumor DNA, tumor RNA and original normal against the frozen 10,850-site panel. At least 50 shared sites, correlation at least 0.5 and a margin of at least 0.1 over every other normal are required in each comparison. Missing RNA or a tie quarantines the candidate. No controls come from test or confirmation.
 
+### Repeated RNA alleles
+
+The first full run, `gc2-flow1-1213`, stopped in consensus after all 12 first-round caller VCFs had normalized. Of 125 excess DeepSomatic RNA records, all 125 differed from the first observation in sample fields and 57 had different FILTER values. The ten other VCFs had no duplicates. The original aggregate audit is `gc2-repeated1-1214/audit.json` under the private jobs directory, SHA-256 `9c1930adddd93c8f2621033ea4b8270054114265ad3d7ff69dc81a59442c67a0`.
+
+The pilot uses a separate copy of the pinned normalization module. At each repeated chromosome, position, REF and ALT in DeepSomatic RNA, it sets aside **every** copy before indexing and consensus. Other alleles at the same position remain unchanged. Both RNA rounds keep the original compressed file in each task's `source/` directory and the excluded rows in a separate TSV. The handoff checks both digests and the published VCF against the successful trace. The review bundle lists all disputed alleles in `GC0*.unresolved.tsv` and counts any overlap with other evidence. Treat these sites as unresolved even when another source supplies a label. Preserve the primary record and never infer a negative from the missing RNA vote.
+
+The original `output/` remains intact. The separate `isolate/output/` run reused 179 cached tasks. Its first RNA round excluded 124 of 535,985 rows for GC01 and 125 of 542,437 rows for GC02. Each donor had 62 distinct repeated alleles. A preliminary launch exited before Nextflow when the GPU monitor had only written its header. The pinned driver now waits for its first sample. Driver and pilot workflow checksum lists have SHA-256 `0346cc35bd0757a23ba1b02663f6429807183281fbdbb2d3a80f8fb6c87f8eaa` and `a462dac324a73821c836041fae5ebb41604f95a99c6b6d7043ba863afe768079`.
+
 ## Generate review candidates
 
 Run the following on a worker with the project Python environment, PyArrow, pysam, bcftools, samtools, bgzip, tabix and prlimit. Use the printed triplet and handoff digests for `match_pin` and `handoff_pin`. The handoff uses at most two workers with 16 GiB each and an 8 GiB reserve. Set `JOB_CPUS` and `JOB_GIB` from the actual worker allocation. Preserve the original six caller VCFs and realigned rescue per donor.
@@ -85,7 +95,8 @@ Run the following on a worker with the project Python environment, PyArrow, pysa
 ```bash
 review="$GCW/handoff"
 cohort="$PWD/examples/seq2neo/scripts"
-"$ENV_PY" -B "$S/gc_handoff.py" --roster "$G/roster.json" --reference "$REF" --root "$GCW" --identity "$GCW/triplets/identity.json" --pin "$match_pin" --out "$review"
+# Set trace to the successful full-run execution_trace_*.txt in isolate/output/pipeline_info.
+"$ENV_PY" -B "$S/gc_handoff.py" --roster "$G/roster.json" --reference "$REF" --root "$GCW" --trace "$trace" --identity "$GCW/triplets/identity.json" --pin "$match_pin" --out "$review"
 .venv/bin/python -B "$cohort/run_refined_cohort.py" --config "$review/pilot.json" --pilot --execute
 .venv/bin/python -B "$cohort/review_three_class_pilot.py" --config "$review/pilot.json" --outdir "$review/review"
 .venv/bin/python -B "$S/gc_labels.py" --source "$review" --pin "$handoff_pin" --archive "$G/v4" --out "$GCW/candidates-v1"
