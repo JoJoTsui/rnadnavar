@@ -12,7 +12,6 @@ printf '%s  %s\n' "$pipeline" "$snapshot/pipeline.sha256" | sha256sum --strict -
 if [[ $mode != preview ]]; then
     ((JOB_GIB >= 108 && JOB_CPUS >= 38))
     if [[ $mode == run ]]; then
-        ((JOB_GIB >= 240))
         [[ -s "$OUT/gpu.csv" ]]
     fi
     "$PY" -B "$(dirname "$0")/gc_prepare.py" "$work" "$snapshot/roster.json" "$pin" --verify
@@ -48,17 +47,26 @@ printf '%s  %s\n' "$pin" "$work/launch/SHA256SUMS" | sha256sum --strict -c -
 (cd "$work/launch" && sha256sum --quiet --strict -c SHA256SUMS)
 (cd "$snapshot/pipeline" && sha256sum --quiet --strict -c "$snapshot/pipeline.sha256")
 "$caller" --version
-# Preserve all 18 caller shards. Schedule only one DeepSomatic task per GPU.
+capacity=$JOB_GIB
+if ((JOB_GIB >= 108)); then capacity=$((JOB_GIB - 12)); fi
+# Preserve 18 shards and bound GNU parallel independently of shard count.
+parallelism=6
+if ((JOB_GIB >= 240)); then parallelism=12; fi
 cat >"$OUT/resources.config" <<EOF
 executor {
     name = 'local'
     cpus = $((JOB_CPUS > 32 ? JOB_CPUS - 2 : JOB_CPUS))
-    memory = $((JOB_GIB >= 240 ? JOB_GIB - 20 : JOB_GIB >= 108 ? JOB_GIB - 12 : JOB_GIB)).GB
+    memory = $capacity.GB
 }
 process {
     withName: 'DEEPSOMATIC' {
-        memory = 216.GB
+        memory = $capacity.GB
         maxForks = 1
+        beforeScript = 'export PARALLEL="--jobs $parallelism"'
+    }
+    withName: 'MUTECT2_PAIRED' {
+        cpus = 8
+        memory = 24.GB
     }
 }
 EOF
@@ -76,7 +84,7 @@ else
         opts+=(--tools preprocessing --skip_tools multiqc)
     fi
 fi
-nextflow -log "$OUT/nextflow.log" run "$snapshot/pipeline/main.nf" \
+exec nextflow -log "$OUT/nextflow.log" run "$snapshot/pipeline/main.nf" \
     -c "$snapshot/pipeline/examples/seq2neo/seq2neo.shared.config" -c "$OUT/resources.config" \
     --input "$work/launch/samples.csv" --outdir "$work/output" \
     --deepsomatic_bin_path "$caller" -offline -with-conda -work-dir "$work/work" \

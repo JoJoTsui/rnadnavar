@@ -18,6 +18,17 @@ The original pilot used the following private directories.
 * The sibling `audit-v1/` holds six files plus `SHA256SUMS`, pinned by `459d663de3be14c54819d09b8bfec6e061f8a18310b8296e1ba78e461fbdc8a3`. Both RNA prefixes had 12,000,000 pairs. RNA correlations to the matched DNA normals were 0.9318 and 0.9588, with margins 0.4729 and 0.4879 over the closest unrelated normals. Minimum shared site counts were 844 and 634 across 37 comparisons each. The `rna_screen` scope cannot substitute for `matched_triplet`.
 * `.artifacts/gc-two-1213/jobs/` in the original checkout holds worker records. Never commit the private files. Check terminal job status, exit code, `done`, data counts and independently pinned checksums before accepting each result.
 
+### Full alignments
+
+Both donors passed on the six full mapped BAMs. The sibling `triplets-v1/` has four verified files and a checksum list with SHA-256 `87e15bfb44b858fcf5fcce3dbf84ec917294855ea63c6e989edeeb157ff10bf7`. The identity digest is `0ff35810ce6a7671ca19b70822e7de9c9d7b9e27358a59b3ac4dd1eee884f450`. The NPZ files are identity panels only.
+
+| Pilot alias | New vs archived normal | Tumor DNA vs normal | Tumor RNA vs normal | Minimum shared RNA sites |
+|---|---:|---:|---:|---:|
+| GC01 | 0.9993 | 0.9303 | 0.9389 | 1,433 |
+| GC02 | 0.9982 | 0.9661 | 0.9658 | 792 |
+
+Each check required 37 comparisons and retained the pair with the smallest margin. The minimum margin was 0.4484. None of the six BAM digests matched any of the 108 development BAMs. None of the 26 distinct study, sample, experiment or run accessions from the six selected ENA rows occurred in the authenticated 58-row identity ledger, which recorded 263 runs. The 13-group reservation and calibration hold remained in force. This metadata comparison cannot exclude unrecorded aliases. No sealed genotype or outcome was inspected.
+
 ## Replay
 
 Use the shared variables `B`, `D`, `E`, `W`, `X`, `ENV_PY`, `S` and `id` from the [v4.1 replay](EVOSOMATIC_V41.md) in the original checkout. Use fresh private outputs. The shared launcher performs a server dry run and returns after submission. Run one dependent command at a time, waiting for its upstream check. Keep alignment, counting, calling and label generation on scheduled workers.
@@ -36,6 +47,11 @@ git -C "$W" archive 6a1aac0c660605f2e43e8f12be65007be618cea2 scripts/{select_sup
 rsync -a -- "$cache/pipeline.sha256" "$cache/v4.sha256" "$G/"
 "$ENV_PY" -B "$S/gc_roster.py" --dna "$cache/PRJNA505380.metadata.tsv" --rna "$cache/PRJNA508414.metadata.tsv" --publisher "$cache" --rsem "$B/data/GC/RNA" --wes-fastq "$B/data/iseq_neovar_data/fastq_files/DNA" --rna-fastq /t9k/mnt/WorkSpace/data/ngs/zhanlingmin/Data/GC/fastq_files/RNA --out "$G/roster.json"
 cmp "$G/roster.json" "$cache/roster.json"
+mkdir "$G/driver-v2"
+(cd "$S" && sha256sum gc_flow.sh gc_prepare.py gc_inputs.py selection.py) >"$G/driver-v2/SHA256SUMS"
+rsync -a -- "$S"/{gc_flow.sh,gc_prepare.py,gc_inputs.py,selection.py} "$G/driver-v2/"
+(cd "$G/driver-v2" && sha256sum --strict --quiet -c SHA256SUMS)
+flow="$G/driver-v2/gc_flow.sh"
 panel=(--roster "$G/roster.json" --base "$D/dataset_v4_1" --reference "$REF" --native "$X/ctbuild-1212-1025.native" --panel "$X/ctpanel-1212-1005/panel.tsv")
 bash "$S/submit.sh" "gc-input-$id" "$G" 6 10 0 "$ENV_PY" -B "$S/gc_inputs.py" "$G/roster.json" "$GCW/raw"
 bash "$S/submit.sh" "gc-dna-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --processed-wes "$B/data/GC/WES" --out "$GCW/dna-check"
@@ -45,16 +61,20 @@ Use the fresh worker's printed SHA-256 of `inputs.json` as `raw_pin`. Its elapse
 
 ```bash
 "$ENV_PY" -B "$S/gc_prepare.py" "$GCW" "$G/roster.json" "$raw_pin"
-bash "$S/submit.sh" "gc-pre-$id" "$G" 4 12 0 bash "$S/gc_flow.sh" "$G" "$GCW" "$launch_pin" preview
+bash "$S/submit.sh" "gc-pre-$id" "$G" 4 12 0 bash "$flow" "$G" "$GCW" "$launch_pin" preview
 bash "$S/submit.sh" "gc-rna-$id" "$G" 8 15 0 bash "$S/gc_rna_screen.sh" "$G/roster.json" "$GCW" "$launch_pin" "$B/bio_db/hisat2/Homo_sapiens_assembly38" "${panel[@]:2}"
-bash "$S/submit.sh" "gc-map-$id" "$G" 52 108 0 bash "$S/gc_flow.sh" "$G" "$GCW" "$launch_pin" preprocess
-bash "$S/submit.sh" "gc-flow-$id" "$G" 52 246 1 bash "$S/gc_flow.sh" "$G" "$GCW" "$launch_pin" run
+bash "$S/submit.sh" "gc-map-$id" "$G" 52 108 0 bash "$flow" "$G" "$GCW" "$launch_pin" preprocess
 bash "$S/submit.sh" "gc-match-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --aligned "$GCW" --out "$GCW/triplets"
+bash "$S/submit.sh" "gc-flow-$id" "$G" 52 192 1 bash "$flow" "$G" "$GCW" "$launch_pin" run
 ```
 
 The optional HISAT2 screen uses at most the first 12 million RNA read pairs per donor. It discards non-chr2 alignments and cannot authorize handoff. Investigate any discordance before proceeding.
 
-The CPU-first pass requests `--tools preprocessing --skip_tools multiqc` to cache upstream work without holding a GPU. Skip this pass if a full worker is available immediately. Wait for the CPU driver to exit before running the next command. The production run restores the complete tool list, both triplets, the original intervals, annotations, WES callers and RNA realignment. It caps simultaneous DeepSomatic tasks at one while preserving 18 shards. The launch wrapper checks the 766-file snapshot and records GPU utilization through the shared submitter. Resume only a terminal attempt in its own driver directory with the same launch pin and a fresh job name.
+The CPU-first pass requests `--tools preprocessing --skip_tools multiqc` to cache upstream work without holding a GPU. The identity job can run once all six mapped BAMs and indexes are fully published. Wait for a successful CPU driver exit and a verified `matched_triplet` before resuming in the same directory with a fresh job name and unchanged launch pin.
+
+The production run restores the complete tool list, both triplets, the original intervals, annotations, WES callers and RNA realignment. It reserves 12 GiB for the driver and schedules one DeepSomatic task at a time. The 192 GiB worker schedules six concurrent example generators for 18 shards. An optional 246 GiB worker schedules twelve. The paired Mutect2 task requests eight CPUs and 24 GiB, which controls its Java heap. The module passes no task CPU count to Mutect2. The launch wrapper checks the 766-file snapshot and records GPU utilization through the shared submitter.
+
+The first CPU worker finished 84 tasks but a live edit to its shell wrapper caused a post-run parse error. Use a pinned copy of the launcher and leave it unchanged. The replay on `gc2-align2-1213` exited zero with 84 cached tasks and no failures. `gc2-crams1-1213` independently checked six recalibrated CRAMs, read groups, regional index queries and 12 file checksums. The `recal.sha256` digest is `6bfb185dfa1c9f1598e5e2287d9a6795ed859f5874a422c04f86ab0b6dd9ada7`.
 
 Require all new mapped read groups and GRCh38 chr2 indexes. Check the tumor DNA, tumor RNA and original normal against the frozen 10,850-site panel. At least 50 shared sites, correlation at least 0.5 and a margin of at least 0.1 over every other normal are required in each comparison. Missing RNA or a tie quarantines the candidate. No controls come from test or confirmation.
 
