@@ -17,6 +17,81 @@ def stage(monkeypatch):
     return importlib.import_module("gc_handoff")
 
 
+def test_quarantine_all_copies_and_keep_distinct_alleles(stage, tmp_path):
+    import gzip
+
+    isolate = importlib.import_module("gc_quarantine")
+    original = tmp_path / "source"
+    original.mkdir()
+    header = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+    a = "chr2\t2\t.\tA\tAT\t20\tPASS\t.\n"
+    b = a.replace("AT", "AC")
+    c = a.replace("20", "9")
+    d = a.replace("chr2", "chr10")
+    source = vcf(original / "sample.vcf", header + a + b + c + a + d)
+    pin = stage.digest(source)
+    dest = tmp_path / source.name
+    result = isolate.split(source, dest)
+    assert result["counts"] == {
+        "records": 5,
+        "retained": 2,
+        "repeated": 1,
+        "excluded": 3,
+        "discordant": 1,
+    }
+    assert result["source"] == pin == stage.digest(source)
+    assert dest.with_suffix(".quarantine.tsv").read_text() == a + c + a
+    with gzip.open(dest, "rt") as f:
+        assert f.read().endswith(header + b + d)
+    pysam.tabix_index(str(dest), preset="vcf")
+    with pysam.VariantFile(dest) as f:
+        assert [r.alts for r in f.fetch("chr2")] == [("AC",)]
+    with pytest.raises(ValueError, match="unsafe destination"):
+        isolate.split(source, dest)
+
+
+def test_quarantine_binds_both_rounds_and_reports_review_overlap(stage, tmp_path):
+    isolate = importlib.import_module("gc_quarantine")
+    labels = importlib.import_module("gc_labels")
+    base = tmp_path / "isolate/output"
+    trace = base / "pipeline_info/trace.txt"
+    trace.parent.mkdir(parents=True)
+    lines = ["hash\tname\tstatus\n"]
+    header = (
+        '##FILTER=<ID=Reference,Description="R">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+    )
+    a = "chr2\t2\t.\tA\tAT\t20\tReference\t.\n"
+    b = a.replace("AT", "AC")
+    union = tmp_path / "review_union"
+    union.mkdir()
+    for s in labels.SAMPLES:
+        vcf(union / f"{s}.unified.vcf", header + (a if s == "GC01" else b))
+        for suffix, root in (("", base), ("_realign", base / "vcf_realignment")):
+            token = f"99/{len(lines):06x}"
+            task = tmp_path / "work" / (token + "ab")
+            (task / "source").mkdir(parents=True)
+            pair = f"{s}RT{suffix}_vs_{s}DN"
+            lines.append(f"{token}\tN:BCFTOOLS_NORM ({pair})\tCACHED\n")
+            target = root / "normalized/deepsomatic" / pair
+            target.mkdir(parents=True)
+            name = pair + ".deepsomatic.variants.dec.norm.vcf"
+            src = vcf(task / "source" / name, header + a + a + b)
+            dest = task / src.name
+            isolate.split(src, dest)
+            published = target / src.name
+            shutil.copyfile(dest, published)
+    trace.write_text("".join(lines))
+    reports = stage.collect(tmp_path, trace, tmp_path / "quarantine")
+    assert len(reports) == 4
+    summary = labels.duplicate_overlap(tmp_path, reports, tmp_path)
+    assert summary["GC01"] == {"unique_alleles": 1, "review_overlap": {"Reference": 1}}
+    assert summary["GC02"]["review_overlap"] == {}
+    published.write_bytes(b"\x00" * published.stat().st_size)
+    with pytest.raises(ValueError, match="changed published"):
+        stage.collect(tmp_path, trace, tmp_path / "tampered")
+
+
 def test_reject_dna_only_and_changed_mapped_sources(stage, tmp_path):
     people = ["GC01", "GC02"]
     checks = {

@@ -292,6 +292,45 @@ def supplement(archive, rows, out, reference):
     return stats
 
 
+def duplicate_overlap(source, reports, out):
+    """Keep the original review labels and flag any matching RNA disputes."""
+    summary = {}
+    for sample in SAMPLES:
+        sites = set()
+        for name, report in reports.items():
+            if not name.startswith(sample + "RT"):
+                continue
+            path = source / "quarantine" / report["rows"]
+            raw = read_checked(path, report["excluded"])
+            records = Counter()
+            for line in raw.decode().splitlines():
+                chrom, pos, _, ref, alt, *_ = line.split("\t")
+                records[chrom, int(pos), ref, alt] += 1
+            counts = report["counts"]
+            require(
+                len(records) == counts["repeated"]
+                and all(n >= 2 for n in records.values())
+                and sum(records.values()) == counts["excluded"]
+                and counts["retained"] + counts["excluded"] == counts["records"],
+                "RNA quarantine accounting",
+            )
+            sites.update(records)
+        hits = Counter()
+        with pysam.VariantFile(
+            out / "review_union" / (sample + ".unified.vcf.gz")
+        ) as vcf:
+            for row in vcf:
+                if any((row.chrom, row.pos, row.ref, alt) in sites for alt in row.alts):
+                    hits.update(row.filter.keys())
+        table = "".join("\t".join(map(str, key)) + "\n" for key in sorted(sites))
+        write(
+            out / (sample + ".unresolved.tsv"),
+            ("chrom\tpos\tref\talt\n" + table).encode(),
+        )
+        summary[sample] = {"unique_alleles": len(sites), "review_overlap": dict(hits)}
+    return summary
+
+
 def run(args):
     source = args.source
     handoff = json.loads(read_checked(source / "handoff.json", args.pin))
@@ -341,6 +380,8 @@ def run(args):
         "review": digest(review_path),
         "primary": main,
         "supplement": stats,
+        "rna_quarantine": handoff["quarantine"],
+        "unresolved_rna": duplicate_overlap(source, handoff["quarantine"], out),
         "archive": ARCHIVE,
         "fragment_counter": COUNTER,
         "selector_columns": "explicit_tumor_only",
@@ -351,6 +392,7 @@ def run(args):
             "historical_selection_differs",
             "non_snv_fragment_support",
             "weak_labels",
+            "repeated_rna_alleles",
         ],
     }
     write(out / "candidates.json", encode(record))

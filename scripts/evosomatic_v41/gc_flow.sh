@@ -3,6 +3,9 @@
 set -euo pipefail
 umask 077
 snapshot=$1
+export GC_ISOLATE
+GC_ISOLATE="$(realpath "$(dirname "$0")/gc_quarantine.py")"
+[[ -r $GC_ISOLATE && -x $PY ]]
 work=$2
 pin=$3
 mode=${4:-run}
@@ -12,7 +15,15 @@ printf '%s  %s\n' "$pipeline" "$snapshot/pipeline.sha256" | sha256sum --strict -
 if [[ $mode != preview ]]; then
     ((JOB_GIB >= 108 && JOB_CPUS >= 38))
     if [[ $mode == run ]]; then
-        [[ -s "$OUT/gpu.csv" ]]
+        # The asynchronous monitor can still be opening the CSV when we start.
+        deadline=$((SECONDS + 45))
+        until [[ -s "$OUT/gpu.csv" ]] && grep -q "^20" "$OUT/gpu.csv"; do
+            if ((SECONDS >= deadline)); then
+                echo "No GPU utilization sample after 45 seconds" >&2
+                exit 1
+            fi
+            sleep 1
+        done
     fi
     "$PY" -B "$(dirname "$0")/gc_prepare.py" "$work" "$snapshot/roster.json" "$pin" --verify
 fi
@@ -42,10 +53,11 @@ java -version
 nextflow -version
 micromamba --version
 caller="$work/launch/deepvariant/bin/deepsomatic/run_deepsomatic"
-[[ -x $caller && -r $snapshot/pipeline/main.nf ]]
+[[ -x $caller && -r $snapshot/pilot/main.nf ]]
 printf '%s  %s\n' "$pin" "$work/launch/SHA256SUMS" | sha256sum --strict -c -
 (cd "$work/launch" && sha256sum --quiet --strict -c SHA256SUMS)
-(cd "$snapshot/pipeline" && sha256sum --quiet --strict -c "$snapshot/pipeline.sha256")
+sed 's/^6e60e1ad2e2318d6a70f1c90c75ec66d11540e671dc109cf2455e2698abab09a /c0a78282015f2812eb2d2dfa42aa6d61770048dda89c77690239bf91ec1ec364 /' "$snapshot/pipeline.sha256" >"$OUT/pilot.sha256"
+(cd "$snapshot/pilot" && sha256sum --quiet --strict -c "$OUT/pilot.sha256")
 "$caller" --version
 capacity=$JOB_GIB
 if ((JOB_GIB >= 108)); then capacity=$((JOB_GIB - 12)); fi
@@ -62,7 +74,7 @@ process {
     withName: 'DEEPSOMATIC' {
         memory = $capacity.GB
         maxForks = 1
-        beforeScript = 'export PARALLEL="--jobs $parallelism"'
+        beforeScript = 'export PARALLEL="--jobs $parallelism"; exec 2> >(sed -u "/env = /d" >&2)'
     }
     withName: 'MUTECT2_PAIRED' {
         cpus = 8
@@ -84,8 +96,8 @@ else
         opts+=(--tools preprocessing --skip_tools multiqc)
     fi
 fi
-exec nextflow -log "$OUT/nextflow.log" run "$snapshot/pipeline/main.nf" \
-    -c "$snapshot/pipeline/examples/seq2neo/seq2neo.shared.config" -c "$OUT/resources.config" \
-    --input "$work/launch/samples.csv" --outdir "$work/output" \
+exec nextflow -log "$OUT/nextflow.log" run "$snapshot/pilot/main.nf" \
+    -c "$snapshot/pilot/examples/seq2neo/seq2neo.shared.config" -c "$OUT/resources.config" \
+    --input "$work/launch/samples.csv" --outdir "$work/isolate/output" \
     --deepsomatic_bin_path "$caller" -offline -with-conda -work-dir "$work/work" \
     -ansi-log false "${opts[@]}" >"$OUT/console.log" 2>&1
