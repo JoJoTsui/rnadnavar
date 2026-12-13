@@ -36,6 +36,17 @@ def test_bridge_uses_publisher_tissue_and_donor_not_lab_number(load):
         roster.bridge(files[1:], titles, dna, rna)
 
 
+def test_private_launcher_does_not_emit_environment(load, tmp_path):
+    relocate = load("gc_prepare").relocate
+    source = b"  env = os.environ.copy()\n  logging.info('env = %s', env)\n  run('/opt/tool', env)\n"
+    name = "bin/run_deepsomatic.py"
+    assert relocate(source, tmp_path, name) == (
+        f"  env = os.environ.copy()\n  run('{tmp_path}/tool', env)\n".encode()
+    )
+    with pytest.raises(ValueError, match="environment logging"):
+        relocate(source.replace(b"info", b"debug"), tmp_path, name)
+
+
 def test_order_independent_two_donor_limit(load):
     allocate = load("gc_roster").allocation
     donors = [f"Pat{i}" for i in range(47)]

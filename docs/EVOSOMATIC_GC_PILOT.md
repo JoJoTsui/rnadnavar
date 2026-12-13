@@ -57,7 +57,7 @@ bash "$S/submit.sh" "gc-input-$id" "$G" 6 10 0 "$ENV_PY" -B "$S/gc_inputs.py" "$
 bash "$S/submit.sh" "gc-dna-$id" "$G" 4 10 0 "$ENV_PY" -B "$S/gc_panel.py" "${panel[@]}" --processed-wes "$B/data/GC/WES" --out "$GCW/dna-check"
 ```
 
-Use the fresh worker's printed SHA-256 of `inputs.json` as `raw_pin`. Its elapsed seconds vary. On the host with the original DeepSomatic installation, `gc_prepare.py` relocates absolute launcher paths in a private copy and verifies the original WES model and ZIP payload bytes. Use its printed SHA-256 as `launch_pin`.
+Use the fresh worker's printed SHA-256 of `inputs.json` as `raw_pin`. Its elapsed seconds vary. On the host with the original DeepSomatic installation, `gc_prepare.py` relocates absolute launcher paths in a private copy and verifies the original WES model and ZIP payload bytes. The original pilot used the upstream launcher's environment logging. Keep its raw logs private. New copies suppress this log statement without changing the caller invocation. Use the fresh printed SHA-256 as `launch_pin`.
 
 ```bash
 "$ENV_PY" -B "$S/gc_prepare.py" "$GCW" "$G/roster.json" "$raw_pin"

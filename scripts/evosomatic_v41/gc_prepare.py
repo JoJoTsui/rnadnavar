@@ -51,6 +51,17 @@ def verify(work, people, pin):
     )
 
 
+def relocate(data, out, name):
+    if name.endswith("/run_deepsomatic.py"):
+        dump = b"  logging.info('env = %s', env)\n"
+        require(data.count(dump) == 1, "review changed DeepSomatic environment logging")
+        data = data.replace(dump, b"")
+    prefix = str(out).encode() + b"/"
+    relocated = data.replace(b"/opt/", prefix)
+    require(relocated.replace(prefix, b"/opt/") == data, "non-path edit")
+    return relocated
+
+
 def prepare(args):
     people = pilot(args.roster)
     if args.verify:
@@ -60,8 +71,7 @@ def prepare(args):
     out = args.work / "launch"
     out.mkdir()
     manifest = {"samples.csv": write(out / "samples.csv", rows)}
-    # On the compute image /opt lacks DeepSomatic. Only relocate launcher
-    # paths. Preserve the original commands, model and zipped payload bytes.
+    # The compute image lacks the login host's /opt installation.
     paths = [
         "deepvariant/bin/deepsomatic/run_deepsomatic",
         "deepvariant/bin/deepsomatic/run_deepsomatic.py",
@@ -88,12 +98,7 @@ def prepare(args):
         h = originals[name] = digest(source)
         if name.startswith("deepvariant/") and not name.endswith(".zip"):
             data = read_checked(source, h)
-            relocated = data.replace(b"/opt/", str(out).encode() + b"/")
-            require(
-                relocated.replace(str(out).encode() + b"/", b"/opt/") == data,
-                "non-path edit",
-            )
-            manifest[name] = write(target, relocated)
+            manifest[name] = write(target, relocate(data, out, name))
             if target.suffix != ".py":
                 target.chmod(0o700)
         else:
