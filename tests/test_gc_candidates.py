@@ -1,9 +1,12 @@
 """Exercise the pilot handoff and, with the pinned archive, the original v4 commands."""
 
+import gzip
 import importlib
+import json
 import os
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import pysam
 import pytest
@@ -18,8 +21,6 @@ def stage(monkeypatch):
 
 
 def test_quarantine_all_copies_and_keep_distinct_alleles(stage, tmp_path):
-    import gzip
-
     isolate = importlib.import_module("gc_quarantine")
     original = tmp_path / "source"
     original.mkdir()
@@ -90,6 +91,17 @@ def test_quarantine_binds_both_rounds_and_reports_review_overlap(stage, tmp_path
     published.write_bytes(b"\x00" * published.stat().st_size)
     with pytest.raises(ValueError, match="changed published"):
         stage.collect(tmp_path, trace, tmp_path / "tampered")
+
+
+def test_recount_is_limited_to_training_snvs(stage):
+    measure = importlib.import_module("gc_review").measure
+    for chrom in ("chr1", "chr21", "chr22", "chrX"):
+        assert measure((chrom, 1, "G", "A"), {}, None) == {
+            "reason": "outside_training_chromosomes"
+        }
+    assert measure(("chr2", 3, "AA", "A"), {}, None) == {
+        "reason": "requires_haplotype_review"
+    }
 
 
 def test_reject_dna_only_and_changed_mapped_sources(stage, tmp_path):
@@ -247,7 +259,7 @@ def test_archived_supplement_through_indexed_union(stage, tmp_path, monkeypatch)
                 "chr2\t4\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t17,2:19\n"
                 "chr2\t5\t.\tA\tT\t.\tPASS\t.\tAD:DP\t16,3:19\n"
                 "chr2\t6\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t18,2:20\n"
-                "chr2\t7\t.\tA\tT\t.\tRefCall\t.\tAD:DP\t18,2:20\n"
+                "chr2\t7\t.\tA\tT\t.\tPASS\t.\tAD:DP\t18,2:20\n"
                 "chr2\t8\t.\tA\tT\t.\tGERMLINE\t.\tAD:DP\t9,10:19\n"
                 "chr2\t30\t.\tA\tT\t.\tGERMLINE\t.\tAD:DP\t9,10:19\n"
             )
@@ -289,3 +301,43 @@ def test_archived_supplement_through_indexed_union(stage, tmp_path, monkeypatch)
                 (7, ["Reference"]),
                 (8, ["Germline"]),
             ]
+
+    # The archived replay mapped an unresolved allele at position 7 to Reference.
+    # Its only representation in the release is an unlabeled audit record.
+    monkeypatch.syspath_prepend(os.environ["GC_ARCHIVE"])
+    review = importlib.import_module("gc_review")
+    gate = importlib.import_module("build_v4_hard_negatives")
+    selector = importlib.import_module("select_supplement_uniform")
+    args = SimpleNamespace(replay=out, out=tmp_path / "release")
+    args.out.mkdir()
+    raw = vcf(
+        tmp_path / "raw.vcf",
+        '##FILTER=<ID=NoConsensus,Description="U">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+        "chr2\t7\t.\tA\tT\t.\tNoConsensus\t.\n",
+    )
+    (out / "GC01.unresolved.tsv").write_text("chrom\tpos\tref\talt\nchr2\t6\tA\tT\n")
+    rescue = {"final": str(raw), "sha256": stage.digest(raw)}
+    sources = {
+        role: stage.digest(Path(rows[0][key]))
+        for role, key in (("normal", "bam_dn"), ("tumor", "bam_dt"))
+    }
+    summary = review.export(
+        "GC01",
+        args,
+        selector,
+        gate,
+        {"supplement": result},
+        {"samples": {"GC01": {"stages": {"rescue": rescue}}}},
+        {"files": {"GC01": {"sources": sources}}},
+        rows[0],
+    )
+    assert summary["stage"] == {"g7_retained": 2, "g7_excluded": 1, "zero_normal_g3": 1}
+    with gzip.open(args.out / "GC01.audit.jsonl.gz", "rt") as f:
+        audit = [json.loads(line) for line in f]
+    assert len(audit) == 4 and all("label" not in r for r in audit)
+    assert audit[1]["primary"] == "no_consensus" and audit[1]["caller"] == "unresolved"
+    assert audit[0]["rna_dispute"] and audit[0]["recount"]["normal"]["depth"] == 0
+    assert audit[0]["recount"]["reason"] == "insufficient_tumor_templates"
+    with pysam.VariantFile(args.out / "GC01.review.vcf.gz") as f:
+        assert [r.pos for r in f.fetch("chr2")] == [3]
