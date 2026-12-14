@@ -4,6 +4,8 @@ RNA-V4-SPLIT-1212 and RNA-V4-BIAS-1212 · GRCh38 · 2026-12-13
 
 Keep the [v4.1 release](EVOSOMATIC_V41.md) frozen at 29 training donors, seven validation donors and two historical test donors. Keep the 13 confirmation groups sealed. This opt-in path nominates two new training candidates. No other GC donor enters alignment, QC, fitting or evaluation. Never fill a failed slot from the reserve.
 
+Start with [the verified review package](#verified-review-package) for this pilot. The two donors yielded 109,823 primary records and 93,057 unlabeled supplementary nominations. They contributed **zero new training labels**. Do not expand the cohort again before resolving the historical selection differences and obtaining independent biological evidence.
+
 ## Evidence and limits
 
 The two ENA project tables lack a shared patient key. Each [GEO file name](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE122nnn/GSE122401/suppl/filelist.txt) instead binds an RNA GSM to a lab alias. The [GEO sample titles](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE122nnn/GSE122401/soft/GSE122401_family.soft.gz) pair the tumor and adjacent tissue by donor. Require all 320 filenames, 160 unique links to both projects, consistent RNA titles, DNA sample/library/experiment aliases, tissue suffixes and two tissues per donor. The lab numbers can differ within a pair. Adjacent RNA links the normal WES alias. It supplies no normal reads.
@@ -88,7 +90,7 @@ The pilot uses a separate copy of the pinned normalization module. At each repea
 
 The original `output/` remains intact. The separate `isolate/output/` run reused 179 cached tasks. Its first RNA round excluded 124 of 535,985 rows for GC01 and 125 of 542,437 rows for GC02. Each donor had 62 distinct repeated alleles. A preliminary launch exited before Nextflow when the GPU monitor had only written its header. The pinned driver now waits for its first sample. Driver and pilot workflow checksum lists have SHA-256 `0346cc35bd0757a23ba1b02663f6429807183281fbdbb2d3a80f8fb6c87f8eaa` and `a462dac324a73821c836041fae5ebb41604f95a99c6b6d7043ba863afe768079`.
 
-## Generate review candidates
+## Replay the historical selector for audit
 
 Run the following on a worker with the project Python environment, PyArrow, pysam, bcftools, samtools, bgzip, tabix and prlimit. Use the printed triplet and handoff digests for `match_pin` and `handoff_pin`. The handoff uses at most two workers with 16 GiB each and an 8 GiB reserve. Set `JOB_CPUS` and `JOB_GIB` from the actual worker allocation. Preserve the original six caller VCFs and realigned rescue per donor.
 
@@ -107,7 +109,74 @@ The independent allele-union replay must pass. The original three-class export a
 1. Project each caller onto its explicit tumor sample before selection. The archived selector takes the first sample. In all 29 historical training donors Mutect2 and Strelka put normal first. Strelka lacks AD in those headers. DeepSomatic has one tumor column.
 2. Convert the first and last one-based VCF positions to the zero-based half-open pileup range. Only the private copy changes. Its SHA-256 is `e62dbd8d11affa5de715cb1528994f9eee14647ecffa2247bc2687c782fee804`. Single-base pileups cannot measure indel support reliably. Record the affected non-SNV Reference count separately.
 
-Read `candidates.json`, the source and fragment audits, and the indexed `review_union/` only after the checksum list passes destination readback. Require zero conflicts, two structural passes, exact supplement nesting, total matched-normal exclusions and complete fragment evidence for each candidate. All outputs are for review. No candidate is independent truth. Neither lack of support nor G7 exclusion creates a negative. Require orthogonal review, template-level evidence, normal callability, stratum and uncertainty before using any new hard negative.
+The pinned historical selector assigns Reference to the residual caller bucket, including unresolved calls. Keep `candidates-v1/` as a private audit of that behavior. **Do not ingest its union as training data.** The export below keeps the original primary records and separates the supplementary nominations from all labels.
+
+The scheduled run `gc2-flow3-1214` finished with 141 completed tasks, 179 cached, zero failed and zero ignored. Both realigned DeepSomatic files had no repeats across 295,614 records. The trace is `isolate/output/pipeline_info/execution_trace_2026-12-14_02-51-27.txt`, SHA-256 `160fc980966f31655e64682ea104c5d262bba3f336060be0cfa6a295edd90380`. The original and resumed A40 workers captured 71,578 and 69,228 GPU samples respectively. Both reached 100% utilization during the run. CPU work occupied most of the elapsed time.
+
+The label job `gc2-labels1-1214` checked six mapped BAMs, 12 normalized caller VCFs, two rescue VCFs and four RNA quarantine receipts. Both primary allele unions passed independent review. The SHA-256 of `handoff/handoff.json` is `d991da9efb1b08ead2fdac57a98b7873e97e94b024e98885baad3bb3cd15d230`. The review report `handoff/review/review.json` has SHA-256 `598694f8b86d489ba12c7b561e52c2a24e2e68483af43a8c8efcdd5c6cf84e36`.
+
+| All contigs | GC01 | GC02 | Total |
+|---|---:|---:|---:|
+| Primary source rows | 735,423 | 342,284 | 1,077,707 |
+| No consensus | 658,425 | 308,472 | 966,897 |
+| Explicit primary exclusions | 242 | 745 | 987 |
+| Primary records kept | 76,756 | 33,067 | 109,823 |
+| Somatic among primary kept | 10,174 | 125 | 10,299 |
+| Supplement pool | 125,429 | 69,372 | 194,801 |
+| After stratum sampling | 50,965 | 42,092 | 93,057 |
+| Excluded for zero matched-normal coverage at G3 | 5,988 | 26,407 | 32,395 |
+| Before G7 | 44,977 | 15,685 | 60,662 |
+| Excluded at G7 | 10,389 | 7,114 | 17,503 |
+| Supplement retained by the historical rule | 34,588 | 8,571 | 43,159 |
+| Historical-rule union for audit only | 111,344 | 41,638 | 152,982 |
+
+All 987 primary exclusions were Somatic nominations. Population frequency accounted for 943, canonical editing without somatic DNA evidence for 41 and native negative conflicts for three. GC01 supplies 10,174 of 10,299 retained Somatic nominations. Count donors separately in any later analysis. The two donors cannot establish generalization.
+
+The second CPU worker `gc2-reread1-1214` verified all 54 files at the destination, both indexed unions, the stage counts and zero merge conflicts. The `candidates-v1/SHA256SUMS` digest is `104b40493b5369e69c82bb207df310bdd0b4f061ba28ff633ef577136c9ed7dc`. The `candidates.json` digest is `28709f606f78f5510f06702a0597f6f1848cd9ffe8f3232356570dbe2605fbb2`. The private worker receipt has SHA-256 `9be691acbef64b567b3dd925e920256a8ec89040a3737df3e7b597ca9ebd537a`.
+
+## Export the unlabeled review queue
+
+Use the SHA-256 printed for the replay's checksum list as `replay_pin`. On a CPU worker, run the following from the original checkout.
+
+```bash
+.venv/bin/python -B "$S/gc_review.py" --replay "$GCW/candidates-v1" --pin "$replay_pin" --source "$GCW/handoff" --identity "$GCW/triplets/identity.json" --selector "$G/v4/select_supplement_uniform.py" --out "$GCW/review-v2"
+```
+
+The two indexed `*.review.vcf.gz` files preserve the filtered primary records byte for byte. The `*.unresolved.tsv` files identify the repeated RNA alleles, including those with another source of evidence. Each `*.audit.jsonl.gz` contains every sampled supplementary nomination with **no label**. A site is a chromosome, one-based position, REF and ALT. The row records its primary status, RNA dispute flag, caller bucket, caller depth, maximum tumor ALT count, ALT bin, G3 or G7 disposition and available fragment counts. A missing value means unavailable evidence. A surviving G7 record has no special claim to be a negative.
+
+The paired recount covers G7-excluded SNVs on chromosomes 2–20 only. It uses the [hard-negative template counter](V4_HARD_NEGATIVES.md) with minimum MAPQ 20, base quality 20, paired depth 20 and at least two tumor ALT templates. Overlapping mates share a template. The underlying reads cannot provide independent adjudication. Non-SNVs require haplotype review. No external assay, independent artifact or germline decision, or clear biological context review was supplied. Even adequate paired evidence yields no eligible new negatives.
+
+### Verified review package
+
+On 2026-12-14 the CPU worker `gc2-audit1-1214` produced the private review package below. A second CPU worker, `gc2-reread2-1214`, independently checked all nine files, the exact primary copies and their indexes, all supplementary keys, stage membership, template accounting and absence of supplementary labels. Both workers exited zero. The client mount passed the same checksum verification. The second worker's receipt at `.artifacts/gc-two-1213/jobs/gc2-reread2-1214/receipt.json` in the original checkout has SHA-256 `dfe1bf3d97d8f39dcca2df8576512d13c299599cc633817500fd520ba4757baa`.
+
+```bash
+set -euo pipefail
+bundle=/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_gc_two_20261213/review-v2
+(
+    cd "$bundle"
+    printf '%s  SHA256SUMS\n' f88e855e300d2c9240c98e316bad7d46cbfe455bdd6055cc518b232002a64645 | sha256sum --strict -c -
+    sha256sum --strict --quiet -c SHA256SUMS
+    printf '%s  manifest.json\n' 69971e35b341c54e4de8803f903fe4d63a1735767465ac46673cf943761c7a0f | sha256sum --strict -c -
+    jq -e '.fit_allowed == false and .training_inputs == [] and .independent_negatives == 0' manifest.json
+)
+```
+
+Of the primary records, 62,795 were Reference, 36,729 Germline and 10,299 Somatic. Fourteen retained primary records and 18 sampled supplementary records overlap disputed RNA alleles. The dispute files remain separate from the original labels.
+
+Every sampled supplement matched a primary source allele. Of those, 92,275 had no consensus and 782 had an explicit primary veto. Among the 43,159 records surviving the historical rule, 25 would have reintroduced vetoed sites, including 23 as Reference. Of 15,850 historical-rule Reference nominations, 5,918 had neither a GERMLINE nor RefCall assignment in the selected DNA caller bucket. These are overlapping counts. Reproduce them from the audit rows using `stage == "g7_retained"`, grouping by `primary` and `caller`. Only the historical replay maps the two non-GERMLINE buckets to Reference.
+
+| Reason for withholding a G7 exclusion | GC01 | GC02 | Total |
+|---|---:|---:|---:|
+| Requires haplotype review | 4,196 | 542 | 4,738 |
+| SNV outside chromosomes 2–20 | 1,168 | 1,207 | 2,375 |
+| Fewer than two tumor ALT templates | 1,565 | 2,526 | 4,091 |
+| Low paired depth | 1,678 | 2,531 | 4,209 |
+| Conflicting templates | 750 | 29 | 779 |
+| Passed template checks, independent review absent | 1,032 | 279 | 1,311 |
+| **Total** | **10,389** | **7,114** | **17,503** |
+
+The first two rows did not enter paired recounting. Of the 10,390 recounted SNVs, 171 had at least one matched-normal ALT template. Among the 1,311 with `recount.reason == "no_independent_review"`, 61 had normal ALT support, 172 had a primary veto, 612 had a RefCall bucket and 699 had an unresolved caller bucket. A RefCall bucket alone does not establish a unique caller or a negative. Require a separate matched tumor and normal assay, a clear context review and an allele-specific artifact or germline decision before considering any additions. This queue cannot supply that evidence. Keep the 13 confirmation groups and all evaluation sources out of the review.
 
 ## Historical sensitivity checks
 

@@ -42,7 +42,7 @@ G7 removes supplementary Reference sites with at least two ALT fragments. In the
 
 The local hepatocellular carcinoma inventory describes 109 complete in-house sample sets with vendor identifiers and no verified public accession. The summary digest is `f587aa64b5a3bc39d58fde329b2f853b636c0efc058782ac70fc9b41a041f31f`. See `docs/DATASET_INVENTORY.md` sections 2–4. EGAD00001011302 is controlled. A [BioProject accession](https://www.ncbi.nlm.nih.gov/bioproject/298376) identifies a study and its linked [dbGaP access conditions](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001003.v1.p1) still matter.
 
-The release contains no gastric expansion donors. The subsequent [GC pilot](EVOSOMATIC_GC_PILOT.md) resolves the metadata link and limits new work to two separately allocated training candidates. It keeps the v4.1 training, validation and historical test roles fixed.
+The release contains no gastric expansion donors. The subsequent [two-donor GC pilot](EVOSOMATIC_GC_PILOT.md#verified-review-package) has a separate review package. Both donors passed identity checks. All 93,057 supplementary nominations remain unlabeled. Keep the v4.1 training, validation and historical test roles fixed.
 
 ### Observed development results
 
