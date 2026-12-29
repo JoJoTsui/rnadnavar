@@ -103,9 +103,30 @@ src="docs/images/rnadnavar_schemav3.png">
 
 ## Training dataset and labels
 
-The current EvoSomatic training dataset is the QC-gated supplementary release at
-`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/dataset_v4/`:
-the **main** callset is the final labelled rescue VCF and the **supplementary**
+Start with the [EvoSomatic input guide](docs/EVOSOMATIC_FORMAL_INPUTS.md).
+`model-inputs-v5` contains 112 indexed GRCh38 VCFs with Germline and
+Somatic labels. Candidate generation and Reference labels come later.
+
+- For DNA-only development, use the [CASTLE folds](docs/EVOSOMATIC_FORMAL_INPUTS.md#castle).
+- For a paired comparison, combine CASTLE with the
+  [shared Seq2Neo v3 labels](docs/EVOSOMATIC_SEQ2NEO_V3.md#which-manifest-to-use)
+  in **both** arms. Keep the same 29 development donors and reserve the
+  seven report-only donors. Use the RNA-assisted set only for a separate
+  sensitivity analysis.
+
+The [DNA-only baseline](docs/EVOSOMATIC_FORMAL_INPUTS.md#seq2neo) is
+acceptable for paired evaluation. The effect of RNA remains unmeasured.
+Formal Seq2Neo training and calibration remain on hold.
+
+### Historical releases
+
+[Model inputs v4](docs/EVOSOMATIC_MODEL_INPUTS_V4.md) covers the smaller
+R16 experiment and mixed pilot.
+
+The QC-gated supplementary release lives under
+`/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/`.
+See `dataset_v4/README.md` for the layout and `SUPPLEMENT_QC.md` for the
+evidence. The **main** callset is the final labelled rescue VCF and the **supplementary**
 callset comes from the DNA intermediate caller VCFs (mutect2 / deepsomatic /
 strelka) with credibility gates (caller depth, zero-coverage Germline removal,
 fragment support).
@@ -118,8 +139,6 @@ fragment support).
 | 51 (unique individuals) | 51 | 14,157,363 |
 | 63 | 63 | 15,802,177 |
 
-- Release layout and counts: [`dataset_v4/README.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/dataset_v4/README.md)
-- QC gates and evidence: [`SUPPLEMENT_QC.md`](/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/work/EvoSomatic_unified_candidates_20261207/SUPPLEMENT_QC.md)
 - Sample subsets: [`records/2026-12-08-evosomatic-dataset-subsets/README.md`](records/2026-12-08-evosomatic-dataset-subsets/README.md)
 - [Audit v4 supplementary hard negatives](docs/V4_HARD_NEGATIVES.md) before considering a separate binary training supplement.
 - Obsolete dataset/labelling documentation: [`docs/obsolete/INDEX.md`](docs/obsolete/INDEX.md)

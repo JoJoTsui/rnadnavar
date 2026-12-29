@@ -25,9 +25,23 @@ The nf-core/rnadnavar documentation is split into the following pages:
 
 ## Dataset and labelling documentation
 
-Current documents for the training dataset and the main + supplementary labelling
-methods are listed in the [obsolete archive index](obsolete/INDEX.md#current-authoritative-documents).
-Obsolete dataset/labelling documents are archived under [`obsolete/`](obsolete/INDEX.md)
-with the reason and the replacement for each; they are kept only for back-tracing.
+Start with the [EvoSomatic input guide](EVOSOMATIC_FORMAL_INPUTS.md) for
+the CASTLE and Seq2Neo VCF inventory, splits, checksums and limits on use.
+Follow the [release checks](EVOSOMATIC_FORMAL_INPUTS.md#verify-the-seq2neo-releases)
+before using the manifests.
+
+For paired development, use [shared Seq2Neo v3](EVOSOMATIC_SEQ2NEO_V3.md)
+with CASTLE. Compare the DNA-only and DNA–RNA arms on the same labels.
+The [v2 report](EVOSOMATIC_SEQ2NEO_MIXED_HQ.md) documents the stricter
+control and the original false-positive audit.
+
+### Earlier experiments and source records
+
+- [Model inputs v4](EVOSOMATIC_MODEL_INPUTS_V4.md) covers the R16 DNA cohort, the mixed pilot, STAR RNA handling and candidate generation.
+- [Dataset status on 21 December](EVOSOMATIC_DATASET_STATUS.md) records the restored inputs and backup.
+- [Seq2Neo label refinement on 21 December](EVOSOMATIC_SEQ2NEO_LABEL_REFINEMENT.md) describes the primary v5 labels and the early mixed design.
+- [CASTLE settings on 19 December](EVOSOMATIC_CASTLE_DATASET_SETTINGS.md) describes the historical candidate and demo rosters.
+- [Training data decision on 15 December](EVOSOMATIC_TRAINING_DATA_20261215.md) records the public inputs and CASTLE read recovery.
+- The [archive index](obsolete/INDEX.md) lists superseded methods and their replacements.
 
 You can find a lot more documentation about installing, configuring and running nf-core pipelines on the website: [https://nf-co.re](https://nf-co.re)

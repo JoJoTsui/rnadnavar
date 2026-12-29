@@ -24,7 +24,7 @@ records the live state and the source of truth to re-read.
 
 | Dataset | Disease | Source accession | Patients / samples | Modality | FASTQ | BAM | VCF | Size | Status |
 |---|---|---|---|---|---|---|---|---|---:|
-| `seq2neo` | 11 cancer types (colon/CRC/cholangio/pancreatic/rectal/esophageal/bile-duct/lung/gastric/ampullary/melanoma) | PRJNA298310, PRJNA298330, PRJNA298376 | 66 samples, 63 eligible (59 unique patient numbers) | WES (tumor+normal) + tumor RNA-seq | yes (raw, ~4.6 TB) | yes, 189 (DN/DT/RT) | **yes** — per-caller + consensus/rescue label VCFs + parquet | ~10 TB active (22 TB with history) | **Training-approved** (58 train + 5 reserved) |
+| `seq2neo` | 11 cancer types (colon/CRC/cholangio/pancreatic/rectal/esophageal/bile-duct/lung/gastric/ampullary/melanoma) | PRJNA298310, PRJNA298330, PRJNA298376 | 66 samples, 63 eligible (59 unique patient numbers) | WES (tumor+normal) + tumor RNA-seq | yes (raw, ~4.6 TB) | yes, 189 (DN/DT/RT) | **yes** — per-caller + consensus/rescue label VCFs + parquet | ~10 TB active (22 TB with history) | September approval covers 58 + 5 reserved. [Current split](EVOSOMATIC_FORMAL_INPUTS.md) uses 29 train + 7 report only. |
 | `GC` | Gastric (early-onset, EOGC) | PRJNA505380 (WES), PRJNA508414 (RNA), GSE122401 | 80 patients, 160 WES (80 N/80 T), 160 RNA (80 N/80 T) | WES + RNA-seq | yes (partial: 126 DNA PE runs, 159 RNA PE runs) | yes, 160 BQSR BAM | **no** | ~5.9 TB | 47 linked FASTQ triplets by metadata, two selected for identity checks |
 | `HCC` | Hepatocellular carcinoma (in-house) | vendor order IDs (no public accession) | 112 patients; WES 112 N / 109 T, RNA 112 N / 112 T | WES + lncRNA-seq | yes (544 + 224 pairs) | tumor-only, 77 | **yes** — vendor tumor-only Mutect2 (77) + pipeline VCFs (13 patients) | 4.28 TB analysis-ready (4.7 TB on disk) | 109 eligible patients; 13 with pipeline VCFs |
 | `EGAD00001011302` | NSCLC, nivolumab trial CA209-153 | EGAD00001011302 / EGAP00001003460 | 70 subjects, 200 samples (164 WXS + 36 RNA) | WES + RNA-seq | yes — **download 57.5 %** | no | no | 1.96 TB expected | **Downloading** (226/400 files) |
@@ -46,6 +46,17 @@ the 189 BAMs and caller VCFs) + label trees (0.3 TB); counting the historical
 ---
 
 ## 1. `seq2neo` — multi-cancer SRA cohort
+
+The [full v5 inventory](EVOSOMATIC_FORMAL_INPUTS.md) covers 29 development
+and seven report-only donors selected by the later audit. For paired
+development, use the [shared v3 subset](EVOSOMATIC_SEQ2NEO_V3.md#which-manifest-to-use)
+of those 29 donors with CASTLE in both arms. Formal Seq2Neo training and
+calibration remain on hold.
+
+The two historical test donors remain withheld. The 25 exclusions include
+all five September reserves. The original 58 + 5 approval below applies to
+the exact September selection. [Model inputs v4](EVOSOMATIC_MODEL_INPUTS_V4.md)
+records the earlier pilot.
 
 The only cohort with an approved, pipeline-derived weak-label release. Its
 consensus/rescue VCFs are the supervision consumed by downstream models.
@@ -610,4 +621,6 @@ Companion, narrower documents (do not duplicate them):
 - `examples/seq2neo/docs/COHORT63_INFO_INTEGRATION.md` — label/evidence reconciliation
 - `docs/SEQC2_CONSENSUS_RESCUE_FINAL_REPORT.md` — SEQC2 benchmark interpretation
 - `docs/RECONSENSUS_RERUN.md` — regenerating labels from caller VCFs
+- `docs/EVOSOMATIC_CASTLE_DATASET_SETTINGS.md` — CASTLE demo/formal candidate settings, DeepSomatic/Seq2Neo rules, Phase-1 v2 bounded development sample/resource bound and pending formal feature status
+- `docs/EVOSOMATIC_SEQ2NEO_LABEL_REFINEMENT.md` — Seq2Neo label audit (INDEL/RNA), independent verification, primary-only v5 candidate package, Phase-1 v2 modality contract/extraction receipts and mixed-model benchmark/stratification plan
 - `/t9k/mnt/WorkSpace/data/ngs/xuzhenyu/data/sequencing_statistics.md` — TSV companion for the GC/HCC/giab/CRC metadata trees
